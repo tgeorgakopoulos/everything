@@ -328,6 +328,7 @@
   .stcompare div b{display:block;font-size:26px;font-weight:720;color:var(--accent);font-variant-numeric:tabular-nums}
   .stcompare div.we b{color:var(--make)}
   .stcompare div span{font-size:12px;color:var(--muted)}
+  .stsmall{display:block;font-size:12px;color:var(--faint);margin-top:4px}
   .stcompare p{flex:1;min-width:200px;align-self:center;font-size:14px;color:var(--read);margin:0}
   @media (max-width:760px){ .strecs{grid-template-columns:repeat(2,1fr)} }
   .stchart rect{fill:color-mix(in srgb,var(--make) 45%,transparent)} .stchart rect.now{fill:var(--make)}
@@ -7229,12 +7230,19 @@ function statWeeks(days){
     +(avg?'<line x1="0" x2="'+W+'" y1="'+ay+'" y2="'+ay+'" class="avg"/><text x="4" y="'+(ay-6)+'" class="avgt">average week · '+fmtN(Math.round(avg))+'</text>':"")
     +'</svg>';
 }
-/* Weekdays and weekends: the average for each day of the week, over the
-   last twelve weeks, every day counted — the ones you did not write too. */
+/* Weekdays and weekends: the average for each day of the week — the words
+   on an ordinary Monday, say — over the last twelve weeks, but only since
+   counting began, and leaving out today, which is not over. (The first
+   version divided by twelve weeks while there were only two weeks of
+   counting, so every average came out about a sixth of the truth.) */
 function statWeekdays(days){
   var tot=[0,0,0,0,0,0,0], cnt=[0,0,0,0,0,0,0];
-  for(var n=0;n<84;n++){ var d=dayAt(n), i=(d.getDay()+6)%7; tot[i]+=Math.max(0,wordsOn(days,isoOf(d))); cnt[i]++ }
+  for(var n=1;n<=84;n++){
+    var d=dayAt(n), k=isoOf(d); if(k<WORDS_START) break;
+    var i=(d.getDay()+6)%7; tot[i]+=Math.max(0,wordsOn(days,k)); cnt[i]++;
+  }
   var avg=tot.map(function(t,i){ return cnt[i]?t/cnt[i]:0 });
+  var weeks=Math.max.apply(null,cnt);
   var wd=(avg[0]+avg[1]+avg[2]+avg[3]+avg[4])/5, we=(avg[5]+avg[6])/2;
   var max=Math.max.apply(null,avg.concat([1])), W=720, H=170, bw=W/7;
   var bars=avg.map(function(v,i){
@@ -7246,6 +7254,7 @@ function statWeekdays(days){
   var line=!wd&&!we?"Not enough days yet."
     :we>wd?"You write <b>"+Math.round((we/(wd||1)-1)*100)+"% more</b> on a weekend day than on a weekday."
     :"You write <b>"+Math.round((wd/(we||1)-1)*100)+"% more</b> on a weekday than on a weekend day.";
+  line+=' <span class="stsmall">Averages over the '+(weeks<=1?"one week":weeks+" weeks")+' since counting began; today is left out until it is over.</span>';
   return '<div class="stcompare"><div><b>'+fmtN(Math.round(wd))+'</b><span>a weekday, on average</span></div>'
     +'<div class="we"><b>'+fmtN(Math.round(we))+'</b><span>a weekend day</span></div><p>'+line+'</p></div>'
     +'<svg class="stchart big wk" viewBox="0 0 '+W+' '+(H+24)+'" role="img" aria-label="Average words by day of the week">'+bars
@@ -13044,7 +13053,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="117";
+var BUILD="118";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
