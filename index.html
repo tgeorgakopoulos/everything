@@ -9520,7 +9520,8 @@ function popoutHTML(i,dark){
      the whole point, so it fills the window and loses the pieces that only
      made sense as a dialogue. */
   var fix=''
-    +'html,body{height:100%}'
+    /* the app's own page never scrolls (its board does); this one must */
+    +'html,body{height:auto;min-height:100%;overflow-y:auto!important;overflow-x:hidden}'
     +'body{margin:0;background:var(--bg)}'
     +'.scrim{position:static;display:grid;place-items:start center;padding:0;'
       +'min-height:100%;backdrop-filter:none}'
@@ -9530,19 +9531,22 @@ function popoutHTML(i,dark){
        shorthand, and a shorthand at higher specificity beats a longhand at
        lower specificity whatever the order — so a plain `.sheet` rule here
        would lose and the bottom bar would sit on top of the last line. */
-    +'.sheet,.sheet.focus{padding-bottom:64px}'
+    +'.sheet,.sheet.focus{padding-bottom:90px}'
     /* a page to write on: the measure and type of the editor at its roomiest */
-    +'.sheet.pop{width:100%;padding:40px 6vw 64px}'
-    +'.sheet.pop .etitle,.sheet.pop .ebody,.sheet.pop .poptools{max-width:64ch;margin-left:auto;margin-right:auto}'
+    +'.sheet.pop{width:100%;padding:40px 6vw 90px;overflow:visible}'
+    +'.sheet.pop .etitle,.sheet.pop .ebody{max-width:64ch;margin-left:auto;margin-right:auto}'
     +'.sheet.pop .ebody{font-size:calc(clamp(17px,0.62vw + 10.5px,22px)*var(--tscale));line-height:1.8;min-height:62vh}'
     +'.sheet.pop .etitle{font-size:calc(clamp(26px,1.1vw + 15px,34px)*var(--tscale));margin-bottom:12px}'
     +'.etitle{width:100%}'
-    +'.popbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;'
-      +'align-items:center;justify-content:center;padding:9px;'
+    /* the toolbar, the word count and "Saved" in one bar along the bottom,
+       as in the editor — not wedged between the title and the text */
+    +'.popbar{position:fixed;left:0;right:0;bottom:0;padding:9px 6vw;'
       +'background:var(--surface);border-top:1px solid var(--line);'
       +'font-size:12.5px;color:var(--muted);z-index:5}'
+    +'.popin{max-width:64ch;margin:0 auto;display:flex;gap:12px;align-items:center}'
+    +'.poptools{display:flex;gap:6px;flex-wrap:wrap}'
+    +'.popin #wc{margin-left:auto;white-space:nowrap}'
     +'#saved{color:var(--accent);font-weight:640;min-width:44px;text-align:left}'
-    +'.poptools{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}'
     +'#gone{position:fixed;left:0;right:0;top:0;z-index:9;padding:12px 18px;'
       +'background:#A8501E;color:#fff;font-size:14px;font-weight:600}';
 
@@ -9561,8 +9565,13 @@ function popoutHTML(i,dark){
   +'<div class="scrim on">'
     +'<div class="sheet pop">'
       +'<input class="etitle" id="t" placeholder="Title" value="'+esc(i.title||"")+'">'
-      /* the editor's own toolbar, the same buttons in the same order */
-      +'<div class="fmtbar poptools">'
+      +'<div class="ebody" id="b" contenteditable="true" spellcheck="true" '
+        +'data-ph="Write…">'+sanitizeRich(i.body||"")+'</div>'
+    +'</div>'
+  +'</div>'
+  +'<div class="popbar"><div class="popin">'
+        /* the editor's own toolbar, the same buttons in the same order */
+      +'<div class="poptools">'
         +'<button class="facet fmt" data-pf="bold" title="Bold (⌘B)"><b>B</b></button>'
         +'<button class="facet fmt" data-pf="italic" title="Italic (⌘I)"><i>I</i></button>'
         +'<button class="facet fmt" data-pf="strikethrough" title="Strikethrough (⌘⇧X)"><s>S</s></button>'
@@ -9572,11 +9581,7 @@ function popoutHTML(i,dark){
         +'<button class="facet fmt qt" data-pf="quote" title="Quotation">❝</button>'
         +'<button class="facet fmt hd" data-pf="heading" title="Heading">T</button>'
       +'</div>'
-      +'<div class="ebody" id="b" contenteditable="true" spellcheck="true" '
-        +'data-ph="Write…">'+sanitizeRich(i.body||"")+'</div>'
-    +'</div>'
-  +'</div>'
-  +'<div class="popbar"><span id="wc"></span><span id="saved"></span></div>'
+    +'<span id="wc"></span><span id="saved"></span></div></div>'
   +'<script>(function(){'
     /* Its own realm, so this keeps running when ours does not. */
     +'setInterval(function(){'
@@ -13053,7 +13058,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="118";
+var BUILD="119";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
