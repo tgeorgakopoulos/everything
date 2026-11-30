@@ -1617,7 +1617,7 @@
   .sheet.focus.sp .ebody{order:1;flex:none;box-sizing:border-box;width:calc(var(--pw)*var(--cols));max-width:none;
     height:var(--ph);min-height:0;margin:0;padding:calc(var(--pm)*.9) var(--pm) calc(var(--pm)*1.3);
     column-count:var(--cols);column-gap:calc(var(--pm)*2);column-fill:auto;overflow:hidden;
-    font-size:calc(var(--pfs)*var(--tscale));line-height:1.55;text-align:justify;text-wrap:pretty;hyphens:auto;
+    font-size:calc(var(--pfs)*var(--tscale));line-height:1.55;text-align:left;text-wrap:pretty;
     background-color:var(--fpage);border-radius:2px;
     box-shadow:0 1px 2px rgba(0,0,0,.14),0 14px 40px rgba(0,0,0,.18)}
   .sheet.focus.sp.two .ebody{background-image:linear-gradient(90deg,rgba(0,0,0,0) 43%,rgba(0,0,0,.045) 48.6%,
@@ -8490,11 +8490,11 @@ function spreadLayout(){
   var ph=Math.max(300,H), pw=Math.min(ph*0.66,W/cols);
   ph=Math.min(ph,pw/0.6);
   pw=Math.floor(pw); ph=Math.floor(ph);
-  var pm=Math.round(pw*0.1);
+  var pm=Math.round(pw*0.13);
   SPREAD={pw:pw,ph:ph,pm:pm,cols:cols};
   sheet.style.setProperty("--pw",pw+"px"); sheet.style.setProperty("--ph",ph+"px");
   sheet.style.setProperty("--pm",pm+"px"); sheet.style.setProperty("--cols",cols);
-  sheet.style.setProperty("--pfs",((pw-2*pm)/29).toFixed(2)+"px");
+  sheet.style.setProperty("--pfs",(pw*0.8/29).toFixed(2)+"px");
   sheet.classList.toggle("two",cols===2);
   if(!num){ num=document.createElement("div"); num.className="spnum"; body.insertAdjacentElement("afterend",num) }
   spreadPaint();
@@ -13204,7 +13204,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="120";
+var BUILD="121";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
