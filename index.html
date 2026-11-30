@@ -1561,7 +1561,7 @@
   .scrim.focus[data-ft="night"]{--fbg:#0E1E36;--fink:#EFE6CC;--fread:#E2D8BC;--ffaint:#8193AE;--fline:rgba(239,230,204,.12)}
   .sheet.focus{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;animation:none;
     background:var(--fbg);padding:84px 6vw 0;overflow-y:auto}
-  .sheet.focus > :not(.etitle):not(.ebody):not(.fmtbar):not(.sticky):not(.fctl){display:none!important}
+  .sheet.focus > :not(.etitle):not(.ebody):not(.fmtbar):not(.sticky):not(.fctl):not(.spnum){display:none!important}
   .sheet.focus .etitle,.sheet.focus .ebody{color:var(--fink);background:transparent}
   /* One measure for the title and the text, set in the text's own size:
      "64ch" of the much larger title was a wider column than the text's,
@@ -1599,6 +1599,43 @@
   .fctl .fsep{width:1px;height:16px;background:var(--fline);margin:0 2px}
   .fctl .fwc{padding:0 6px;font-variant-numeric:tabular-nums}
   @media (max-width:760px){ .scrim.focus.side{left:0} .fctl [data-fs="side"]{display:none} }
+  /* ---- Two pages: a paperback spread ------------------------------------
+     The text is set on two facing pages, like an open paperback, and runs
+     from the left page to the right and on to the next spread as you write.
+     The pages are columns of the one editable text, so nothing about
+     writing changes: the same keys, links, quotes and word count. Sizes come
+     from spreadLayout(), which fits the spread to the window. */
+  .scrim.focus[data-ft="paper"]{--fdesk:#E6DFD0;--fpage:#FCF9F2}
+  .scrim.focus[data-ft="dark"]{--fdesk:#0C0E0F;--fpage:#1C1F20}
+  .scrim.focus[data-ft="night"]{--fdesk:#09152A;--fpage:#12284B}
+  .sheet.focus.sp{display:flex;flex-direction:column;align-items:center;overflow:hidden;
+    padding:62px 4vw 0;background:var(--fdesk)}
+  .sheet.focus.sp .sticky,.sheet.focus.sp .fmtbar,.sheet.focus.sp .fctl{background:var(--fdesk)}
+  .sheet.focus.sp .etitle{order:0;flex:none;width:100%;max-width:calc(var(--pw)*var(--cols));margin:0 0 14px;
+    font-size:calc(14px*var(--tscale));font-weight:600;letter-spacing:.12em;font-variant:all-small-caps;
+    color:var(--ffaint);text-align:center}
+  .sheet.focus.sp .ebody{order:1;flex:none;box-sizing:border-box;width:calc(var(--pw)*var(--cols));max-width:none;
+    height:var(--ph);min-height:0;margin:0;padding:calc(var(--pm)*.9) var(--pm) calc(var(--pm)*1.3);
+    column-count:var(--cols);column-gap:calc(var(--pm)*2);column-fill:auto;overflow:hidden;
+    font-size:calc(var(--pfs)*var(--tscale));line-height:1.55;text-align:justify;text-wrap:pretty;hyphens:auto;
+    background-color:var(--fpage);border-radius:2px;
+    box-shadow:0 1px 2px rgba(0,0,0,.14),0 14px 40px rgba(0,0,0,.18)}
+  .sheet.focus.sp.two .ebody{background-image:linear-gradient(90deg,rgba(0,0,0,0) 43%,rgba(0,0,0,.045) 48.6%,
+    rgba(0,0,0,.13) 50%,rgba(0,0,0,.045) 51.4%,rgba(0,0,0,0) 57%)}
+  .sheet.focus.sp .ebody img,.sheet.focus.sp .ebody video{max-width:100%;max-height:calc(var(--ph) - var(--pm)*2.4);
+    object-fit:contain;break-inside:avoid}
+  .sheet.focus.sp .ebody hr{width:30%}
+  .spnum{display:none}
+  .sheet.focus.sp .spnum{order:2;flex:none;display:flex;justify-content:space-between;position:relative;z-index:2;
+    box-sizing:border-box;width:calc(var(--pw)*var(--cols));padding:0 var(--pm);
+    height:calc(var(--pm)*1.1);margin-top:calc(var(--pm)*-1.1);align-items:center}
+  .sheet.focus.sp:not(.two) .spnum{justify-content:center}
+  .spnum button{font-size:calc(11.5px*var(--tscale));color:var(--ffaint);font-variant-numeric:oldstyle-nums;
+    padding:2px 10px;border-radius:6px;min-width:34px}
+  .spnum button:hover{color:var(--fink);background:var(--fline)}
+  .spnum button:disabled{cursor:default;background:none;color:var(--ffaint)}
+  .sheet.focus.sp .fmtbar{order:3;align-self:stretch;margin-top:auto}
+  .sheet.focus.sp .sticky{order:4;align-self:stretch}
   .ebody strong,.ebody b{font-weight:700}
   .ebody em,.ebody i{font-style:italic}
   .sheet ::placeholder{color:var(--faint)}
@@ -8370,11 +8407,13 @@ function wireFocusOnce(){
   if(sheet.__focusWired) return;
   sheet.__focusWired=true;
   sheet.addEventListener("click",function(e){
+    var pg=e.target.closest&&e.target.closest(".spnum button");
+    if(pg){ e.preventDefault(); spreadGo(spreadAt()+(pg.dataset.sp==="prev"?-1:1)); return }
     var b=e.target.closest&&e.target.closest(".fctl button"); if(!b||!FOCUSCTX) return;
     e.preventDefault();
     var pr=focusPrefs();
     if(b.dataset.ft) pr.theme=b.dataset.ft;
-    if(b.dataset.fs==="normal"||b.dataset.fs==="type") pr.scroll=b.dataset.fs;
+    if(/^(normal|type|spread)$/.test(b.dataset.fs||"")) pr.scroll=b.dataset.fs;
     if(b.dataset.fs==="side") pr.side=!pr.side;
     if(b.dataset.fs==="exit"){ FOCUSCTX.toggle(); return }
     saveFocusPrefs(pr); FOCUSCTX.paint();
@@ -8382,10 +8421,11 @@ function wireFocusOnce(){
   });
   /* While you type, everything but the words fades; a moved mouse brings it back. */
   var calmT=null;
-  sheet.addEventListener("input",function(){
+  sheet.addEventListener("input",function(e){
     if(!FOCUS) return;
     sheet.classList.add("calm"); if(FOCUSCTX) FOCUSCTX.words();
     if(focusPrefs().scroll==="type") typewriter();
+    if(sheet.classList.contains("sp")){ if(e.target&&e.target.classList&&e.target.classList.contains("etitle")) spreadLayout(); spreadFollow() }
   });
   sheet.addEventListener("mousemove",function(){
     if(!FOCUS||!sheet.classList.contains("calm")) return;
@@ -8393,8 +8433,27 @@ function wireFocusOnce(){
   });
   sheet.addEventListener("keyup",function(e){
     if(FOCUS&&focusPrefs().scroll==="type"&&/^(Arrow|Enter|Page|Home|End)/.test(e.key)) typewriter();
+    if(sheet.classList.contains("sp")&&/^(Arrow|Enter|Page|Home|End|Backspace|Delete)/.test(e.key)) spreadFollow();
   });
   sheet.addEventListener("mouseup",function(){ if(FOCUS&&focusPrefs().scroll==="type") setTimeout(typewriter,0) });
+  /* Two pages: the browser scrolls the text to keep the caret in view, and
+     would leave a spread half-turned; this puts it back on a whole spread.
+     A swipe or the wheel turns the page. */
+  sheet.addEventListener("scroll",function(e){
+    var t=e.target;
+    if(!sheet.classList.contains("sp")||!t||!t.classList||!t.classList.contains("ebody")) return;
+    var w=spreadWidth(); if(w&&t.scrollLeft%w) requestAnimationFrame(spreadFollow);
+  },true);
+  var wheelAcc=0,wheelT=0,wheelR=null;
+  sheet.addEventListener("wheel",function(e){
+    if(!sheet.classList.contains("sp")||!e.target.closest||!e.target.closest(".ebody,.spnum")) return;
+    e.preventDefault();
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; wheelAcc+=d;
+    var now=Date.now();
+    if(Math.abs(wheelAcc)>60&&now-wheelT>450){ spreadGo(spreadAt()+(wheelAcc>0?1:-1)); wheelT=now; wheelAcc=0 }
+    clearTimeout(wheelR); wheelR=setTimeout(function(){ wheelAcc=0 },300);
+  },{passive:false});
+  window.addEventListener("resize",function(){ if(sheet.classList.contains("sp")){ spreadLayout(); spreadFollow() } });
   /* ⌘⇧F, so you can reach for more room without leaving the keyboard. */
   sheet.addEventListener("keydown",function(e){
     if((e.metaKey||e.ctrlKey)&&e.shiftKey&&(e.key==="f"||e.key==="F")&&FOCUSCTX){
@@ -8411,14 +8470,85 @@ function typewriter(){
   var box=sheet.getBoundingClientRect(), target=box.top+box.height*0.45;
   sheet.scrollTop+=Math.round(rect.top-target);
 }
+/* Two pages. The spread is the note's own text set in columns, one per page;
+   the pages are turned by scrolling it sideways a whole spread at a time. */
+function spreadOn(){
+  return FOCUS&&focusPrefs().scroll==="spread"&&!sheet.querySelector(".ebody.boxes");
+}
+var SPREAD={pw:0,ph:0,pm:0,cols:2};
+function spreadWidth(){ return SPREAD.pw*SPREAD.cols }
+function spreadLayout(){
+  var body=sheet.querySelector(".ebody"), num=sheet.querySelector(".spnum");
+  if(!body||!sheet.classList.contains("sp")){ if(num) num.remove(); sheet.classList.remove("two"); return }
+  var cs=getComputedStyle(sheet), num0=function(v){ return parseFloat(v)||0 };
+  var t=sheet.querySelector(".etitle"), fb=sheet.querySelector(".fmtbar"), st=sheet.querySelector(".sticky");
+  var W=sheet.clientWidth-num0(cs.paddingLeft)-num0(cs.paddingRight);
+  var H=sheet.clientHeight-num0(cs.paddingTop)-(t?t.offsetHeight+14:0)-(fb?fb.offsetHeight:0)-(st?st.offsetHeight:0)-14;
+  /* a paperback page is about two wide to three tall; two of them when the
+     window has room, one when it does not */
+  var cols=W>=640?2:1;
+  var ph=Math.max(300,H), pw=Math.min(ph*0.66,W/cols);
+  ph=Math.min(ph,pw/0.6);
+  pw=Math.floor(pw); ph=Math.floor(ph);
+  var pm=Math.round(pw*0.1);
+  SPREAD={pw:pw,ph:ph,pm:pm,cols:cols};
+  sheet.style.setProperty("--pw",pw+"px"); sheet.style.setProperty("--ph",ph+"px");
+  sheet.style.setProperty("--pm",pm+"px"); sheet.style.setProperty("--cols",cols);
+  sheet.style.setProperty("--pfs",((pw-2*pm)/29).toFixed(2)+"px");
+  sheet.classList.toggle("two",cols===2);
+  if(!num){ num=document.createElement("div"); num.className="spnum"; body.insertAdjacentElement("afterend",num) }
+  spreadPaint();
+}
+function spreadPages(){
+  var body=sheet.querySelector(".ebody"); if(!body||!SPREAD.pw) return 1;
+  return Math.max(1,Math.ceil(body.scrollWidth/SPREAD.pw-0.02));
+}
+function spreadAt(){
+  var body=sheet.querySelector(".ebody"), w=spreadWidth();
+  return body&&w?Math.round(body.scrollLeft/w):0;
+}
+function spreadGo(k){
+  var body=sheet.querySelector(".ebody"), w=spreadWidth(); if(!body||!w) return;
+  var last=Math.max(0,Math.ceil(spreadPages()/SPREAD.cols)-1);
+  k=Math.max(0,Math.min(last,k));
+  if(body.scrollLeft!==k*w) body.scrollLeft=k*w;
+  spreadPaint();
+}
+function spreadPaint(){
+  var num=sheet.querySelector(".spnum"); if(!num) return;
+  var k=spreadAt(), n=spreadPages(), c=SPREAD.cols, a=k*c+1;
+  var last=Math.ceil(n/c)-1;
+  num.innerHTML='<button data-sp="prev" title="The page before"'+(k>0?"":" disabled")+'>'+a+'</button>'
+    +(c===2?'<button data-sp="next" title="The next page"'+(k<last?"":" disabled")+'>'+(a+1)+'</button>':"");
+  if(c===1){ var b=num.firstChild; b.disabled=false; b.dataset.sp=k<last?"next":"prev"; b.title=k<last?"The next page":"The page before" }
+}
+/* Turn to the spread with the caret on it. */
+function spreadFollow(){
+  if(!sheet.classList.contains("sp")) return;
+  var body=sheet.querySelector(".ebody"), sl=getSelection(), w=spreadWidth(); if(!body||!w) return;
+  var rect=null;
+  if(sl&&sl.rangeCount&&body.contains(sl.focusNode)){
+    var r=sl.getRangeAt(0).cloneRange(); r.collapse(false);
+    try{ var rs=r.getClientRects(); rect=rs&&rs.length?rs[rs.length-1]:null }catch(e){ rect=null }
+    if(!rect||(!rect.left&&!rect.top&&!rect.height)){
+      var n=r.endContainer;
+      if(n===body){ n=body.childNodes[Math.min(r.endOffset,body.childNodes.length-1)]||null }
+      else if(n.nodeType!==1) n=n.parentNode;
+      rect=n&&n.nodeType===1&&n!==body?n.getBoundingClientRect():null;
+    }
+  }
+  if(!rect){ spreadGo(spreadAt()); return }
+  var b=body.getBoundingClientRect(), x=rect.left-b.left+body.scrollLeft-SPREAD.pm;
+  spreadGo(Math.floor(x/w+0.001));
+}
 function focusPrefs(){
   var p={}; try{ p=JSON.parse(localStorage.getItem("trove.focus")||"{}")||{} }catch(e){}
-  return { theme:/^(paper|dark|night)$/.test(p.theme)?p.theme:"paper", scroll:p.scroll==="type"?"type":"normal", side:!!p.side };
+  return { theme:/^(paper|dark|night)$/.test(p.theme)?p.theme:"paper", scroll:/^(type|spread)$/.test(p.scroll)?p.scroll:"normal", side:!!p.side };
 }
 function saveFocusPrefs(p){ try{ localStorage.setItem("trove.focus",JSON.stringify(p)) }catch(e){} }
 function applySheetTint(tint){
   sheet.className="sheet"+(tint?" tint-"+tint:"")+(FOCUS?" focus":"")
-    +(FOCUS&&focusPrefs().scroll==="type"?" tw":"");
+    +(FOCUS&&focusPrefs().scroll==="type"?" tw":"")+(spreadOn()?" sp"+(SPREAD.cols===2?" two":""):"");
   scrim.classList.toggle("focus",FOCUS);
   scrim.classList.toggle("side",FOCUS&&focusPrefs().side);
   if(FOCUS) scrim.setAttribute("data-ft",focusPrefs().theme);
@@ -9174,6 +9304,7 @@ function openEditor(id){
     var t=q("#e-title"); if(t){ t.style.height="auto"; t.style.height=t.scrollHeight+"px" }
     var body=q(".ebody");
     if(body) body.focus();
+    if(FOCUS){ spreadLayout(); spreadFollow() }
   }
   /* The room's controls, at the top, fading with the rest. Remembered. */
   var focusStart=0;
@@ -9182,19 +9313,22 @@ function openEditor(id){
     scrim.setAttribute("data-ft",pr.theme);
     scrim.classList.toggle("side",FOCUS&&pr.side);
     sheet.classList.toggle("tw",FOCUS&&pr.scroll==="type");
+    sheet.classList.toggle("sp",spreadOn());
     var c=q(".fctl");
-    if(!FOCUS){ if(c) c.remove(); sheet.classList.remove("calm"); return }
+    if(!FOCUS){ if(c) c.remove(); sheet.classList.remove("calm"); spreadLayout(); return }
     if(!c){ c=document.createElement("div"); c.className="fctl"; sheet.appendChild(c); focusStart=TYPED[i.id]||0 }
     c.innerHTML=[["paper","Paper"],["dark","Dark"],["night","Night"]].map(function(t){
         return '<button data-ft="'+t[0]+'" class="'+(pr.theme===t[0]?"on":"")+'">'+t[1]+'</button>' }).join("")
       +'<span class="fsep"></span>'
-      +'<button data-fs="normal" class="'+(pr.scroll!=="type"?"on":"")+'" title="Ordinary scrolling">Scroll</button>'
+      +'<button data-fs="normal" class="'+(pr.scroll==="normal"?"on":"")+'" title="Ordinary scrolling">Scroll</button>'
       +'<button data-fs="type" class="'+(pr.scroll==="type"?"on":"")+'" title="The line you write stays in the middle">Typewriter</button>'
+      +(i.issue?"":'<button data-fs="spread" class="'+(pr.scroll==="spread"?"on":"")+'" title="Two facing pages, like an open paperback">Two pages</button>')
       +'<span class="fsep"></span>'
       +'<button data-fs="side" class="'+(pr.side?"on":"")+'" title="Keep the sidebar beside the page">Sidebar</button>'
       +'<span class="fsep"></span><span class="fwc" id="e-fwc"></span>'
       +'<button data-fs="exit" title="Back to the ordinary editor — ⌘⇧F">Exit</button>';
     paintFocusWords();
+    spreadLayout(); spreadFollow();
   }
   function paintFocusWords(){
     var el=q("#e-fwc"); if(!el) return;
@@ -13070,7 +13204,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="119";
+var BUILD="120";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
