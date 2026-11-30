@@ -2028,9 +2028,21 @@
   .vtext:empty::before{content:attr(data-ph);color:var(--faint)}
   .vrow{display:flex;gap:8px;margin-top:12px;align-items:center}
   .vrow .vnote{flex:1;font-size:11.5px;color:var(--faint);line-height:1.35}
+  /* The Mac and Windows app (Chrome, installed): with the title bar hidden,
+     the columns run to the very top of the window, the task column's tint
+     included. A strip along the top keeps the window draggable. */
+  .wcodrag{display:none}
+  @media (display-mode:window-controls-overlay){
+    .wcodrag{display:block;position:fixed;left:env(titlebar-area-x,0);top:env(titlebar-area-y,0);
+      width:env(titlebar-area-width,100%);height:env(titlebar-area-height,0px);
+      -webkit-app-region:drag;app-region:drag;z-index:60}
+    .taskbar,.main{padding-top:env(titlebar-area-height,0px)}
+    .sidebar{padding-top:calc(14px + env(titlebar-area-height,0px))}
+  }
 </style>
 </head>
 <body>
+<div class="wcodrag" aria-hidden="true"></div>
 <div class="app">
   <aside class="sidebar">
     <button class="brand" id="brand" title="Click to switch the name">
