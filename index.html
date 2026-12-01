@@ -3670,14 +3670,32 @@ function runFetch(item){
    ========================================================================= */
 var MAXDIM=1200, JPEGQ=0.82;
 
+/* An SVG drawn by a chart tool often has a viewBox and no width or height,
+   so as a picture it has no size and draws as nothing. Given one (twice the
+   viewBox, for sharpness), it becomes a picture like any other. */
+function svgWithSize(text){
+  try{
+    var doc=new DOMParser().parseFromString(text,"image/svg+xml"), el=doc.documentElement;
+    if(!el||el.nodeName.toLowerCase()!=="svg") return null;
+    var vb=(el.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+    var w=parseFloat(el.getAttribute("width")), h=parseFloat(el.getAttribute("height"));
+    if(!(w>0&&h>0)&&vb.length===4&&vb[2]>0&&vb[3]>0){ w=vb[2]; h=vb[3] }
+    if(!(w>0&&h>0)){ w=1200; h=800 }
+    var k=Math.max(1,2080/w);
+    el.setAttribute("width",Math.round(w*k)); el.setAttribute("height",Math.round(h*k));
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(el));
+  }catch(e){ return null }
+}
 function readImage(file,email){
   return new Promise(function(res){
     if(!file||!/^image\//.test(file.type)) return res(null);
+    var svg=/svg/i.test(file.type);
     var fr=new FileReader();
     fr.onload=function(){
       var img=new Image();
       img.onload=function(){
-        if(email){ try{ return res(emailPicture(img,email,/png/i.test(file.type))) }catch(e){} }
+        if(!img.naturalWidth||!img.naturalHeight) return res(null);
+        if(email){ try{ return res(emailPicture(img,email,svg||/png/i.test(file.type))) }catch(e){} }
         var w=img.naturalWidth, h=img.naturalHeight, scale=Math.min(1,MAXDIM/Math.max(w,h));
         var cw=Math.round(w*scale), ch=Math.round(h*scale);
         try{
@@ -3688,10 +3706,10 @@ function readImage(file,email){
         }catch(e){ res({src:fr.result,w:w,h:h}) }
       };
       img.onerror=function(){ res(null) };
-      img.src=fr.result;
+      img.src=svg?(svgWithSize(fr.result)||""):fr.result;
     };
     fr.onerror=function(){ res(null) };
-    fr.readAsDataURL(file);
+    if(svg) fr.readAsText(file); else fr.readAsDataURL(file);
   });
 }
 /* A picture for an email, sized for where it will sit rather than for a
@@ -3739,7 +3757,10 @@ function emailPicture(img,maxW,wasPng){
 }
 function readImages(files){
   var list=[].slice.call(files||[]).filter(function(f){ return /^image\//.test(f.type) });
-  return Promise.all(list.map(readImage)).then(function(r){ return r.filter(Boolean) });
+  /* one at a time by name: map would pass each index as readImage's second
+     argument, and every photo after the first would be made an email picture
+     1px wide */
+  return Promise.all(list.map(function(f){ return readImage(f) })).then(function(r){ return r.filter(Boolean) });
 }
 /* Pull image files out of a clipboard or drag payload.
    Copying a file in Finder fills .files; copying an image out of a web page
@@ -7776,6 +7797,13 @@ function pickImageFiles(multiple,cb){
 /* Into the newsletter's public folder, made the same size as any picture
    added to a note (1200px on the long side: sharp at the email's 600px on
    a high-density screen). Resolves to the public addresses, in order. */
+/* Why a picture could not be read, in words that say what to do. */
+function unreadablePicture(file){
+  var t=(file&&file.type||"").replace(/^image\//,"").toUpperCase(), n=file&&file.name||"That file";
+  if(/HEI[CF]/.test(t)) return n+" is a HEIC photo, which Chrome cannot open. Save it as JPEG or PNG and add it again.";
+  if(/TIFF?/.test(t)) return n+" is a TIFF, which Chrome cannot open. Save it as PNG and add it again.";
+  return n+" could not be opened as a picture"+(t?" ("+t+")":"")+". Saving it again as PNG usually fixes it.";
+}
 function uploadNewsletterImages(files,maxW){
   if(!SYNC.session) return Promise.reject("Sign in first — pictures are kept on the server");
   toast("Uploading "+files.length+" picture"+(files.length===1?"":"s")+"…");
@@ -7783,7 +7811,7 @@ function uploadNewsletterImages(files,maxW){
     return Promise.all(files.map(function(file){
       return readImage(file,maxW||EMAIL_IMG).then(function(p){
         var blob=p&&dataUrlToBlob(p.src);
-        if(!blob) throw "That file is not a picture";
+        if(!blob) throw unreadablePicture(file);
         return uploadNewsletterBlob(blob);
       });
     }));
@@ -13204,7 +13232,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="121";
+var BUILD="122";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
