@@ -9004,15 +9004,20 @@ function openEditor(id){
   if(q("#e-imc")) q("#e-imc").addEventListener("click",function(){
     sendToMailchimp(issueNow(),q("#e-imc"),function(mc){ i.issue.mc=mc; i.modified=Date.now(); save() });
   });
+  function nlAddPicture(files){
+    var inCol=!!(lastEditable&&lastEditable.classList&&lastEditable.classList.contains("nlcol"));
+    uploadNewsletterImages(files.slice(0,1),inCol?EMAIL_CARD:EMAIL_IMG).then(function(urls){
+      nlLink(function(href){ nlInsert(nlPicture(urls[0],href)+"<br>"); nlLinkUp(urls[0],href) });
+    },function(err){ if(err) toast(String(err)) });
+  }
   if(q("#e-nlimg")) q("#e-nlimg").addEventListener("mousedown",function(e){
     e.preventDefault(); nlRemember();
-    pickImageFiles(false,function(files){
-      var inCol=!!(lastEditable&&lastEditable.classList&&lastEditable.classList.contains("nlcol"));
-      uploadNewsletterImages(files,inCol?EMAIL_CARD:EMAIL_IMG).then(function(urls){
-        nlLink(function(href){ nlInsert(nlPicture(urls[0],href)+"<br>"); nlLinkUp(urls[0],href) });
-      },function(err){ if(err) toast(String(err)) });
-    });
+    pickImageFiles(false,nlAddPicture);
   });
+  /* ⌘V with a picture on the clipboard, in an issue: the same as ▭ Image,
+     where the caret is. A copied picture is already in memory, so it goes
+     in even when the browser is not allowed to read the file it came from. */
+  sheet.__nlPaste=i.issue?function(files){ nlRemember(); nlAddPicture(files) }:null;
   if(q("#e-nlvid")) q("#e-nlvid").addEventListener("mousedown",function(e){
     e.preventDefault(); nlRemember();
     askText("A video","Paste its address — YouTube or Vimeo.","https://","Add",function(v){
@@ -9982,6 +9987,7 @@ document.addEventListener("paste",function(e){
   var imgs=imageFilesFrom(e.clipboardData);
   if(!imgs.length) return;
   e.preventDefault(); e.stopPropagation();
+  if(sheet.__nlPaste&&sheet.querySelector(".ebody.boxes")){ sheet.__nlPaste(imgs); return }
   takeFiles(imgs,function(photos){ addPhotosToEditing(photos) });
 },true);
 
@@ -13325,7 +13331,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="124";
+var BUILD="125";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
