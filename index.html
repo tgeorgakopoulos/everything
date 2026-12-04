@@ -7789,7 +7789,8 @@ function pickImageFiles(multiple,cb){
   var inp=document.createElement("input");
   inp.type="file"; inp.accept="image/*"; inp.multiple=!!multiple;
   inp.addEventListener("change",function(){
-    var f=[].slice.call(inp.files||[]).filter(function(x){ return /^image\//.test(x.type) });
+    /* a file the Mac gives no type to is let through by its name; its bytes decide */
+    var f=[].slice.call(inp.files||[]).filter(function(x){ return /^image\//.test(x.type)||(!x.type&&/\.(jpe?g|png|gif|webp|hei[cf])$/i.test(x.name||"")) });
     if(f.length) cb(f);
   });
   inp.click();
@@ -7815,39 +7816,83 @@ function canvasBlob(c,type,q){
     try{ c.toBlob(function(b){ res(b&&b.size?b:null) },type,q) }catch(e){ res(null) }
   });
 }
+/* What the bytes say a picture is, for a file the Mac handed over unnamed. */
+function sniffImageType(b){
+  if(b.length>3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff) return "image/jpeg";
+  if(b.length>8&&b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47) return "image/png";
+  if(b.length>6&&b[0]===0x47&&b[1]===0x49&&b[2]===0x46) return "image/gif";
+  if(b.length>12&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50) return "image/webp";
+  if(b.length>12&&b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70) return "image/heic";
+  return "";
+}
+/* Resolves to the email-sized picture, or rejects with {stage, detail}:
+   "read" (the file could not be read off the disk), "decode" (it could
+   not be opened as a picture). The file is read into memory first, so
+   everything after works on bytes in hand rather than on a file handle. */
 function emailBlob(file,maxW){
-  var fallback=function(){
-    return readImage(file,maxW).then(function(p){ return p&&dataUrlToBlob(p.src) });
-  };
-  if(typeof createImageBitmap!=="function"||/svg/i.test(file.type||"")) return fallback();
-  var full=null, small=null;
-  return createImageBitmap(file).then(function(bm){
-    full=bm;
-    var sz=emailSize(bm.width,bm.height,maxW);
-    return createImageBitmap(bm,{resizeWidth:sz.w,resizeHeight:sz.h,resizeQuality:"high"});
-  }).then(function(bm){
-    small=bm; if(full){ full.close(); full=null }
-    var c=document.createElement("canvas"); c.width=bm.width; c.height=bm.height;
-    var g=c.getContext("2d"); if(!g) throw "no canvas";
-    g.drawImage(bm,0,0);
-    var see=false;
-    if(/png|gif/i.test(file.type||"")){
-      try{ var d=g.getImageData(0,0,c.width,c.height).data; for(var k=3;k<d.length;k+=16){ if(d[k]<250){ see=true; break } } }catch(e){}
-    }
-    return canvasBlob(c,"image/jpeg",EMAIL_Q).then(function(jpg){
-      if(!/png|gif/i.test(file.type||"")) return jpg;
-      return canvasBlob(c,"image/png").then(function(png){
-        if(png&&(see||!jpg||png.size<jpg.size)) return png;
-        return jpg;
-      });
-    }).then(function(b){ c.width=c.height=0; return b });
-  }).then(function(b){
-    if(small) small.close();
-    return b||fallback();
-  },function(){
-    if(full) full.close(); if(small) small.close();
-    return fallback();
+  var read=file.arrayBuffer?file.arrayBuffer():new Promise(function(res,rej){
+    var fr=new FileReader(); fr.onload=function(){ res(fr.result) }; fr.onerror=function(){ rej(fr.error||"read") };
+    fr.readAsArrayBuffer(file);
   });
+  return read.then(function(buf){
+    var bytes=new Uint8Array(buf), type=sniffImageType(bytes)||file.type||"";
+    if(!bytes.length) throw {stage:"read",detail:"the file is empty"};
+    var mem=new File([buf],file.name||"picture",{type:type});
+    var errs=[];
+    var fallback=function(){
+      return readImage(mem,maxW).then(function(p){
+        var b=p&&dataUrlToBlob(p.src);
+        if(b) return b;
+        throw {stage:"decode",type:type,detail:errs.concat(["image: no picture"]).join("; ")};
+      });
+    };
+    if(typeof createImageBitmap!=="function"||/svg/i.test(type)) return fallback();
+    var full=null, small=null;
+    return createImageBitmap(mem).then(function(bm){
+      full=bm;
+      var sz=emailSize(bm.width,bm.height,maxW);
+      return createImageBitmap(bm,{resizeWidth:sz.w,resizeHeight:sz.h,resizeQuality:"high"});
+    }).then(function(bm){
+      small=bm; if(full){ full.close(); full=null }
+      var c=document.createElement("canvas"); c.width=bm.width; c.height=bm.height;
+      var g=c.getContext("2d"); if(!g) throw new Error("no canvas");
+      g.drawImage(bm,0,0);
+      var png=/png|gif/i.test(type), see=false;
+      if(png){
+        try{ var d=g.getImageData(0,0,c.width,c.height).data; for(var k=3;k<d.length;k+=16){ if(d[k]<250){ see=true; break } } }catch(e){}
+      }
+      return canvasBlob(c,"image/jpeg",EMAIL_Q).then(function(jpg){
+        if(!png) return jpg;
+        return canvasBlob(c,"image/png").then(function(p){ return (p&&(see||!jpg||p.size<jpg.size))?p:jpg });
+      }).then(function(b){ c.width=c.height=0; if(!b) throw new Error("the browser made an empty picture"); return b });
+    }).then(function(b){
+      if(small) small.close();
+      return b;
+    },function(e){
+      if(full) full.close(); if(small) small.close();
+      errs.push("bitmap: "+((e&&(e.name||e.message))||e));
+      return fallback();
+    });
+  },function(e){
+    if(e&&e.stage) throw e;
+    throw {stage:"read",detail:(e&&(e.name||e.message))||String(e)};
+  });
+}
+/* A picture that would not go in says so in a box that stays until you
+   close it — what happened, at which step, and the version — rather than
+   in a line at the foot of the screen that is gone before it can be read. */
+function pictureProblem(file,e){
+  var name=(file&&file.name)||"The picture", v=(BUILD==="dev"?"working copy":"version "+BUILD), msg;
+  if(e&&e.stage==="read")
+    msg=esc(name)+" could not be read from your Mac. If it is in iCloud Drive, open it once in Preview so that it downloads, then add it again.";
+  else if(e&&e.stage==="decode")
+    msg=esc(unreadablePicture({name:name,type:e.type||file&&file.type}));
+  else if(e&&e.stage==="upload")
+    msg="The picture itself is fine; the upload failed. The reason is below.";
+  else msg=esc(String(e&&e.detail||e||"Something went wrong"));
+  var det=e&&e.detail?String(e.detail):"";
+  askChoice("The picture didn't go in",msg+'<br><br><span style="font-size:12px;opacity:.7">'+esc(v)+(det?" · "+esc(det):"")+'</span>',
+    [{label:"OK",value:null}],function(){});
 }
 function uploadNewsletterImages(files,maxW){
   if(!SYNC.session) return Promise.reject("Sign in first — pictures are kept on the server");
@@ -7855,11 +7900,12 @@ function uploadNewsletterImages(files,maxW){
   return withFreshSession().then(function(){
     return Promise.all(files.map(function(file){
       return emailBlob(file,maxW||EMAIL_IMG).then(function(blob){
-        if(!blob) throw unreadablePicture(file);
         return uploadNewsletterBlob(blob).catch(function(err){
-          /* the picture was fine; the upload was not — say so, and why */
-          throw "The picture is fine, but the upload failed: "+String(err);
+          throw {stage:"upload",detail:String(err)};
         });
+      }).catch(function(e){
+        pictureProblem(file,e);
+        throw "";
       });
     }));
   });
@@ -8964,7 +9010,7 @@ function openEditor(id){
       var inCol=!!(lastEditable&&lastEditable.classList&&lastEditable.classList.contains("nlcol"));
       uploadNewsletterImages(files,inCol?EMAIL_CARD:EMAIL_IMG).then(function(urls){
         nlLink(function(href){ nlInsert(nlPicture(urls[0],href)+"<br>"); nlLinkUp(urls[0],href) });
-      },function(err){ toast(String(err)) });
+      },function(err){ if(err) toast(String(err)) });
     });
   });
   if(q("#e-nlvid")) q("#e-nlvid").addEventListener("mousedown",function(e){
@@ -13279,7 +13325,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="123";
+var BUILD="124";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
