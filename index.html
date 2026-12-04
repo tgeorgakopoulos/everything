@@ -7804,15 +7804,62 @@ function unreadablePicture(file){
   if(/TIFF?/.test(t)) return n+" is a TIFF, which Chrome cannot open. Save it as PNG and add it again.";
   return n+" could not be opened as a picture"+(t?" ("+t+")":"")+". Saving it again as PNG usually fixes it.";
 }
+/* A newsletter picture, made small in one step. createImageBitmap decodes
+   the file and scales it in the browser's own image code, without the chain
+   of big canvases the older way drew through: a 24-megapixel iPhone photo
+   needed three of them, and in an app already holding a board of pictures
+   Chrome would sometimes refuse one, which came out as "not a picture".
+   The older way stays as the fallback, for a browser without it. */
+function canvasBlob(c,type,q){
+  return new Promise(function(res){
+    try{ c.toBlob(function(b){ res(b&&b.size?b:null) },type,q) }catch(e){ res(null) }
+  });
+}
+function emailBlob(file,maxW){
+  var fallback=function(){
+    return readImage(file,maxW).then(function(p){ return p&&dataUrlToBlob(p.src) });
+  };
+  if(typeof createImageBitmap!=="function"||/svg/i.test(file.type||"")) return fallback();
+  var full=null, small=null;
+  return createImageBitmap(file).then(function(bm){
+    full=bm;
+    var sz=emailSize(bm.width,bm.height,maxW);
+    return createImageBitmap(bm,{resizeWidth:sz.w,resizeHeight:sz.h,resizeQuality:"high"});
+  }).then(function(bm){
+    small=bm; if(full){ full.close(); full=null }
+    var c=document.createElement("canvas"); c.width=bm.width; c.height=bm.height;
+    var g=c.getContext("2d"); if(!g) throw "no canvas";
+    g.drawImage(bm,0,0);
+    var see=false;
+    if(/png|gif/i.test(file.type||"")){
+      try{ var d=g.getImageData(0,0,c.width,c.height).data; for(var k=3;k<d.length;k+=16){ if(d[k]<250){ see=true; break } } }catch(e){}
+    }
+    return canvasBlob(c,"image/jpeg",EMAIL_Q).then(function(jpg){
+      if(!/png|gif/i.test(file.type||"")) return jpg;
+      return canvasBlob(c,"image/png").then(function(png){
+        if(png&&(see||!jpg||png.size<jpg.size)) return png;
+        return jpg;
+      });
+    }).then(function(b){ c.width=c.height=0; return b });
+  }).then(function(b){
+    if(small) small.close();
+    return b||fallback();
+  },function(){
+    if(full) full.close(); if(small) small.close();
+    return fallback();
+  });
+}
 function uploadNewsletterImages(files,maxW){
   if(!SYNC.session) return Promise.reject("Sign in first — pictures are kept on the server");
   toast("Uploading "+files.length+" picture"+(files.length===1?"":"s")+"…");
   return withFreshSession().then(function(){
     return Promise.all(files.map(function(file){
-      return readImage(file,maxW||EMAIL_IMG).then(function(p){
-        var blob=p&&dataUrlToBlob(p.src);
+      return emailBlob(file,maxW||EMAIL_IMG).then(function(blob){
         if(!blob) throw unreadablePicture(file);
-        return uploadNewsletterBlob(blob);
+        return uploadNewsletterBlob(blob).catch(function(err){
+          /* the picture was fine; the upload was not — say so, and why */
+          throw "The picture is fine, but the upload failed: "+String(err);
+        });
       });
     }));
   });
@@ -13232,7 +13279,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="122";
+var BUILD="123";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
