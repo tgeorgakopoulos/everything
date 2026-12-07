@@ -332,6 +332,15 @@
   .stcompare p{flex:1;min-width:200px;align-self:center;font-size:14px;color:var(--read);margin:0}
   @media (max-width:760px){ .strecs{grid-template-columns:repeat(2,1fr)} }
   .stchart rect{fill:color-mix(in srgb,var(--make) 45%,transparent)} .stchart rect.now{fill:var(--make)}
+  /* the weekly chart: a week's words on hover */
+  .stchart .wkb rect.col{fill:transparent}
+  .stchart .wkb:hover rect.col{fill:color-mix(in srgb,var(--make) 7%,transparent)}
+  .stchart .wkb .hv{opacity:0;transition:opacity .12s;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+  .stchart .wkb:hover .hv{opacity:1}
+  .stchart .wkb:hover .val{opacity:0}
+  .stchart .wkb:hover rect:not(.col){fill:var(--make)}
+  .stchart .hv .hvn{font-weight:700;fill:var(--ink);font-size:13px}
+  .stchart .hv .hvd{fill:var(--muted);font-size:10.5px}
   .stchart .base{stroke:var(--line-strong)} .stchart text{font-size:11px;fill:var(--faint)}
   .stchart .mx{font-weight:650;fill:var(--muted)}
   /* a part's status: two states, quiet until done */
@@ -1636,6 +1645,28 @@
   .spnum button:disabled{cursor:default;background:none;color:var(--ffaint)}
   .sheet.focus.sp .fmtbar{order:3;align-self:stretch;margin-top:auto}
   .sheet.focus.sp .sticky{order:4;align-self:stretch}
+  /* ---- text colour: six, each lighter where the page is dark ---- */
+  :root{--tc-clay:#b5452f;--tc-ochre:#b07a1f;--tc-green:#3e7b5a;--tc-blue:#2f5f9e;--tc-violet:#6a4c93;--tc-grey:#8a8580}
+  [data-theme="dark"],.scrim.focus[data-ft="dark"],.scrim.focus[data-ft="night"]{
+    --tc-clay:#e58a70;--tc-ochre:#ddb052;--tc-green:#7cc29a;--tc-blue:#8fb8f0;--tc-violet:#b79ce0;--tc-grey:#aaa49c}
+  font[color="#b5452f"]{color:var(--tc-clay)} font[color="#b07a1f"]{color:var(--tc-ochre)}
+  font[color="#3e7b5a"]{color:var(--tc-green)} font[color="#2f5f9e"]{color:var(--tc-blue)}
+  font[color="#6a4c93"]{color:var(--tc-violet)} font[color="#8a8580"]{color:var(--tc-grey)}
+  .tcb .tca{display:inline-block;font-weight:700;line-height:1;padding:0 1px 1px;
+    border-bottom:2.5px solid var(--tcnow,var(--tc-clay))}
+  .tcmenu{display:none;position:absolute;bottom:calc(100% + 6px);z-index:30;align-items:center;gap:8px;
+    padding:8px 11px;background:var(--surface);border:1px solid var(--line-strong);border-radius:99px;
+    box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .tcmenu.open{display:flex}
+  .tcmenu button{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:var(--sw);cursor:pointer;
+    transition:transform .12s}
+  .tcmenu button:hover{transform:scale(1.2)}
+  .tcmenu button.none{background:linear-gradient(135deg,transparent 46%,var(--muted) 46%,var(--muted) 54%,transparent 54%);
+    box-shadow:inset 0 0 0 1.5px var(--muted)}
+  .tcmenu .tcsep{width:1px;height:14px;background:var(--line-strong)}
+  .poptools{position:relative}
+  .sheet.focus .tcmenu{background:var(--fbg);border-color:var(--fline)}
+  @media (max-width:760px){ #scrim .tcmenu{bottom:auto;top:calc(100% + 6px)} }
   .ebody strong,.ebody b{font-weight:700}
   .ebody em,.ebody i{font-style:italic}
   .sheet ::placeholder{color:var(--faint)}
@@ -4162,7 +4193,77 @@ function setNoteSize(ix){
    round trip. There is still no button to make one here; one that arrives
    is kept. */
 var RICH_OK={STRONG:1,B:1,EM:1,I:1,U:1,S:1,STRIKE:1,DEL:1,BR:1,A:1,UL:1,OL:1,LI:1,H3:1,HR:1,BLOCKQUOTE:1,
-  IMG:1,FIGURE:1,FIGCAPTION:1,CENTER:1};
+  IMG:1,FIGURE:1,FIGCAPTION:1,CENTER:1,FONT:1};
+/* ---- Text colour ------------------------------------------------------
+   Six quiet colours and no others. Stored as <font color="#…">, which the
+   browser's own colour command writes, every email client shows, and the
+   sanitiser can check against this list: a colour not on it is dropped and
+   its words kept. On screen each is drawn through a variable, so a dark
+   theme or a dark focus room shows a lighter shade of the same colour. */
+var TEXT_COLORS=[["#b5452f","Clay","clay"],["#b07a1f","Ochre","ochre"],["#3e7b5a","Green","green"],
+  ["#2f5f9e","Blue","blue"],["#6a4c93","Violet","violet"],["#8a8580","Grey","grey"]];
+var TC_NONE="#010203";
+function textColorOk(c){
+  c=String(c||"").trim().toLowerCase();
+  var m=/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(c);
+  if(m) c="#"+[m[1],m[2],m[3]].map(function(v){ return ("0"+(+v).toString(16)).slice(-2) }).join("");
+  return TEXT_COLORS.some(function(t){ return t[0]===c })?c:"";
+}
+/* After the colour command: one shape only. A span the browser styled
+   becomes a <font>; a colour not on the list, or "no colour", is unwrapped. */
+function tidyTextColors(root){
+  var doc=root.ownerDocument;
+  [].slice.call(root.querySelectorAll("span[style]")).forEach(function(sp){
+    var c=sp.style&&sp.style.color; if(!c) return;
+    var ok=textColorOk(c), f=null;
+    if(ok){ f=doc.createElement("font"); f.setAttribute("color",ok) }
+    var into=f||sp.parentNode;
+    if(f){ while(sp.firstChild) f.appendChild(sp.firstChild); sp.parentNode.replaceChild(f,sp) }
+    else { while(sp.firstChild) into.insertBefore(sp.firstChild,sp); sp.parentNode.removeChild(sp) }
+  });
+  [].slice.call(root.querySelectorAll("font")).forEach(function(f){
+    var ok=textColorOk(f.getAttribute("color"));
+    if(ok){ f.setAttribute("color",ok); [].slice.call(f.attributes).forEach(function(a){ if(a.name!=="color") f.removeAttribute(a.name) }); return }
+    while(f.firstChild) f.parentNode.insertBefore(f.firstChild,f);
+    f.parentNode.removeChild(f);
+  });
+}
+function applyTextColor(doc,root,hex){
+  var sel=doc.getSelection();
+  if(!root||!sel||!sel.rangeCount||sel.isCollapsed||!root.contains(sel.getRangeAt(0).commonAncestorContainer)) return false;
+  try{ doc.execCommand("styleWithCSS",false,false) }catch(e){}
+  try{ doc.execCommand("foreColor",false,hex||TC_NONE) }catch(e){}
+  tidyTextColors(root);
+  return true;
+}
+/* The control: an A underlined in the last colour used; pressed, a small
+   row of swatches above it — no colour first, then the six. */
+function wireColorMenu(btn,doc,getRoot,after){
+  if(!btn) return;
+  var menu=doc.createElement("div"); menu.className="tcmenu"; menu.setAttribute("role","menu");
+  menu.innerHTML='<button class="none" data-tc="" title="No colour" aria-label="No colour"></button><span class="tcsep"></span>'
+    +TEXT_COLORS.map(function(t){ return '<button data-tc="'+t[0]+'" style="--sw:var(--tc-'+t[2]+')" title="'+t[1]+'" aria-label="'+t[1]+'"></button>' }).join("");
+  btn.parentNode.appendChild(menu);
+  btn.addEventListener("mousedown",function(e){
+    e.preventDefault(); e.stopPropagation();
+    menu.style.left=Math.max(0,btn.offsetLeft-8)+"px";
+    menu.classList.toggle("open");
+  });
+  menu.addEventListener("mousedown",function(e){
+    e.preventDefault(); e.stopPropagation();
+    var sw=e.target.closest("[data-tc]"); if(!sw) return;
+    var hex=sw.getAttribute("data-tc");
+    menu.classList.remove("open");
+    var ok=applyTextColor(doc,getRoot(),hex);
+    if(ok){ var t=TEXT_COLORS.filter(function(x){ return x[0]===hex })[0]; btn.style.setProperty("--tcnow",t?"var(--tc-"+t[2]+")":"currentColor") }
+    if(after) after(ok);
+  });
+  if(!doc.__tcClose){
+    doc.__tcClose=true;
+    doc.addEventListener("mousedown",function(){ [].slice.call(doc.querySelectorAll(".tcmenu.open")).forEach(function(m){ m.classList.remove("open") }) });
+    doc.addEventListener("keydown",function(e){ if(e.key==="Escape"){ var o=doc.querySelector(".tcmenu.open"); if(o){ o.classList.remove("open"); e.stopPropagation() } } },true);
+  }
+}
 /* Images in a body exist for the newsletter, and only one kind is kept:
    a picture in the newsletter's own public folder on this app's server.
    Anything else — another site's image, a data: address, a tracking pixel
@@ -4308,6 +4409,13 @@ function sanitizeRich(html){
         n.setAttribute("src",src); n.setAttribute("alt",alt);
         return;
       }
+      if(tag==="FONT"){
+        var col=textColorOk(n.getAttribute("color"));
+        [].slice.call(n.attributes).forEach(function(a){ n.removeAttribute(a.name) });
+        if(col) n.setAttribute("color",col);
+        else { while(n.firstChild) parent.insertBefore(n.firstChild,n); parent.removeChild(n) }
+        return;
+      }
       [].slice.call(n.attributes).forEach(function(a){ n.removeAttribute(a.name) });
     });
   })(box);
@@ -4337,7 +4445,7 @@ function richToText(html){
 
    Rather than extend the list again and wait for the next tag to be
    forgotten, this asks about every tag the editor can produce. */
-var RICH_TAGS="strong|b|em|i|u|s|strike|del|br|a|ul|ol|li|p|div|h3|hr|blockquote|img|figure|figcaption|center";
+var RICH_TAGS="strong|b|em|i|u|s|strike|del|br|a|ul|ol|li|p|div|h3|hr|blockquote|img|figure|figcaption|center|font";
 var LOOKS_RICH=new RegExp("<\\/?(?:"+RICH_TAGS+")\\b","i");
 var LOOKS_ESCAPED=new RegExp("&lt;\\/?(?:"+RICH_TAGS+")(?:&gt;|\\s)","i");
 
@@ -7290,9 +7398,17 @@ function statWeeks(days){
   var best=vals.indexOf(Math.max.apply(null,vals));
   var bars=vals.map(function(v,ix){
     var h=v?Math.max(3,Math.round(v*(H-30)/max)):0, x=ix*bw+4;
-    return '<rect x="'+x.toFixed(1)+'" y="'+(H-h)+'" width="'+(bw-8).toFixed(1)+'" height="'+h+'" rx="4" class="'+(ix===N-1?"now":ix===best&&v?"best":"")+'"><title>Week of '+labels[ix].getDate()+' '+GR_MONTHS[labels[ix].getMonth()]+': '+fmtN(v)+' words</title></rect>'
-      +(ix===best&&v?'<text x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(H-h-6)+'" text-anchor="middle" class="val">'+fmtN(v)+'</text>':"")
-      +(ix%4===0?'<text x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle">'+labels[ix].getDate()+' '+GR_MONTHS[labels[ix].getMonth()]+'</text>':"");
+    /* each week its own group: hovering anywhere in its column shows the
+       week's words and its date above the bar */
+    var cx=x+(bw-8)/2, anc=ix<2?"start":ix>N-3?"end":"middle", ax=anc==="start"?x:anc==="end"?x+bw-8:cx;
+    var when=labels[ix].getDate()+' '+GR_MONTHS[labels[ix].getMonth()];
+    return '<g class="wkb"><rect class="col" x="'+(ix*bw).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+H+'"/>'
+      +'<rect x="'+x.toFixed(1)+'" y="'+(H-h)+'" width="'+(bw-8).toFixed(1)+'" height="'+h+'" rx="4" class="'+(ix===N-1?"now":ix===best&&v?"best":"")+'"/>'
+      +(ix===best&&v?'<text x="'+cx.toFixed(1)+'" y="'+(H-h-6)+'" text-anchor="middle" class="val">'+fmtN(v)+'</text>':"")
+      +'<text class="hv" x="'+ax.toFixed(1)+'" y="'+Math.max(26,H-h-20)+'" text-anchor="'+anc+'"><tspan class="hvn">'+fmtN(v)+'</tspan>'
+        +'<tspan x="'+ax.toFixed(1)+'" dy="13" class="hvd">'+(ix===N-1?"this week":"week of "+when)+'</tspan></text>'
+      +(ix%4===0?'<text x="'+cx.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle">'+when+'</text>':"")
+      +'</g>';
   }).join("");
   var ay=H-Math.round(avg*(H-30)/max);
   return '<svg class="stchart big" viewBox="0 0 '+W+' '+(H+24)+'" role="img" aria-label="Words written each week, the last six months">'+bars
@@ -8066,7 +8182,8 @@ function issueToEmail(item){
       if(!SAFE_HREF.test(h)) return kids;
       return '<a href="'+attr(h)+'" target="_blank" style="'+A+'">'+kids+'</a>';
     }
-    if(t==="B"||t==="STRONG") return '<strong style="font-weight:bold;color:'+T.ink+'">'+kids+'</strong>';
+    if(t==="FONT"){ var tc=textColorOk(n.getAttribute("color")); return tc?'<span style="color:'+tc+'">'+kids+'</span>':kids }
+    if(t==="B"||t==="STRONG") return '<strong style="font-weight:bold'+(n.closest&&n.closest("font")?"":";color:"+T.ink)+'">'+kids+'</strong>';
     if(t==="EM"||t==="I") return '<em>'+kids+'</em>';
     if(t==="U") return '<u>'+kids+'</u>';
     if(t==="S"||t==="STRIKE"||t==="DEL") return '<s>'+kids+'</s>';
@@ -8722,6 +8839,7 @@ function openEditor(id){
       +'<button class="facet fmt" id="e-ital" title="Italic — ⌘I"><i>I</i></button>'
       +'<button class="facet fmt" id="e-strike" title="Strikethrough — ⌘⇧X"><s>S</s></button>'
       +'<button class="facet fmt" id="e-link" title="Link the selected text — ⌘K">⚭</button>'
+      +'<button class="facet fmt tcb" id="e-color" title="Text colour" aria-label="Text colour"><span class="tca">A</span></button>'
       /* Drawn rather than set in glyphs: "•—" and "1—" are two characters
          wide, so the buttons stretched next to the square B, I and ⚭. These
          are 15px square and inherit currentColor, so they dim and light with
@@ -8937,6 +9055,10 @@ function openEditor(id){
   q("#e-ital").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("italic") });
   q("#e-strike").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("strikethrough") });
   q("#e-link").addEventListener("mousedown",function(e){ e.preventDefault(); linkSelection() });
+  wireColorMenu(q("#e-color"),document,writingIn,function(ok){
+    if(!ok) return toast("Select some text first");
+    countWords(); writingIn().dispatchEvent(new Event("input",{bubbles:true}));
+  });
   q("#e-ul").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("insertUnorderedList") });
   q("#e-ol").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("insertOrderedList") });
   /* A quotation: a paragraph set apart from the text around it — indented
@@ -9699,6 +9821,7 @@ function popOut(id){
     } else { try{ doc.execCommand(cmd,false,null) }catch(e){} }
     later();
   }
+  wireColorMenu(doc.querySelector(".poptools [data-tcb]"),doc,function(){ return bodyEl },function(ok){ if(ok) later() });
   doc.querySelector(".poptools").addEventListener("mousedown",function(e){
     var b=e.target.closest("[data-pf]"); if(!b) return;
     e.preventDefault(); pfmt(b.getAttribute("data-pf"));
@@ -9847,7 +9970,8 @@ function popoutHTML(i,dark){
         +'<button class="facet fmt" data-pf="bold" title="Bold (⌘B)"><b>B</b></button>'
         +'<button class="facet fmt" data-pf="italic" title="Italic (⌘I)"><i>I</i></button>'
         +'<button class="facet fmt" data-pf="strikethrough" title="Strikethrough (⌘⇧X)"><s>S</s></button>'
-        +'<button class="facet fmt" data-pf="link" title="Link (⌘K)">↗</button>'
+        +'<button class="facet fmt" data-pf="link" title="Link (⌘K)">⚭</button>'
+        +'<button class="facet fmt tcb" data-tcb="1" title="Text colour" aria-label="Text colour"><span class="tca">A</span></button>'
         +'<button class="facet fmt li" data-pf="insertUnorderedList" title="Bulleted list">•</button>'
         +'<button class="facet fmt li" data-pf="insertOrderedList" title="Numbered list">1.</button>'
         +'<button class="facet fmt qt" data-pf="quote" title="Quotation">❝</button>'
@@ -13331,7 +13455,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="125";
+var BUILD="126";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the

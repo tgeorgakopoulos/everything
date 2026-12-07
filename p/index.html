@@ -184,7 +184,9 @@ function get(path){
    none of that, because it is the one place the content becomes a live DOM
    in someone else's browser. */
 var OK={STRONG:1,B:1,EM:1,I:1,U:1,S:1,STRIKE:1,DEL:1,BR:1,A:1,UL:1,OL:1,LI:1,P:1,H3:1,HR:1,
-  BLOCKQUOTE:1,FIGURE:1,FIGCAPTION:1,IMG:1,CENTER:1};
+  BLOCKQUOTE:1,FIGURE:1,FIGCAPTION:1,IMG:1,CENTER:1,FONT:1};
+/* the app's six text colours, and no others */
+var COLORS={"#b5452f":1,"#b07a1f":1,"#3e7b5a":1,"#2f5f9e":1,"#6a4c93":1,"#8a8580":1};
 /* Pictures inside a post's text come from one place only: the newsletter
    folder on this server — or, for a video, the video site's own still. The
    same rule the app keeps; checked again here, on the way out. */
@@ -219,6 +221,8 @@ function body(html){
       if(DROP[tag]){ n.remove(); return }
       walk(n);                                    // children first
       var href=(tag==="A"&&n.getAttribute("href"))||"";
+      var col=tag==="FONT"?String(n.getAttribute("color")||"").toLowerCase():"";
+      if(tag==="FONT"&&!COLORS[col]){ while(n.firstChild) n.parentNode.insertBefore(n.firstChild,n); n.remove(); return }
       if(tag==="IMG"){
         var src=n.getAttribute("src")||"", alt=(n.getAttribute("alt")||"").slice(0,200);
         if(src.indexOf("..")>=0||!IMG_OK.some(function(re){ return re.test(src) })){ n.remove(); return }
@@ -232,6 +236,7 @@ function body(html){
         return;
       }
       [].slice.call(n.attributes).forEach(function(a){ n.removeAttribute(a.name) });
+      if(col) n.setAttribute("color",col);
       if(tag==="A"){
         n.setAttribute("href",href);
         n.setAttribute("rel","noopener noreferrer nofollow ugc");
