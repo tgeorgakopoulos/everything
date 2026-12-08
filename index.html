@@ -1645,76 +1645,98 @@
   .spnum button:disabled{cursor:default;background:none;color:var(--ffaint)}
   .sheet.focus.sp .fmtbar{order:3;align-self:stretch;margin-top:auto}
   .sheet.focus.sp .sticky{order:4;align-self:stretch}
-  /* ---- Calendar ---- */
+  /* ---- Calendar: the week as a timetable ---- */
   body.on-cal .capwrap,body.on-cal .lay,body.on-cal #compilebtn{display:none}
-  .cal{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+  /* on anything smaller than a big screen the task column gives its room to
+     the week: the calendar already shows every dated task */
+  @media (max-width:1500px){ body.on-cal .app.tb{grid-template-columns:236px 1fr} body.on-cal .app.tb .taskbar{display:none} }
+  .cal{display:flex;flex-direction:column;gap:12px;padding-top:4px}
   .calhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .calrange{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
   .calnav{display:flex;gap:2px;padding:3px;border-radius:99px;background:var(--surface-2);margin-left:auto}
   .calnav button{height:30px;min-width:30px;padding:0 13px;border-radius:99px;font-size:12.5px;font-weight:620;color:var(--ui);transition:background .15s,color .15s}
   .calnav button:hover{background:var(--surface);color:var(--ink)}
   .calnav button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch}
-  .calday{position:relative;display:flex;flex-direction:column;gap:8px;min-height:calc(100vh - 250px);padding:10px 8px 52px;
-    border-radius:24px;background:var(--surface-2);transition:background .18s,box-shadow .18s;
-    animation:calcol .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*28ms)}
-  .calgrid.slidel .calday{animation-name:calfroml}
-  .calgrid.slider .calday{animation-name:calfromr}
+  .calgrid{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));column-gap:6px;row-gap:0}
+  .calgrid.slidel .caldh,.calgrid.slidel .caltime,.calgrid.slidel .calrest{animation:calfroml .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*22ms)}
+  .calgrid.slider .caldh,.calgrid.slider .caltime,.calgrid.slider .calrest{animation:calfromr .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*22ms)}
   @keyframes calcol{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes calfroml{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-  @keyframes calfromr{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
-  .calday.over{background:color-mix(in srgb,var(--accent) 12%,var(--surface-2));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-  .caldh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 2px 8px}
-  .caldn{font-size:14px;font-weight:700;letter-spacing:-.015em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .caldd{flex:none;min-width:28px;height:28px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
+  @keyframes calfroml{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+  @keyframes calfromr{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+  .calgut{min-width:0}
+  .calhrs{position:relative}
+  .calhrs span{position:absolute;right:6px;transform:translateY(-50%);font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .calgutl{padding-top:12px;font-size:10.5px;color:var(--faint);text-align:right;padding-right:6px;line-height:1.2}
+  /* one column per day, in three parts that read as one: name, hours, the rest */
+  .caldh,.caltime,.calrest{background:var(--surface-2);transition:background .18s,box-shadow .18s}
+  .caldh{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:10px 8px 8px 12px;border-radius:20px 20px 0 0}
+  .caldn{font-size:13.5px;font-weight:700;letter-spacing:-.015em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .caldh{container-type:inline-size}
+  .caldn .dshort{display:none}
+  @container (max-width:150px){ .caldn .dfull{display:none} .caldn .dshort{display:inline} }
+  .calcount{flex:none;font-size:11px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+  .caldd{flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
     font-size:12.5px;font-weight:700;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
-  .calday.today .caldd{background:var(--accent);color:#fff}
-  .calday.past .caldh{opacity:.5}
-  .callist{display:flex;flex-direction:column;gap:8px}
-  .calcard{position:relative;padding:6px;border-radius:18px;background:var(--surface);cursor:pointer;
-    box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s}
-  .calcard:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.09)}
-  .calcard.dragging{opacity:.3;transform:scale(.96)}
-  .cal.dragon .calcard:not(.dragging){pointer-events:none}
-  .calimg{aspect-ratio:4/3.2;border-radius:13px;overflow:hidden;background:var(--surface-2);margin-bottom:2px}
-  .calimg img{width:100%;height:100%;object-fit:cover;display:block}
-  .calbody{display:flex;gap:7px;align-items:flex-start;padding:5px 5px 2px}
-  .calchk{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;display:grid;place-items:center;
-    box-shadow:inset 0 0 0 1.6px var(--line-strong);color:transparent;transition:background .15s,color .15s,box-shadow .15s}
+  .caldh.today .caldd{background:var(--accent);color:#fff}
+  .caldh.past .caldn,.caldh.past .caldd{opacity:.5}
+  .caltime{position:relative;cursor:copy;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,color-mix(in srgb,var(--ink) 8%,transparent) 47px,color-mix(in srgb,var(--ink) 8%,transparent) 48px)}
+  .caltime.today{background-color:color-mix(in srgb,var(--accent) 5%,var(--surface-2))}
+  .caldh.today,.calrest.today{background-color:color-mix(in srgb,var(--accent) 5%,var(--surface-2))}
+  .calrest{display:flex;flex-direction:column;gap:4px;padding:10px 6px 10px;border-radius:0 0 20px 20px;min-height:64px;
+    border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+  .caltime.over,.calrest.over,.caldh.over{background-color:color-mix(in srgb,var(--accent) 11%,var(--surface-2))}
+  .calnow{position:absolute;left:-3px;right:0;height:2px;background:var(--red);pointer-events:none;z-index:3}
+  .calnow::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .calghost{position:absolute;left:2px;right:2px;height:0;border-top:2px solid var(--accent);pointer-events:none;z-index:5;
+    font-size:10.5px;font-weight:700;color:var(--accent);padding-left:4px;line-height:1.6}
+  .calev{position:absolute;z-index:2;display:flex;flex-direction:column;gap:0;padding:4px 6px 4px 22px;border-radius:9px;overflow:hidden;
+    background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.06),inset 3px 0 0 var(--accent);cursor:pointer;
+    transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,opacity .18s}
+  .calev:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.1),inset 3px 0 0 var(--accent);z-index:3}
+  .calev.late{box-shadow:0 1px 2px rgba(0,0,0,.06),inset 3px 0 0 var(--red)}
+  .calev .calchk{position:absolute;left:5px;top:5px}
+  .calevt{font-size:10.5px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+  .calev.late .calevt{color:var(--red)}
+  .calevn{font-size:12px;font-weight:600;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .calev.done{opacity:.5} .calev.done .calevn{text-decoration:line-through}
+  .calrow{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:9px;background:var(--surface);cursor:pointer;
+    font-size:12px;font-weight:580;color:var(--ink);transition:box-shadow .15s}
+  .calrow:hover{box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .calrowt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .calrow.done{opacity:.5} .calrow.done .calrowt{text-decoration:line-through}
+  .calrow.late .calrowt{color:var(--red)}
+  .calchk{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    box-shadow:inset 0 0 0 1.6px var(--line-strong);color:transparent;background:var(--surface);transition:background .15s,color .15s,box-shadow .15s}
+  .calchk.sm{width:14px;height:14px}
   .calchk:hover{box-shadow:inset 0 0 0 1.6px var(--accent);color:var(--accent)}
   .calchk.on{background:var(--accent);box-shadow:none;color:#fff}
-  .calttl{font-size:13.5px;font-weight:620;line-height:1.32;letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere;
-    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .calwhen{padding:6px 5px 0 30px;font-size:13px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .calmeta{padding:1px 5px 4px 30px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .calcard:not(:has(.calmeta)) .calwhen{padding-bottom:4px}
-  .calcard.late .calwhen{color:var(--red)}
-  .calcard.done{opacity:.55}
-  .calcard.done .calttl{text-decoration:line-through;text-decoration-thickness:1.5px}
-  .calcard.mini{padding:4px 6px;border-radius:14px}
-  .calcard.mini .calbody{padding:4px}
-  .calopen{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:18px;
-    background:var(--surface);color:var(--muted);font-size:12px;text-align:center;transition:box-shadow .15s,color .15s}
-  .calopen b{font-size:13px;color:var(--ink);font-weight:650}
-  .calopen:hover{box-shadow:0 10px 24px rgba(0,0,0,.07);color:var(--ink)}
-  .caladd{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;
-    display:grid;place-items:center;background:var(--surface);color:var(--muted);opacity:0;
-    box-shadow:0 1px 2px rgba(0,0,0,.06);transition:opacity .15s,color .15s,transform .15s}
-  .calday:hover .caladd{opacity:1}
-  .caladd:hover{color:var(--ink);transform:translateX(-50%) scale(1.08)}
-  .calnew{padding:8px;border-radius:18px;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-  .calnew textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink)}
-  .calhint{display:block;font-size:11px;color:var(--faint);padding-top:2px}
+  .cal .dragging{opacity:.3}
+  .cal.dragon .calev:not(.dragging),.cal.dragon .calrow:not(.dragging){pointer-events:none}
+  .caladd{display:flex;align-items:center;gap:5px;justify-content:center;height:26px;border-radius:8px;font-size:11.5px;font-weight:620;
+    color:var(--faint);transition:background .15s,color .15s}
+  .caladd:hover{background:var(--surface);color:var(--ink)}
+  .calnew{padding:6px 8px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 50%,transparent),0 10px 24px rgba(0,0,0,.1)}
+  .calnew.slot{position:absolute;left:2px;right:2px;z-index:6}
+  .calnew textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink)}
+  .calhint{display:block;font-size:10.5px;color:var(--faint);padding-top:1px}
   .calfoot{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:2px 2px 0}
   .caltraybtn{margin-left:auto;height:30px;padding:0 14px;border-radius:99px;background:var(--surface-2);font-size:12.5px;font-weight:620;color:var(--ui);transition:background .15s}
   .caltraybtn:hover,.caltraybtn.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  .caltray{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:10px;border-radius:24px;
+  .caltray{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:10px;border-radius:20px;
     background:var(--surface-2);animation:calcol .3s cubic-bezier(.2,.8,.2,1) both}
   .caltray.over{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-  @media (max-width:1100px){ .calgrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);
-    overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px} .calday{scroll-snap-align:start} }
-  @media (max-width:760px){ .calgrid{grid-auto-columns:80vw} .calday{min-height:60vh} .caladd{opacity:1} .calfoot span{display:none} }
-  @media (prefers-reduced-motion:reduce){ .calday,.caltray{animation:none} .calcard{transition:none} }
+  .calcard{position:relative;padding:4px 6px;border-radius:14px;background:var(--surface);cursor:pointer;transition:box-shadow .2s}
+  .calcard:hover{box-shadow:0 10px 24px rgba(0,0,0,.09)}
+  .calbody{display:flex;gap:7px;align-items:flex-start;padding:4px}
+  .calttl{font-size:13px;font-weight:620;line-height:1.32;color:var(--ink);overflow-wrap:anywhere}
+  /* a phone: the hours stay at the left, the days scroll past them */
+  @media (max-width:760px){
+    .calgrid{grid-template-columns:36px repeat(7,minmax(44vw,1fr));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+    .caldh,.caltime,.calrest{scroll-snap-align:start}
+    .calfoot span{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .calgrid *{animation:none!important} .calev{transition:none} }
   /* ---- text colour: six, each lighter where the page is dark ---- */
   :root{--tc-clay:#b5452f;--tc-ochre:#b07a1f;--tc-green:#3e7b5a;--tc-blue:#2f5f9e;--tc-violet:#6a4c93;--tc-grey:#8a8580}
   [data-theme="dark"],.scrim.focus[data-ft="dark"],.scrim.focus[data-ft="night"]{
@@ -5339,44 +5361,96 @@ function calRange(){
   return a.getMonth()===b.getMonth()?a.getDate()+"–"+b.getDate()+" "+m(b)+" "+b.getFullYear()
     :a.getDate()+" "+m(a)+" – "+b.getDate()+" "+m(b)+" "+b.getFullYear();
 }
-function calCard(i,tray){
-  var img=hasPhotos(i)?photoUrl(i.photos[0]):(i.image||"");
+function calCard(i){
   var label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
-  var meta=[];
-  if(hasLink(i)) meta.push(esc(i.site||host(i.url)));
-  (i.tags||[]).filter(function(t){ return t!=="done" }).slice(0,2).forEach(function(t){ meta.push("#"+esc(t)) });
-  var late=!i.done&&i.due!=null&&dayOf(i.due)<todayKey();
-  return '<div class="calcard'+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(i.timed?" timed":"")+(late?" late":"")+(tray?" mini":"")
-      +'" draggable="true" data-calid="'+i.id+'" data-calopen="'+i.id+'">'
-    +(img&&!tray?'<div class="calimg"><img draggable="false" src="'+esc(img)+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></div>':"")
+  return '<div class="calcard'+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+'" draggable="true" data-calid="'+i.id+'" data-calopen="'+i.id+'">'
     +'<div class="calbody">'
       +'<button class="calchk'+(i.done?" on":"")+'" data-caldone="'+i.id+'" title="'+(i.done?"Not done after all":"Done")+'" aria-label="Done">'
         +'<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
       +'<div class="calttl">'+esc(label)+'</div>'
-    +'</div>'
-    +(i.timed&&i.due!=null&&!tray?'<div class="calwhen">'+calHHMM(i.due)+'</div>':"")
-    +(meta.length&&!tray?'<div class="calmeta">'+meta.join(" · ")+'</div>':"")
-  +'</div>';
+    +'</div></div>';
+}
+/* The week as a timetable. Tasks with a time sit in their hour, as in any
+   calendar; tasks dated but not timed are a short list at the foot of their
+   day. Hours shown: 07:00 to 22:00, stretched to take in anything earlier
+   or later that week. A task has no length, so each is drawn as 45 minutes;
+   two that overlap share the width. */
+var CAL_H=48, CAL_LEN=45;
+function calHours(days){
+  var lo=7, hi=22, a=days[0].getTime(), b=days[6].getTime()+864e5;
+  calPool().forEach(function(i){
+    if(!i.timed||i.due==null||i.due<a||i.due>=b) return;
+    var d=new Date(i.due), h=d.getHours();
+    if(h<lo) lo=h; if(h+1>hi) hi=Math.min(24,h+1);
+  });
+  return {lo:lo,hi:hi};
+}
+function calMins(ts){ var d=new Date(ts); return d.getHours()*60+d.getMinutes() }
+/* lanes for overlapping tasks: each takes the first free one */
+function calLanes(list){
+  var ends=[], out=[];
+  list.forEach(function(i){
+    var st=calMins(i.due), k=0;
+    while(k<ends.length&&ends[k]>st) k++;
+    ends[k]=st+CAL_LEN; out.push({i:i,lane:k,start:st});
+  });
+  /* each group of overlapping tasks shares out the width between them */
+  out.forEach(function(o){
+    var n=1; out.forEach(function(p){ if(Math.abs(p.start-o.start)<CAL_LEN) n=Math.max(n,p.lane+1) }); o.n=n;
+  });
+  return out;
+}
+function calEvent(o,hr){
+  var i=o.i, top=(o.start-hr.lo*60)*CAL_H/60, label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
+  var late=!i.done&&i.due<Date.now();
+  return '<div class="calev'+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(late?" late":"")+'" draggable="true" data-calid="'+i.id+'" data-calopen="'+i.id+'" title="'+calHHMM(i.due)+' '+esc(label)+'"'
+    +' style="top:'+top.toFixed(1)+'px;height:'+(CAL_LEN*CAL_H/60-3).toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
+    +'<button class="calchk sm'+(i.done?" on":"")+'" data-caldone="'+i.id+'" aria-label="Done" title="'+(i.done?"Not done after all":"Done")+'">'
+      +'<svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
+    +'<span class="calevt">'+calHHMM(i.due)+'</span><span class="calevn">'+esc(label)+'</span></div>';
+}
+function calRow(i){
+  var label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
+  var late=!i.done&&dayOf(i.due)<todayKey();
+  return '<div class="calrow'+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(late?" late":"")+'" draggable="true" data-calid="'+i.id+'" data-calopen="'+i.id+'" title="'+esc(label)+'">'
+    +'<button class="calchk sm'+(i.done?" on":"")+'" data-caldone="'+i.id+'" aria-label="Done">'
+      +'<svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
+    +'<span class="calrowt">'+esc(label)+'</span></div>';
+}
+function calNewBox(key,min,hr){
+  var slot=min!=null;
+  return '<div class="calnew'+(slot?" slot":"")+'"'+(slot?' style="top:'+((min-hr.lo*60)*CAL_H/60).toFixed(1)+'px"':"")+'>'
+    +'<textarea rows="'+(slot?1:2)+'" placeholder="'+(slot?calHHMM(new Date(key).setHours(0,min))+" — a task":"A task for any time that day")+'" data-calnew="'+key+'"'+(slot?' data-calmin="'+min+'"':"")+'></textarea>'
+    +'<span class="calhint">Enter to add · Esc to cancel</span></div>';
 }
 function renderCalendar(){
-  var days=calDays(), tk=todayKey(), anim=CAL.dir>0?" slidel":CAL.dir<0?" slider":"";
+  var days=calDays(), tk=todayKey(), anim=CAL.dir>0?" slidel":CAL.dir<0?" slider":"", hr=calHours(days);
   CAL.dir=0;
   var thisWeek=calStart().getTime()===mondayOf(new Date()).getTime();
-  var cols=days.map(function(d,ix){
-    var key=d.getTime(), list=calOn(key), adding=CAL.adding===key;
-    return '<section class="calday'+(key===tk?" today":"")+(key<tk?" past":"")+'" data-calday="'+key+'" style="--i:'+ix+'">'
-      +'<header class="caldh"><span class="caldn">'+esc(calDayName(d))+'</span>'
-        +'<span class="caldd">'+d.getDate()+'</span></header>'
-      +'<div class="callist">'
-        +list.map(function(i){ return calCard(i,false) }).join("")
-        +(adding?'<div class="calnew"><textarea rows="2" placeholder="A task — add a time if it has one" data-calnew="'+key+'"></textarea>'
-          +'<span class="calhint">Enter to add · Esc to cancel</span></div>'
-          :(list.length?"":'<button class="calopen" data-caladd="'+key+'"><b>Open</b><span>Drop a task here, or add one</span></button>'))
-      +'</div>'
-      +(adding||!list.length?"":'<button class="caladd" data-caladd="'+key+'" title="Add a task on '+esc(calDayName(d))+'" aria-label="Add a task">'
-        +'<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11"/></svg></button>')
-    +'</section>';
-  }).join("");
+  var H=(hr.hi-hr.lo)*CAL_H, heads=['<div class="calgut"></div>'], times=[], rests=['<div class="calgut calgutl">Any time</div>'];
+  var gut='<div class="calgut calhrs" style="height:'+H+'px">';
+  for(var h=hr.lo+1;h<hr.hi;h++) gut+='<span style="top:'+((h-hr.lo)*CAL_H)+'px">'+(h<10?"0":"")+h+':00</span>';
+  times.push(gut+'</div>');
+  days.forEach(function(d,ix){
+    var key=d.getTime(), all=calOn(key), timed=all.filter(function(i){ return i.timed }), rest=all.filter(function(i){ return !i.timed });
+    var done=all.filter(function(i){ return i.done }).length, cls=(key===tk?" today":"")+(key<tk?" past":"");
+    var ad=CAL.adding&&CAL.adding.key===key?CAL.adding:null;
+    heads.push('<header class="caldh'+cls+'" data-calday="'+key+'" data-calkind="keep" style="--i:'+ix+'">'
+      +'<span class="caldn"><span class="dfull">'+esc(calDayName(d))+'</span><span class="dshort">'+esc(calDayName(d,"short"))+'</span></span>'
+      +(all.length?'<span class="calcount" title="'+done+' of '+all.length+' done">'+done+'/'+all.length+'</span>':"")
+      +'<span class="caldd">'+d.getDate()+'</span></header>');
+    var now="";
+    if(key===tk){ var m=calMins(Date.now()); if(m>=hr.lo*60&&m<=hr.hi*60) now='<div class="calnow" style="top:'+((m-hr.lo*60)*CAL_H/60).toFixed(1)+'px"></div>' }
+    times.push('<div class="caltime'+cls+'" data-calday="'+key+'" data-calkind="time" data-callo="'+hr.lo+'" style="height:'+H+'px;--i:'+ix+'">'
+      +calLanes(timed).map(function(o){ return calEvent(o,hr) }).join("")
+      +(ad&&ad.min!=null?calNewBox(key,ad.min,hr):"")+now+'</div>');
+    rests.push('<div class="calrest'+cls+'" data-calday="'+key+'" data-calkind="rest" style="--i:'+ix+'">'
+      +rest.map(calRow).join("")
+      +(ad&&ad.min==null?calNewBox(key,null,hr)
+        :'<button class="caladd" data-caladd="'+key+'" title="Add a task on '+esc(calDayName(d))+'">'
+          +'<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11"/></svg>Add</button>')
+      +'</div>');
+  });
   var some=calSomeday();
   return '<div class="cal">'
     +'<div class="calhead">'
@@ -5387,44 +5461,54 @@ function renderCalendar(){
         +'<button data-calnav="1" aria-label="Next week" title="Next week">›</button>'
       +'</div>'
     +'</div>'
-    +'<div class="calgrid'+anim+'">'+cols+'</div>'
-    +'<div class="calfoot"><span>Drag a task to move it to another day.</span>'
+    +'<div class="calgrid'+anim+'">'+heads.join("")+times.join("")+rests.join("")+'</div>'
+    +'<div class="calfoot"><span>Click an hour to add a task at that time. Drag a task to another hour or day.</span>'
       +'<button class="caltraybtn'+(CAL.tray?" on":"")+'" data-caltray="1">Someday · '+some.length+'</button></div>'
-    +(CAL.tray?'<div class="caltray" data-calday="someday">'+(some.length?some.map(function(i){ return calCard(i,true) }).join(""):'<span class="calhint">Nothing waiting for a date.</span>')+'</div>':"")
+    +(CAL.tray?'<div class="caltray" data-calday="someday" data-calkind="someday">'+(some.length?some.map(function(i){ return calCard(i) }).join(""):'<span class="calhint">Nothing waiting for a date.</span>')+'</div>':"")
   +'</div>';
 }
 function calAfterRender(){
   var t=board.querySelector("[data-calnew]");
-  if(t){ t.focus() }
-  if(CAL.scrollToday){
-    CAL.scrollToday=false;
-    var td=board.querySelector(".calday.today");
-    if(td&&td.scrollIntoView&&isTouchOnly()) td.scrollIntoView({inline:"start",block:"nearest"});
+  if(t){ t.focus(); return }
+  /* the first look at a week opens on the working day — or on now, today */
+  var sig=String(calStart().getTime());
+  if(CAL.scrolled!==sig){
+    CAL.scrolled=sig;
+    var col=board.querySelector(".caltime"); if(!col) return;
+    var lo=+col.dataset.callo, want=8;
+    if(calStart().getTime()===mondayOf(new Date()).getTime()) want=Math.max(lo,new Date().getHours()-1);
+    var top=col.getBoundingClientRect().top-board.getBoundingClientRect().top+board.scrollTop+(want-lo)*CAL_H-56;
+    board.scrollTop=Math.max(0,top);
   }
 }
-function calMove(i,key){
+/* Where a drop lands: on an hour, at that time (to the quarter); in the
+   list at the foot, on that day with no time; on a day's name, that day at
+   the same time; on Someday, no date at all. */
+function calMove(i,key,kind,min){
   if(!i) return;
   remember(i,"before moving it in the calendar");
-  if(key==="someday"){ i.due=null; i.timed=false; i.modified=Date.now(); save(); render(); toast("Moved to Someday"); return }
+  if(key==="someday"||kind==="someday"){ i.due=null; i.timed=false; i.modified=Date.now(); save(); render(); toast("Moved to Someday"); return }
   var d=new Date(+key);
-  if(i.timed&&i.due!=null){ var o=new Date(i.due); d.setHours(o.getHours(),o.getMinutes(),0,0) }
+  if(kind==="time"&&min!=null){ d.setHours(Math.floor(min/60),min%60,0,0); i.timed=true }
+  else if(kind==="rest"){ d.setHours(0,0,0,0); i.timed=false }
+  else if(i.timed&&i.due!=null){ var o=new Date(i.due); d.setHours(o.getHours(),o.getMinutes(),0,0) }
   else d.setHours(0,0,0,0);
-  if(i.due!=null&&i.due===d.getTime()) return;
+  if(i.due!=null&&i.due===d.getTime()&&(kind!=="rest"||!i.timed)){ render(); return }
   i.due=d.getTime(); i.modified=Date.now();
   save(); render();
   toast("Moved to "+calDayName(d)+" "+d.getDate()+(i.timed?", "+calHHMM(i.due):""));
 }
-function calAdd(key,text){
+function calAdd(key,text,min){
   text=(text||"").trim(); if(!text) return;
-  /* the same parser as everywhere: a time typed in ("9:30 dentist") is kept,
-     on this day whatever date the words might suggest */
   /* the day is already known, so a bare "14:30" or "9.15" is a time here,
      where the capture box would need "at 14:30" */
   var hm=text.match(/(^|\s)([01]?\d|2[0-3])[:.]([0-5]\d)(?=\s|$)/), H=null, M=0;
   if(hm){ H=+hm[2]; M=+hm[3]; text=(text.slice(0,hm.index)+" "+text.slice(hm.index+hm[0].length)).replace(/\s{2,}/g," ").trim() }
   var p=parse(text), sh=shapeCapture(p,true), now=Date.now(), d=new Date(+key);
   if(H!=null){ d.setHours(H,M,0,0); p.timed=true }
-  else if(p.timed&&p.due!=null){ var o=new Date(p.due); d.setHours(o.getHours(),o.getMinutes(),0,0) } else d.setHours(0,0,0,0);
+  else if(p.timed&&p.due!=null){ var o=new Date(p.due); d.setHours(o.getHours(),o.getMinutes(),0,0) }
+  else if(min!=null){ d.setHours(Math.floor(min/60),min%60,0,0); p.timed=true }
+  else d.setHours(0,0,0,0);
   S.items.unshift({ id:uid(), title:sh.title, body:sh.body, url:p.url,
     image:"", desc:"", logo:"", site:"", metaState:null, titleAuto:p.titleAuto,
     actionable:true, due:d.getTime(), timed:!!p.timed, done:false, tint:"",
@@ -5433,6 +5517,11 @@ function calAdd(key,text){
   primeOwn(S.items[0]);
   save();
   if(p.url) fetchMeta(S.items[0]);
+}
+function calMinAt(col,clientY){
+  var lo=+col.dataset.callo, y=clientY-col.getBoundingClientRect().top;
+  var m=lo*60+Math.round(y/CAL_H*60/15)*15;
+  return Math.max(0,Math.min(24*60-15,m));
 }
 (function wireCalendar(){
   var dragId=null;
@@ -5451,27 +5540,34 @@ function calAdd(key,text){
       if(t){ setDone(t,!t.done); save(); render() }
       return;
     }
-    if((b=e.target.closest("[data-caladd]"))){ CAL.adding=+b.dataset.caladd; render(); return }
+    if((b=e.target.closest("[data-caladd]"))){ CAL.adding={key:+b.dataset.caladd,min:null}; render(); return }
     if((b=e.target.closest("[data-caltray]"))){ CAL.tray=!CAL.tray; render(); return }
     if(e.target.closest(".calnew")) return;
     if((b=e.target.closest("[data-calopen]"))){ openEditor(b.dataset.calopen); return }
+    /* an empty stretch of a day: a task at that time, to the half hour */
+    var col=e.target.closest(".caltime");
+    if(col&&e.target===col){
+      var m=calMinAt(col,e.clientY); m=Math.floor(m/30)*30;
+      CAL.adding={key:+col.dataset.calday,min:m}; render();
+    }
   });
   board.addEventListener("keydown",function(e){
     var t=e.target.closest&&e.target.closest("[data-calnew]"); if(!t) return;
     if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); CAL.adding=null; render(); return }
     if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
       e.preventDefault();
-      var key=+t.dataset.calnew, v=t.value;
-      calAdd(key,v);
-      /* stays open for the next one, as a list does */
-      CAL.adding=v.trim()?key:null; render();
+      var key=+t.dataset.calnew, min=t.dataset.calmin!=null?+t.dataset.calmin:null, v=t.value;
+      t.dataset.done="1";
+      calAdd(key,v,min);
+      /* the list stays open for the next one; a time slot closes */
+      CAL.adding=(v.trim()&&min==null)?{key:key,min:null}:null; render();
     }
   });
   board.addEventListener("focusout",function(e){
     var t=e.target.closest&&e.target.closest("[data-calnew]"); if(!t) return;
     setTimeout(function(){
-      if(!t.isConnected) return;
-      if(t.value.trim()) calAdd(+t.dataset.calnew,t.value);
+      if(!t.isConnected||t.dataset.done) return;
+      if(t.value.trim()) calAdd(+t.dataset.calnew,t.value,t.dataset.calmin!=null?+t.dataset.calmin:null);
       CAL.adding=null; render();
     },120);
   });
@@ -5483,23 +5579,36 @@ function calAdd(key,text){
     requestAnimationFrame(function(){ c.classList.add("dragging") });
     board.querySelector(".cal").classList.add("dragon");
   });
-  function clear(){ board.querySelectorAll(".calday.over,.caltray.over").forEach(function(x){ x.classList.remove("over") }) }
+  var ghost=null;
+  function clear(){
+    board.querySelectorAll(".over").forEach(function(x){ x.classList.remove("over") });
+    if(ghost){ ghost.remove(); ghost=null }
+  }
   board.addEventListener("dragover",function(e){
     if(!dragId) return;
     var col=e.target.closest&&e.target.closest("[data-calday]"); if(!col) return;
     e.preventDefault();
     if(!col.classList.contains("over")){ clear(); col.classList.add("over") }
+    /* on the hours, a line shows the time it will land at */
+    if(col.dataset.calkind==="time"){
+      var m=calMinAt(col,e.clientY);
+      if(!ghost){ ghost=document.createElement("div"); ghost.className="calghost"; col.appendChild(ghost) }
+      ghost.style.top=((m-(+col.dataset.callo)*60)*CAL_H/60)+"px";
+      ghost.textContent=calHHMM(new Date(2000,0,1,Math.floor(m/60),m%60));
+    } else if(ghost){ ghost.remove(); ghost=null }
   });
   board.addEventListener("drop",function(e){
     if(!dragId) return;
     var col=e.target.closest&&e.target.closest("[data-calday]");
-    e.preventDefault(); clear();
+    e.preventDefault();
     var id=dragId; dragId=null;
-    if(col) calMove(byId(id),col.dataset.calday);
+    var min=col&&col.dataset.calkind==="time"?calMinAt(col,e.clientY):null;
+    clear();
+    if(col) calMove(byId(id),col.dataset.calday,col.dataset.calkind,min);
   });
   board.addEventListener("dragend",function(){
     dragId=null; clear();
-    var c=board.querySelector(".calcard.dragging"); if(c) c.classList.remove("dragging");
+    var c=board.querySelector(".dragging"); if(c&&c.closest(".cal")) c.classList.remove("dragging");
     var cal=board.querySelector(".cal"); if(cal) cal.classList.remove("dragon");
   });
 })();
@@ -13816,7 +13925,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="129";
+var BUILD="130";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
