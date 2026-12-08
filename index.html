@@ -1667,11 +1667,18 @@
   .calgcal:hover{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .calgcal.on{color:var(--accent)}
   .calgcal + .calnav{margin-left:0}
-  .calxev{position:absolute;z-index:1;display:flex;flex-direction:column;padding:4px 7px;border-radius:9px;overflow:hidden;text-decoration:none;
-    background:color-mix(in srgb,#4a72c4 13%,var(--surface));box-shadow:inset 3px 0 0 #4a72c4;color:var(--ink);transition:box-shadow .18s}
-  .calxev:hover{box-shadow:inset 3px 0 0 #4a72c4,0 8px 20px rgba(0,0,0,.1);z-index:3}
-  .calxrow{display:block;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:600;color:var(--ink);text-decoration:none;
-    background:color-mix(in srgb,#4a72c4 13%,var(--surface));box-shadow:inset 3px 0 0 #4a72c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* other calendars: each in a colour of its own (--gc), read only; on
+     hover, a button to make the event a task of yours */
+  .calxev{position:absolute;z-index:1;display:flex;flex-direction:column;padding:4px 7px;border-radius:9px;overflow:hidden;cursor:pointer;
+    background:color-mix(in srgb,var(--gc,#4a72c4) 13%,var(--surface));box-shadow:inset 3px 0 0 var(--gc,#4a72c4);color:var(--ink);transition:box-shadow .18s}
+  .calxev:hover{box-shadow:inset 3px 0 0 var(--gc,#4a72c4),0 8px 20px rgba(0,0,0,.1);z-index:3}
+  .calxrow{position:relative;display:block;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;
+    background:color-mix(in srgb,var(--gc,#4a72c4) 13%,var(--surface));box-shadow:inset 3px 0 0 var(--gc,#4a72c4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .caltotask{position:absolute;right:3px;top:3px;height:22px;padding:0 8px;border-radius:7px;background:var(--surface);color:var(--ink);
+    font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:0;transition:opacity .15s}
+  .calxev:hover .caltotask,.calxrow:hover .caltotask{opacity:1}
+  .caltotask:hover{background:var(--accent);color:#fff}
+  @media (hover:none){ .caltotask{opacity:1} }
   .calerr{color:var(--red);font-weight:600}
   .calgut{min-width:0}
   .calhrs{position:relative}
@@ -5417,9 +5424,10 @@ function calLanes(list){
 }
 function calExtBlock(o,hr){
   var e=o.e, top=(o.start-hr.lo*60)*CAL_H/60, h=Math.max(20,o.len)*CAL_H/60-3;
-  return '<a class="calxev" href="'+gcalDayUrl(e.start)+'" target="_blank" rel="noopener" draggable="false" title="'+esc(calHHMM(e.start)+"–"+calHHMM(e.end)+"  "+e.title+(e.where?" · "+e.where:"")+(e.feed?" · "+e.feed:""))+'"'
-    +' style="top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
-    +'<span class="calevt">'+calHHMM(e.start)+'</span><span class="calevn">'+esc(e.title)+'</span></a>';
+  return '<div class="calxev" data-gurl="'+gcalDayUrl(e.start)+'" title="'+esc(calHHMM(e.start)+"–"+calHHMM(e.end)+"  "+e.title+(e.where?" · "+e.where:"")+(e.feed?" · "+e.feed:""))+'"'
+    +' style="--gc:'+e.color+';top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
+    +'<span class="calevt">'+calHHMM(e.start)+'</span><span class="calevn">'+esc(e.title)+'</span>'
+    +'<button class="caltotask" data-gtask="'+esc(e.id)+'" title="Make this a task in Everything">＋ Task</button></div>';
 }
 function calEvent(o,hr){
   var i=o.i, top=(o.start-hr.lo*60)*CAL_H/60, label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
@@ -5471,7 +5479,8 @@ function renderCalendar(){
       +calLanes(blocks).map(function(o){ return o.e?calExtBlock(o,hr):calEvent(o,hr) }).join("")
       +(ad&&ad.min!=null?calNewBox(key,ad.min,hr):"")+now+'</div>');
     rests.push('<div class="calrest'+cls+'" data-calday="'+key+'" data-calkind="rest" style="--i:'+ix+'">'
-      +extAll.map(function(e){ return '<a class="calxrow" href="'+gcalDayUrl(key)+'" target="_blank" rel="noopener" draggable="false" title="'+esc(e.title+(e.feed?" · "+e.feed:""))+'">'+esc(e.title)+'</a>' }).join("")
+      +extAll.map(function(e){ return '<div class="calxrow" data-gurl="'+gcalDayUrl(key)+'" style="--gc:'+e.color+'" title="'+esc(e.title+(e.feed?" · "+e.feed:""))+'">'+esc(e.title)
+        +'<button class="caltotask" data-gtask="'+esc(e.id)+'" title="Make this a task in Everything">＋ Task</button></div>' }).join("")
       +rest.map(calRow).join("")
       +(ad&&ad.min==null?calNewBox(key,null,hr)
         :'<button class="caladd" data-caladd="'+key+'" title="Add a task on '+esc(calDayName(d))+'">'
@@ -5483,7 +5492,7 @@ function renderCalendar(){
     +'<div class="calhead">'
       +'<div class="calrange">'+esc(calRange())+'</div>'
       +'<button class="calgcal'+(CALX.feeds.length?" on":"")+'" data-calgcal="1" title="Show events from Google Calendar, read only">'
-        +(CALX.busy?"Reading calendars…":CALX.feeds.length?"Google Calendar ✓":"＋ Google Calendar")+'</button>'
+        +(CALX.busy?"Reading calendars…":CALX.feeds.length?(CALX.feeds.length>1?CALX.feeds.length+" calendars ✓":"Google Calendar ✓"):"＋ Google Calendar")+'</button>'
       +'<div class="calnav">'
         +'<button data-calnav="-1" aria-label="Previous week" title="Previous week">‹</button>'
         +'<button data-calnav="0" class="'+(thisWeek?"on":"")+'">This week</button>'
@@ -5694,7 +5703,10 @@ function icsOccurrences(evs,from,to,feed){
       if(e.start.allDay){ var d=new Date(w); st=new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()).getTime(); en=st+Math.max(DAY,len) }
       if(en<=from&&!(en===st&&st>=from)) return;
       if(st>=to) return;
-      out.push({ id:(e.uid||e.title||"")+"@"+st, title:e.title||"(no title)", start:st, end:en, allDay:e.start.allDay, where:e.where||"", feed:feed||"" });
+      /* the same event keeps the same id when it moves in Google: its UID, and
+         for a repeating one, which occurrence */
+      var eid=e.uid?(e.rrule?e.uid+"@"+w:e.rid?e.uid+"@"+e.rid.wall:e.uid):(e.title||"")+"@"+st;
+      out.push({ id:eid, title:e.title||"(no title)", start:st, end:en, allDay:e.start.allDay, where:e.where||"", feed:feed||"" });
     });
   });
   return out.sort(function(a,b){ return a.start-b.start });
@@ -5723,10 +5735,32 @@ function calExtLoad(force){
 function calExtWeek(days){
   var a=days[0].getTime(), b=days[6].getTime()+864e5, key=a+"";
   if(!CALX.feeds.length) return [];
-  if(CALX.week[key]) return CALX.week[key];
+  if(CALX.week[key]) return calExtVisible(CALX.week[key]);
   var all=[];
-  CALX.feeds.forEach(function(f){ try{ all=all.concat(icsOccurrences(f.evs,a,b,f.name)) }catch(e){} });
-  return (CALX.week[key]=all);
+  CALX.feeds.forEach(function(f,ix){ try{
+    all=all.concat(icsOccurrences(f.evs,a,b,f.name).map(function(e){ e.color=CAL_FEED_COLORS[ix%CAL_FEED_COLORS.length]; return e }));
+  }catch(e){} });
+  CALX.week[key]=all;
+  return calExtVisible(all);
+}
+var CAL_FEED_COLORS=["#4a72c4","#9a5bc0","#2f9a8a","#c07a3a","#c24f6b","#6b7a2f"];
+/* an event already made into a task is shown as the task, not twice */
+function calExtVisible(list){
+  var made={};
+  S.items.forEach(function(i){ if(i.gcal) made[i.gcal]=1 });
+  return list.filter(function(e){ return !made[e.id] });
+}
+function calEventToTask(id){
+  var all=[]; Object.keys(CALX.week).forEach(function(k){ all=all.concat(CALX.week[k]) });
+  var e=all.filter(function(x){ return x.id===id })[0]; if(!e) return;
+  var now=Date.now(), due=e.allDay?new Date(e.start).setHours(0,0,0,0):e.start;
+  S.items.unshift({ id:uid(), title:String(e.title||"Untitled").slice(0,300), body:e.where?esc(e.where):"", url:"",
+    image:"", desc:"", logo:"", site:"", metaState:null, titleAuto:false,
+    actionable:true, due:due, timed:!e.allDay, done:false, tint:"",
+    tags:[], photos:[], checks:[], archived:false, pin:false, postId:"", gcal:e.id, created:now, modified:now });
+  primeOwn(S.items[0]);
+  save(); render();
+  toast("Now a task — "+calDayName(new Date(due))+(e.allDay?"":", "+calHHMM(due)));
 }
 function gcalDayUrl(ts){ var d=new Date(ts); return "https://calendar.google.com/calendar/r/day/"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate() }
 function calFeedsDialog(){
@@ -5735,9 +5769,10 @@ function calFeedsDialog(){
     rows=rows||[];
     if(!rows.length) return calFeedAdd();
     askChoice("Calendars shown here",
-      rows.map(function(r){ return "<b>"+esc(r.name||"Calendar")+"</b>" }).join(", ")+" — read only, refreshed every quarter of an hour while the calendar is open.",
+      rows.map(function(r,ix){ return '<b style="color:'+CAL_FEED_COLORS[ix%CAL_FEED_COLORS.length]+'">● '+esc(r.name||"Calendar")+"</b>" }).join("&nbsp;&nbsp; ")
+        +"<br><br>Read only, refreshed every quarter of an hour while the calendar is open. Up to six. Hover an event and press <b>＋ Task</b> to make it one of yours.",
       [{label:"Close",value:null,kind:"sec"}].concat(rows.map(function(r){ return {label:"Remove "+(r.name||"calendar"),value:"rm:"+r.id,kind:"dan"} }))
-        .concat([{label:"Add another",value:"add"}]),
+        .concat([{label:"＋ Add another calendar",value:"add"}]),
       function(v){
         if(v==="add") return calFeedAdd();
         if(v&&v.indexOf("rm:")===0) rest("/ical_feeds?id=eq."+v.slice(3),{method:"DELETE",prefer:"return=minimal"}).then(function(){
@@ -5786,7 +5821,8 @@ function calFeedAdd(){
     if((b=e.target.closest("[data-caladd]"))){ CAL.adding={key:+b.dataset.caladd,min:null}; render(); return }
     if((b=e.target.closest("[data-caltray]"))){ CAL.tray=!CAL.tray; render(); return }
     if((b=e.target.closest("[data-calgcal]"))){ calFeedsDialog(); return }
-    if(e.target.closest(".calxev,.calxrow")) return;
+    if((b=e.target.closest("[data-gtask]"))){ e.stopPropagation(); calEventToTask(b.dataset.gtask); return }
+    if((b=e.target.closest("[data-gurl]"))){ window.open(b.dataset.gurl,"_blank","noopener"); return }
     if(e.target.closest(".calnew")) return;
     if((b=e.target.closest("[data-calopen]"))){ openEditor(b.dataset.calopen); return }
     /* an empty stretch of a day: a task at that time, to the half hour */
@@ -6992,6 +7028,9 @@ function normalizeItem(o){
      newer version without that stamp is known to come from elsewhere: the
      extension, the writing machine, the phone's share sheet. */
   if(typeof o.ed==="string"&&/^[a-z0-9]{1,40}$/.test(o.ed)&&typeof o.edm==="number"){ out.ed=o.ed; out.edm=o.edm }
+  /* A task made from a Google Calendar event: which event, so the event
+     is not shown beside it a second time. */
+  if(typeof o.gcal==="string"&&o.gcal) out.gcal=o.gcal.slice(0,300);
   /* A part of a book marked done. Working on it is simply the absence. */
   if(o.finished===true) out.finished=true;
   /* When a task was ticked: what lets it stay, crossed out, until the
@@ -14170,7 +14209,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="131";
+var BUILD="132";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
