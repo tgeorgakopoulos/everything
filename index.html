@@ -2542,6 +2542,9 @@ function repairBodies(list){
 }
 
 function load(){
+  /* Moved to IndexedDB (see LIBRARY below): read asynchronously, and until
+     then nothing saves and nothing syncs. */
+  try{ if(localStorage.getItem(LIBWHERE_KEY)==="idb"){ LIB.where="idb"; LIB.pending=true; return null } }catch(e){}
   try{
     var r=localStorage.getItem(KEY);
     if(r) return repairBodies(JSON.parse(r));
@@ -2990,28 +2993,122 @@ function quickJot(i,text){
   if(act){ i.actionable=true; i.due=p.due; i.timed=!!p.timed }
 }
 
+/* =========================================================================
+   LIBRARY — in IndexedDB once localStorage is full.
+
+   localStorage holds about five megabytes, and Safari on the iPhone counts
+   every character twice. A library of 850 notes with newsletter issues and
+   books outgrew it, and the phone said "This browser will not save any
+   more". IndexedDB, where the photographs already live, holds hundreds of
+   megabytes. So when the library no longer fits, it moves there, once, and
+   stays there: written a moment after each change, read at start-up before
+   anything saves or syncs. A device that still fits keeps using
+   localStorage as before.
+   ========================================================================= */
+var LIBWHERE_KEY="trove.libwhere", LIB={where:"ls",pending:false,dbp:null,next:null,timer:null,moved:false};
+function libDb(){
+  if(LIB.dbp) return LIB.dbp;
+  LIB.dbp=new Promise(function(res){
+    try{
+      if(!window.indexedDB) return res(null);
+      var req=indexedDB.open("everything-library",1);
+      req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains("lib")) db.createObjectStore("lib") };
+      req.onsuccess=function(){ res(req.result) };
+      req.onerror=function(){ res(null) };
+      req.onblocked=function(){ res(null) };
+    }catch(e){ res(null) }
+  });
+  return LIB.dbp;
+}
+function libPut(json){
+  return libDb().then(function(db){
+    if(!db) return false;
+    return new Promise(function(res){
+      var t; try{ t=db.transaction("lib","readwrite") }catch(e){ return res(false) }
+      try{ t.objectStore("lib").put({ json:json, at:Date.now() },"items") }catch(e){ return res(false) }
+      t.oncomplete=function(){ res(true) };
+      t.onerror=function(){ res(false) };
+      t.onabort=function(){ res(false) };
+    });
+  });
+}
+function libGet(){
+  return libDb().then(function(db){
+    if(!db) return null;
+    return new Promise(function(res){
+      var t; try{ t=db.transaction("lib","readonly") }catch(e){ return res(null) }
+      var r=t.objectStore("lib").get("items");
+      r.onsuccess=function(){ res(r.result&&typeof r.result.json==="string"?r.result.json:null) };
+      r.onerror=function(){ res(null) };
+    });
+  });
+}
+/* in IndexedDB the latest version is written a moment after the change,
+   and at once when the page is hidden */
+function libSoon(json){
+  LIB.next=json; clearTimeout(LIB.timer);
+  LIB.timer=setTimeout(libFlush,300);
+}
+function libFlush(){
+  clearTimeout(LIB.timer); LIB.timer=null;
+  var j=LIB.next; LIB.next=null;
+  if(j==null) return Promise.resolve(true);
+  return libPut(j).then(function(ok){
+    if(!ok&&!SAVE_BROKEN){ SAVE_BROKEN=true; paintDanger() }
+    if(ok&&SAVE_BROKEN){ SAVE_BROKEN=false; paintDanger() }
+    return ok;
+  });
+}
+try{
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden"&&LIB.next!=null) libFlush() });
+  window.addEventListener("pagehide",function(){ if(LIB.next!=null) libFlush() });
+}catch(e){}
+/* localStorage is full: put the library in IndexedDB, and only once it is
+   safely there take it out of localStorage, which frees the room everything
+   else needs. */
+function libMove(json){
+  if(LIB.where==="moving") { LIB.next=json; return }
+  LIB.where="moving";
+  libPut(json).then(function(ok){
+    if(!ok){ LIB.where="ls"; SAVE_BROKEN=true; paintDanger(); return }
+    try{ localStorage.removeItem(KEY) }catch(e){}
+    try{ localStorage.setItem(LIBWHERE_KEY,"idb") }catch(e){}
+    LIB.where="idb"; LIB.moved=true;
+    if(LIB.next!=null) libFlush();
+    if(SAVE_BROKEN){ SAVE_BROKEN=false; paintDanger() }
+    try{ toast("Your library outgrew this browser's small store and moved to its large one. Nothing was lost.") }catch(e){}
+  });
+}
+/* start-up, when the library is in IndexedDB */
+function libBoot(done){
+  libGet().then(function(json){
+    var list=null;
+    try{ list=json?JSON.parse(json):null }catch(e){ list=null }
+    done(list);
+  },function(){ done(null) });
+}
+
 // what is written to disk: everything except a note still being started
 function kept(){ return S.items.filter(function(i){ return !FRESH[i.id] }) }
 function writeItems(){
   /* The full payload is written only while photographs are still on their way
      into IndexedDB, so that a tab closed in that second does not take a new
-     image with it. That is worth doing — but it must never be the reason the
-     library cannot be saved at all.
-
-     Restoring twenty-three photographs from the server put roughly eleven
-     megabytes of base64 into memory at once. localStorage holds about five.
-     Every save then threw, the red banner came up, and it stayed up: the
-     writes kept failing for as long as the bytes sat unfiled.
-
-     So if the full write does not fit, write the slim one. The most that can
-     cost is an image added in the last moment before a crash, and that image
-     is recoverable from the server. A library that cannot be saved is not. */
+     image with it. If it does not fit, the slim one: the words are what
+     matter. If even that does not fit, the library moves to IndexedDB
+     (LIBRARY, above) rather than stop saving. */
+  if(LIB.pending) return;
+  if(LIB.where==="idb"||LIB.where==="moving"){
+    var j=JSON.stringify(photosAllFiled()?slimPhotos(kept()):kept());
+    if(LIB.where==="moving") LIB.next=j; else libSoon(j);
+    return;
+  }
   try{
     localStorage.setItem(KEY,
       JSON.stringify(photosAllFiled()?slimPhotos(kept()):kept()));
   }catch(e){
-    // no room for the bytes — the words are what matter
-    localStorage.setItem(KEY,JSON.stringify(slimPhotos(kept())));
+    var slim=JSON.stringify(slimPhotos(kept()));
+    try{ localStorage.setItem(KEY,slim) }
+    catch(e2){ libMove(JSON.stringify(photosAllFiled()?slimPhotos(kept()):kept())); return }
     console.warn("Everything: wrote the library without image bytes; "
       +"there was not room for them.",e&&e.name);
   }
@@ -3219,6 +3316,7 @@ if(INSTBC){
 }
 function save(){
   if(INST.blocked) return;          // another window owns the library
+  if(LIB.pending) return;           // the library is still being read from IndexedDB
   try{ tallyWords() }catch(e){}
   // the first save after startup is a real edit, so this stops being a demo
   // every write is local first; syncing notices afterwards and never blocks it
@@ -6393,6 +6491,7 @@ function schedulePush(){
 /* ---- push ---- */
 function pushChanges(){
   if(INST.blocked) return Promise.resolve();
+  if(LIB.pending) return Promise.resolve();
   if(!SYNC.on||!SYNC.session) return Promise.resolve();
   /* Uploading before the first pull of the session means uploading a picture
      of the world as it was when this tab was last open. Anything queued can
@@ -6659,6 +6758,7 @@ function releaseCatchup(failed){
 
 function pullChanges(){
   if(INST.blocked) return Promise.resolve();
+  if(LIB.pending) return Promise.resolve();   // not before the library is read
   if(!SYNC.on||!SYNC.session) return Promise.resolve();
   SYNC.status="busy"; paintSync();
   return withFreshSession().then(function(){
@@ -14209,7 +14309,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="132";
+var BUILD="133";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
@@ -14605,7 +14705,8 @@ S.items.forEach(function(i){ if(!WC[i.id]) primeWords(i) }); saveWC();
    record of one means the record is wrong. Throw it away and fetch
    everything again from the server, which is the one place that still
    knows. */
-if(!S.items.length&&SYNC.on){
+function reconcileEmpty(){
+  if(!(!S.items.length&&SYNC.on)) return;
   try{
     var ghost=JSON.parse(localStorage.getItem("trove.shadow")||"{}");
     if(Object.keys(ghost).length){
@@ -14619,7 +14720,18 @@ if(!S.items.length&&SYNC.on){
     }
   }catch(e){}
 }
+if(!LIB.pending) reconcileEmpty();
 save(); render(); refreshCap();
+/* the library lives in IndexedDB: read it, then do what start-up would have */
+if(LIB.pending) libBoot(function(list){
+  S.items=list?purgeSamples(repairBodies(list)):[];
+  S.items.forEach(function(i){ if(!WC[i.id]) primeWords(i) }); try{ saveWC() }catch(e){}
+  mem=S.items; LIB.pending=false;
+  reconcileEmpty();
+  render(); try{ paintSidebar() }catch(e){}
+  try{ hydratePhotos() }catch(e){}
+  if(SYNC.on&&SYNC.session) syncNow();
+});
 /* One more sidebar paint after the first frame. I could not reproduce the
    missing Notes count in a simulated browser, and rather than guess at a
    cause for a third time, this simply repaints once the page is real. It
