@@ -1663,6 +1663,16 @@
   @keyframes calcol{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @keyframes calfroml{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
   @keyframes calfromr{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+  .calgcal{height:32px;padding:0 14px;border-radius:99px;background:var(--surface-2);font-size:13px;font-weight:620;color:var(--ui);margin-left:auto;transition:background .15s}
+  .calgcal:hover{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .calgcal.on{color:var(--accent)}
+  .calgcal + .calnav{margin-left:0}
+  .calxev{position:absolute;z-index:1;display:flex;flex-direction:column;padding:4px 7px;border-radius:9px;overflow:hidden;text-decoration:none;
+    background:color-mix(in srgb,#4a72c4 13%,var(--surface));box-shadow:inset 3px 0 0 #4a72c4;color:var(--ink);transition:box-shadow .18s}
+  .calxev:hover{box-shadow:inset 3px 0 0 #4a72c4,0 8px 20px rgba(0,0,0,.1);z-index:3}
+  .calxrow{display:block;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:600;color:var(--ink);text-decoration:none;
+    background:color-mix(in srgb,#4a72c4 13%,var(--surface));box-shadow:inset 3px 0 0 #4a72c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .calerr{color:var(--red);font-weight:600}
   .calgut{min-width:0}
   .calhrs{position:relative}
   .calhrs span{position:absolute;right:6px;transform:translateY(-50%);font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
@@ -5091,6 +5101,7 @@ function render(){
     document.getElementById("lensnote").textContent=calNote();
     board.innerHTML=renderCalendar();
     calAfterRender();
+    calExtLoad(false);
     paintSidebar(); paintTaskbar();
     return;
   }
@@ -5378,6 +5389,11 @@ function calCard(i){
 var CAL_H=48, CAL_LEN=45;
 function calHours(days){
   var lo=7, hi=22, a=days[0].getTime(), b=days[6].getTime()+864e5;
+  calExtWeek(days).forEach(function(e){
+    if(e.allDay) return;
+    var s0=new Date(e.start), h=s0.getHours(), he=Math.ceil((e.end-new Date(s0).setHours(0,0,0,0))/36e5);
+    if(h<lo) lo=h; if(he>hi) hi=Math.min(24,he);
+  });
   calPool().forEach(function(i){
     if(!i.timed||i.due==null||i.due<a||i.due>=b) return;
     var d=new Date(i.due), h=d.getHours();
@@ -5388,17 +5404,22 @@ function calHours(days){
 function calMins(ts){ var d=new Date(ts); return d.getHours()*60+d.getMinutes() }
 /* lanes for overlapping tasks: each takes the first free one */
 function calLanes(list){
-  var ends=[], out=[];
-  list.forEach(function(i){
-    var st=calMins(i.due), k=0;
-    while(k<ends.length&&ends[k]>st) k++;
-    ends[k]=st+CAL_LEN; out.push({i:i,lane:k,start:st});
+  /* list: {start, len} in minutes, sorted by start */
+  var ends=[];
+  list.forEach(function(o){
+    var k=0; while(k<ends.length&&ends[k]>o.start) k++;
+    ends[k]=o.start+Math.max(o.len,20); o.lane=k;
   });
-  /* each group of overlapping tasks shares out the width between them */
-  out.forEach(function(o){
-    var n=1; out.forEach(function(p){ if(Math.abs(p.start-o.start)<CAL_LEN) n=Math.max(n,p.lane+1) }); o.n=n;
+  list.forEach(function(o){
+    var n=1; list.forEach(function(p){ if(p.start<o.start+Math.max(o.len,20)&&o.start<p.start+Math.max(p.len,20)) n=Math.max(n,p.lane+1) }); o.n=n;
   });
-  return out;
+  return list;
+}
+function calExtBlock(o,hr){
+  var e=o.e, top=(o.start-hr.lo*60)*CAL_H/60, h=Math.max(20,o.len)*CAL_H/60-3;
+  return '<a class="calxev" href="'+gcalDayUrl(e.start)+'" target="_blank" rel="noopener" draggable="false" title="'+esc(calHHMM(e.start)+"–"+calHHMM(e.end)+"  "+e.title+(e.where?" · "+e.where:"")+(e.feed?" · "+e.feed:""))+'"'
+    +' style="top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
+    +'<span class="calevt">'+calHHMM(e.start)+'</span><span class="calevn">'+esc(e.title)+'</span></a>';
 }
 function calEvent(o,hr){
   var i=o.i, top=(o.start-hr.lo*60)*CAL_H/60, label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
@@ -5433,6 +5454,11 @@ function renderCalendar(){
   times.push(gut+'</div>');
   days.forEach(function(d,ix){
     var key=d.getTime(), all=calOn(key), timed=all.filter(function(i){ return i.timed }), rest=all.filter(function(i){ return !i.timed });
+    var dayEnd=key+864e5, ext=calExtWeek(days).filter(function(e){ return e.start<dayEnd&&e.end>key||e.start===key });
+    var extAll=ext.filter(function(e){ return e.allDay }), extTimed=ext.filter(function(e){ return !e.allDay&&e.start>=key&&e.start<dayEnd });
+    var blocks=timed.map(function(i){ return {i:i,start:calMins(i.due),len:CAL_LEN} })
+      .concat(extTimed.map(function(e){ return {e:e,start:calMins(e.start),len:Math.min((e.end-e.start)/6e4,24*60-calMins(e.start))} }))
+      .sort(function(x,y){ return x.start-y.start });
     var done=all.filter(function(i){ return i.done }).length, cls=(key===tk?" today":"")+(key<tk?" past":"");
     var ad=CAL.adding&&CAL.adding.key===key?CAL.adding:null;
     heads.push('<header class="caldh'+cls+'" data-calday="'+key+'" data-calkind="keep" style="--i:'+ix+'">'
@@ -5442,9 +5468,10 @@ function renderCalendar(){
     var now="";
     if(key===tk){ var m=calMins(Date.now()); if(m>=hr.lo*60&&m<=hr.hi*60) now='<div class="calnow" style="top:'+((m-hr.lo*60)*CAL_H/60).toFixed(1)+'px"></div>' }
     times.push('<div class="caltime'+cls+'" data-calday="'+key+'" data-calkind="time" data-callo="'+hr.lo+'" style="height:'+H+'px;--i:'+ix+'">'
-      +calLanes(timed).map(function(o){ return calEvent(o,hr) }).join("")
+      +calLanes(blocks).map(function(o){ return o.e?calExtBlock(o,hr):calEvent(o,hr) }).join("")
       +(ad&&ad.min!=null?calNewBox(key,ad.min,hr):"")+now+'</div>');
     rests.push('<div class="calrest'+cls+'" data-calday="'+key+'" data-calkind="rest" style="--i:'+ix+'">'
+      +extAll.map(function(e){ return '<a class="calxrow" href="'+gcalDayUrl(key)+'" target="_blank" rel="noopener" draggable="false" title="'+esc(e.title+(e.feed?" · "+e.feed:""))+'">'+esc(e.title)+'</a>' }).join("")
       +rest.map(calRow).join("")
       +(ad&&ad.min==null?calNewBox(key,null,hr)
         :'<button class="caladd" data-caladd="'+key+'" title="Add a task on '+esc(calDayName(d))+'">'
@@ -5455,6 +5482,8 @@ function renderCalendar(){
   return '<div class="cal">'
     +'<div class="calhead">'
       +'<div class="calrange">'+esc(calRange())+'</div>'
+      +'<button class="calgcal'+(CALX.feeds.length?" on":"")+'" data-calgcal="1" title="Show events from Google Calendar, read only">'
+        +(CALX.busy?"Reading calendars…":CALX.feeds.length?"Google Calendar ✓":"＋ Google Calendar")+'</button>'
       +'<div class="calnav">'
         +'<button data-calnav="-1" aria-label="Previous week" title="Previous week">‹</button>'
         +'<button data-calnav="0" class="'+(thisWeek?"on":"")+'">This week</button>'
@@ -5462,7 +5491,7 @@ function renderCalendar(){
       +'</div>'
     +'</div>'
     +'<div class="calgrid'+anim+'">'+heads.join("")+times.join("")+rests.join("")+'</div>'
-    +'<div class="calfoot"><span>Click an hour to add a task at that time. Drag a task to another hour or day.</span>'
+    +'<div class="calfoot"><span>'+(CALX.err?'<b class="calerr">'+esc(CALX.err)+'</b>':"Click an hour to add a task at that time. Drag a task to another hour or day.")+'</span>'
       +'<button class="caltraybtn'+(CAL.tray?" on":"")+'" data-caltray="1">Someday · '+some.length+'</button></div>'
     +(CAL.tray?'<div class="caltray" data-calday="someday" data-calkind="someday">'+(some.length?some.map(function(i){ return calCard(i) }).join(""):'<span class="calhint">Nothing waiting for a date.</span>')+'</div>':"")
   +'</div>';
@@ -5523,6 +5552,220 @@ function calMinAt(col,clientY){
   var m=lo*60+Math.round(y/CAL_H*60/15)*15;
   return Math.max(0,Math.min(24*60-15,m));
 }
+/* =========================================================================
+   OTHER CALENDARS — read-only, from a secret iCal address
+
+   Google Calendar (or any calendar) publishes a private .ics file. The
+   ical-fetch function fetches yours; this reads it: unfolds the lines,
+   turns each event's time into a moment (by its time zone, through the
+   browser's own time-zone tables), and repeats the repeating ones — daily,
+   weekly on given days, monthly by date or by "second Tuesday", yearly —
+   with their exceptions and moved occurrences. Only what falls in the week
+   on screen is worked out.
+   ========================================================================= */
+var ICS_FMT={};
+function icsUnfold(t){ return String(t||"").replace(/\r\n?/g,"\n").replace(/\n[ \t]/g,"") }
+function icsTextVal(v){ return String(v||"").replace(/\\n/gi,"\n").replace(/\\([,;\\])/g,"$1").trim() }
+function icsProp(line){
+  var q=false, c=-1;
+  for(var k=0;k<line.length;k++){ var ch=line[k]; if(ch==='"') q=!q; else if(ch===":"&&!q){ c=k; break } }
+  if(c<0) return null;
+  var bits=line.slice(0,c).split(";"), params={};
+  bits.slice(1).forEach(function(b){ var e=b.indexOf("="); if(e>0) params[b.slice(0,e).toUpperCase()]=b.slice(e+1).replace(/^"|"$/g,"") });
+  return {name:bits[0].toUpperCase(),params:params,val:line.slice(c+1)};
+}
+function icsTzOffset(ts,tz){
+  try{
+    var f=ICS_FMT[tz]||(ICS_FMT[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+    var p={}; f.formatToParts(new Date(ts)).forEach(function(x){ p[x.type]=x.value });
+    return Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second)-ts;
+  }catch(e){ return null }
+}
+/* a wall-clock time (held as if it were UTC) in a time zone → the moment */
+function icsReal(wall,tz){
+  if(tz==="Z") return wall;
+  var d=new Date(wall);
+  if(!tz) return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()).getTime();
+  var o=icsTzOffset(wall,tz);
+  if(o==null) return icsReal(wall,"");
+  var t=wall-o, o2=icsTzOffset(t,tz);
+  return o2!=null&&o2!==o?wall-o2:t;
+}
+function icsWhen(p){
+  if(!p) return null;
+  var m=p.val.trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/); if(!m) return null;
+  var allDay=!m[4]||p.params.VALUE==="DATE";
+  return { wall:Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)), tz:allDay?"":(m[7]?"Z":(p.params.TZID||"")), allDay:allDay };
+}
+function icsDur(v){
+  var m=String(v||"").match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/); if(!m) return null;
+  return (((+m[2]||0)*7+(+m[3]||0))*86400+(+m[4]||0)*3600+(+m[5]||0)*60+(+m[6]||0))*1000*(m[1]==="-"?-1:1);
+}
+function icsParse(text){
+  var lines=icsUnfold(text).split("\n"), evs=[], cur=null, depth=0;
+  lines.forEach(function(l){
+    if(/^BEGIN:VEVENT/i.test(l)){ cur={ex:[]}; depth=0; return }
+    if(!cur) return;
+    if(/^BEGIN:/i.test(l)){ depth++; return }          // an alarm inside the event
+    if(/^END:VEVENT/i.test(l)){ evs.push(cur); cur=null; return }
+    if(/^END:/i.test(l)){ depth--; return }
+    if(depth>0) return;
+    var p=icsProp(l); if(!p) return;
+    if(p.name==="SUMMARY") cur.title=icsTextVal(p.val);
+    else if(p.name==="LOCATION") cur.where=icsTextVal(p.val);
+    else if(p.name==="UID") cur.uid=p.val.trim();
+    else if(p.name==="DTSTART") cur.start=icsWhen(p);
+    else if(p.name==="DTEND") cur.end=icsWhen(p);
+    else if(p.name==="DURATION") cur.dur=icsDur(p.val);
+    else if(p.name==="RRULE") cur.rrule=p.val.trim();
+    else if(p.name==="STATUS") cur.status=p.val.trim().toUpperCase();
+    else if(p.name==="RECURRENCE-ID") cur.rid=icsWhen(p);
+    else if(p.name==="EXDATE") p.val.split(",").forEach(function(v){ var w=icsWhen({val:v,params:p.params}); if(w) cur.ex.push(w) });
+  });
+  return evs.filter(function(e){ return e.start&&e.status!=="CANCELLED" });
+}
+var ICS_DAYS={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+/* the wall-clock starts of a repeating event that could touch [from,to) */
+function icsWalls(ev,fromWall,toWall){
+  var base=ev.start.wall;
+  if(!ev.rrule) return [base];
+  var r={}; ev.rrule.split(";").forEach(function(kv){ var e=kv.indexOf("="); if(e>0) r[kv.slice(0,e).toUpperCase()]=kv.slice(e+1) });
+  var iv=Math.max(1,+(r.INTERVAL||1)), count=r.COUNT?+r.COUNT:Infinity, until=Infinity;
+  if(r.UNTIL){ var u=icsWhen({val:r.UNTIL,params:{}}); if(u) until=u.allDay?icsReal(u.wall+864e5-1,""):u.tz==="Z"?u.wall:icsReal(u.wall,ev.start.tz) }
+  var bd=r.BYDAY?r.BYDAY.split(",").map(function(x){ var m=x.match(/^([+-]?\d+)?([A-Z]{2})$/); return m?{n:m[1]?+m[1]:0,d:ICS_DAYS[m[2]]}:null }).filter(Boolean):null;
+  var bmd=r.BYMONTHDAY?r.BYMONTHDAY.split(",").map(Number):null;
+  var b=new Date(base), tod=base-Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate());
+  var out=[], n=0, DAY=864e5, guard=0, stop=false;
+  function emit(w){
+    if(w<base||stop) return;
+    n++; if(n>count||(until!==Infinity&&icsReal(w,ev.start.allDay?"":ev.start.tz)>until)){ stop=true; return }
+    out.push(w);
+  }
+  var freq=r.FREQ, skip=0;
+  /* without a count, whole periods before the week can be stepped over */
+  if(count===Infinity){
+    var per=freq==="DAILY"?DAY*iv:freq==="WEEKLY"?7*DAY*iv:0;
+    if(per) skip=Math.max(0,Math.floor((fromWall-base-8*DAY)/per));
+    if(freq==="MONTHLY") skip=Math.max(0,Math.floor(((new Date(fromWall).getUTCFullYear()-b.getUTCFullYear())*12+new Date(fromWall).getUTCMonth()-b.getUTCMonth()-1)/iv));
+    if(freq==="YEARLY") skip=Math.max(0,Math.floor((new Date(fromWall).getUTCFullYear()-b.getUTCFullYear()-1)/iv));
+  }
+  for(var k=skip;!stop&&guard<6000;k++,guard++){
+    var cands=[];
+    if(freq==="DAILY"){
+      var w=base+k*iv*DAY;
+      if(!bd||bd.some(function(x){ return x.d===new Date(w).getUTCDay() })) cands.push(w);
+      if(w>toWall) break;
+    } else if(freq==="WEEKLY"){
+      var ws=base-((b.getUTCDay()+6)%7)*DAY+k*iv*7*DAY;   // Monday of that week, same time of day
+      if(ws>toWall) break;
+      (bd||[{d:b.getUTCDay()}]).map(function(x){ return ws+((x.d+6)%7)*DAY }).sort(function(a,c){ return a-c }).forEach(function(w){ cands.push(w) });
+    } else if(freq==="MONTHLY"||freq==="YEARLY"){
+      var y=b.getUTCFullYear(), mo=b.getUTCMonth();
+      if(freq==="MONTHLY"){ mo+=k*iv; y+=Math.floor(mo/12); mo=((mo%12)+12)%12 } else y+=k*iv;
+      var first=Date.UTC(y,mo,1), dim=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+      if(first>toWall) break;
+      if(bmd) bmd.forEach(function(dd){ var day=dd>0?dd:dim+dd+1; if(day>=1&&day<=dim) cands.push(Date.UTC(y,mo,day)+tod) });
+      else if(bd&&bd.length) bd.forEach(function(x){
+        var days=[]; for(var dd=1;dd<=dim;dd++) if(new Date(Date.UTC(y,mo,dd)).getUTCDay()===x.d) days.push(dd);
+        (x.n?[x.n>0?days[x.n-1]:days[days.length+x.n]]:days).forEach(function(dd){ if(dd) cands.push(Date.UTC(y,mo,dd)+tod) });
+      });
+      else if(b.getUTCDate()<=dim) cands.push(Date.UTC(y,mo,b.getUTCDate())+tod);
+      cands.sort(function(a,c){ return a-c });
+    } else break;
+    /* skipped periods still count towards COUNT only when there is a COUNT, and then nothing was skipped */
+    cands.forEach(emit);
+  }
+  return out;
+}
+/* every occurrence touching [from,to), as {title,start,end,allDay,where,feed} */
+function icsOccurrences(evs,from,to,feed){
+  var moved={}, out=[];
+  evs.forEach(function(e){ if(e.rid&&e.uid) (moved[e.uid]=moved[e.uid]||[]).push(e.rid) });
+  var DAY=864e5, fromWall=from-2*DAY+14*36e5, toWall=to+2*DAY;
+  evs.forEach(function(e){
+    var tz=e.start.tz, len;
+    if(e.end) len=(e.start.allDay?(e.end.wall-e.start.wall):(icsReal(e.end.wall,e.end.tz)-icsReal(e.start.wall,tz)));
+    else if(e.dur!=null) len=e.dur; else len=e.start.allDay?DAY:0;
+    var gone=(e.ex||[]).map(function(x){ return x.wall });
+    var skipRid=e.rrule&&e.uid&&moved[e.uid]?moved[e.uid].map(function(x){ return x.wall }):[];
+    icsWalls(e,fromWall,toWall).forEach(function(w){
+      if(gone.indexOf(w)>=0||skipRid.indexOf(w)>=0) return;
+      var st=icsReal(w,tz), en=st+Math.max(0,len);
+      if(e.start.allDay){ var d=new Date(w); st=new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()).getTime(); en=st+Math.max(DAY,len) }
+      if(en<=from&&!(en===st&&st>=from)) return;
+      if(st>=to) return;
+      out.push({ id:(e.uid||e.title||"")+"@"+st, title:e.title||"(no title)", start:st, end:en, allDay:e.start.allDay, where:e.where||"", feed:feed||"" });
+    });
+  });
+  return out.sort(function(a,b){ return a.start-b.start });
+}
+var CALX={at:0,busy:false,feeds:[],err:"",parsed:null,week:{}};
+function calExtLoad(force){
+  if(!SYNC.session||CALX.busy) return;
+  if(!force&&Date.now()-CALX.at<15*6e4) return;
+  CALX.busy=true;
+  withFreshSession().then(function(){
+    return fetch(fnUrl("ical-fetch"),{ method:"POST",
+      headers:{ apikey:SUPA.key, Authorization:"Bearer "+SYNC.session.access_token, "Content-Type":"application/json" }, body:"{}" });
+  }).then(function(r){
+    return r.json().catch(function(){ return {} }).then(function(j){
+      if(r.status===404){ CALX.err=""; CALX.feeds=[]; return }
+      if(!r.ok) throw (j&&j.error)||("HTTP "+r.status);
+      CALX.feeds=(j.feeds||[]).map(function(f){ return { id:f.id, name:f.name||"Calendar", error:f.error||"", evs:f.ics?icsParse(f.ics):[] } });
+      var bad=CALX.feeds.filter(function(f){ return f.error });
+      CALX.err=bad.length?(bad[0].name+": "+bad[0].error):"";
+    });
+  }).catch(function(e){ CALX.err="Calendars: "+String(e) }).then(function(){
+    CALX.busy=false; CALX.at=Date.now(); CALX.week={};
+    if(S.view==="calendar") render();
+  });
+}
+function calExtWeek(days){
+  var a=days[0].getTime(), b=days[6].getTime()+864e5, key=a+"";
+  if(!CALX.feeds.length) return [];
+  if(CALX.week[key]) return CALX.week[key];
+  var all=[];
+  CALX.feeds.forEach(function(f){ try{ all=all.concat(icsOccurrences(f.evs,a,b,f.name)) }catch(e){} });
+  return (CALX.week[key]=all);
+}
+function gcalDayUrl(ts){ var d=new Date(ts); return "https://calendar.google.com/calendar/r/day/"+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate() }
+function calFeedsDialog(){
+  if(!SYNC.session) return toast("Sign in first — the calendar's address is kept with your account");
+  rest("/ical_feeds?select=id,name,url&order=created_at.asc").then(function(rows){
+    rows=rows||[];
+    if(!rows.length) return calFeedAdd();
+    askChoice("Calendars shown here",
+      rows.map(function(r){ return "<b>"+esc(r.name||"Calendar")+"</b>" }).join(", ")+" — read only, refreshed every quarter of an hour while the calendar is open.",
+      [{label:"Close",value:null,kind:"sec"}].concat(rows.map(function(r){ return {label:"Remove "+(r.name||"calendar"),value:"rm:"+r.id,kind:"dan"} }))
+        .concat([{label:"Add another",value:"add"}]),
+      function(v){
+        if(v==="add") return calFeedAdd();
+        if(v&&v.indexOf("rm:")===0) rest("/ical_feeds?id=eq."+v.slice(3),{method:"DELETE",prefer:"return=minimal"}).then(function(){
+          toast("Removed"); CALX.feeds=[]; CALX.week={}; calExtLoad(true);
+        },function(e){ toast(String(e&&e.msg||e)) });
+      });
+  },function(e){
+    toast(/ical_feeds|relation|schema cache/i.test(String(e&&e.msg))?"Run ical.sql in Supabase first — see ICAL.html":String(e&&e.msg||e));
+  });
+}
+function calFeedAdd(){
+  askText("Show your Google Calendar",
+    "In Google Calendar on the web: <b>⚙ Settings</b> → your calendar's name on the left → <b>Integrate calendar</b> → "
+    +"<b>Secret address in iCal format</b>. Copy it and paste it here. Everything only reads it; nothing is written to Google.",
+    "","Next",function(v){
+      var url=String(v||"").trim().replace(/^webcal:\/\//i,"https://");
+      if(!/^https:\/\/\S+$/i.test(url)) return toast("That isn't an https address");
+      askText("A name for it","Shown on its events, if you add more than one.","Google Calendar","Add",function(name){
+        rest("/ical_feeds",{method:"POST",prefer:"return=minimal",body:{url:url,name:String(name||"Calendar").trim().slice(0,80)||"Calendar"}}).then(function(){
+          toast("Added — reading it…"); calExtLoad(true);
+        },function(e){
+          var m=String(e&&e.msg||e);
+          toast(/duplicate|unique/i.test(m)?"That calendar is already here":/ical_feeds|relation|schema cache/i.test(m)?"Run ical.sql in Supabase first — see ICAL.html":m);
+        });
+      });
+    });
+}
+
 (function wireCalendar(){
   var dragId=null;
   board.addEventListener("click",function(e){
@@ -5542,6 +5785,8 @@ function calMinAt(col,clientY){
     }
     if((b=e.target.closest("[data-caladd]"))){ CAL.adding={key:+b.dataset.caladd,min:null}; render(); return }
     if((b=e.target.closest("[data-caltray]"))){ CAL.tray=!CAL.tray; render(); return }
+    if((b=e.target.closest("[data-calgcal]"))){ calFeedsDialog(); return }
+    if(e.target.closest(".calxev,.calxrow")) return;
     if(e.target.closest(".calnew")) return;
     if((b=e.target.closest("[data-calopen]"))){ openEditor(b.dataset.calopen); return }
     /* an empty stretch of a day: a task at that time, to the half hour */
@@ -13925,7 +14170,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="130";
+var BUILD="131";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
