@@ -199,7 +199,8 @@ var IMG_OK=[
 // removed outright, contents and all — keeping the text of a <script> would
 // be pointless and keeping a <form>'s labels would be misleading
 var DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,SVG:1,MATH:1,LINK:1,
-  META:1,BASE:1,FORM:1,INPUT:1,TEXTAREA:1,SELECT:1,BUTTON:1,NOSCRIPT:1,TEMPLATE:1};
+  META:1,BASE:1,FORM:1,INPUT:1,TEXTAREA:1,SELECT:1,BUTTON:1,NOSCRIPT:1,TEMPLATE:1,
+  SUP:1};   // a margin note is the writer's own: never shown here
 var SAFE=/^(https?:|mailto:)/i;
 
 /* One pass, depth first. Anything not on the list is unwrapped — its markup
