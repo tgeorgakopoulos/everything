@@ -1271,6 +1271,16 @@
     animation:blink 1.1s ease-in-out infinite;flex:none}
   @keyframes blink{50%{opacity:.25}}
   .empty{text-align:center;color:var(--faint);padding:70px 20px}
+  /* Lime draws a card as a panel inside a frame, with its date and tags on
+     the frame. In Classic the panel is no box at all and the extras hide. */
+  .cin{display:contents}
+  .tgd,.fdate{display:none}
+  .th{opacity:1}
+  .grid.mood.banded{display:block}
+  .mseg{display:flex;gap:14px;align-items:flex-start}
+  .mseg .mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .mband{display:grid;gap:14px;align-items:start;margin-bottom:14px}
+  .card.wide{grid-column:span 2}
   /* Settings and Trash: pages of rows, not cards */
   body.on-page .board{max-width:760px}
   body.on-page .capwrap,body.on-page .lay,body.on-page #compilebtn{display:none}
@@ -2431,7 +2441,8 @@
     --bg:#E4E6DC; --surface:#FFFFFF; --surface-2:#F2F2EE;
     --ink:#141413; --muted:#686862; --faint:#8E8E86; --read:#34342F; --ui:#34342F;
     --line:#E5E5DE; --line-strong:#D3D3CA;
-    --accent:#4F6A00; --accent-soft:#F1FAC8;
+    --lilac:#E9C8F8; --lilac-2:#D9A9F0; --lilac-ink:#5B3A72; --butter:#FBEFB4;
+    --accent:#141413; --accent-soft:#F1FAC8;
     --make:#141413; --make-soft:#E8E8E2;
     --blue:#2F5BB7; --green:#3E7A2E; --red:#D7432A;
     --shadow:0 1px 2px rgba(20,22,15,.04),0 8px 22px -10px rgba(20,22,15,.12);
@@ -2447,7 +2458,8 @@
     --bg:#0D0E0B; --surface:#161714; --surface-2:#20211D;
     --ink:#F2F2EB; --muted:#A4A49A; --faint:#7F7F76; --read:#D6D6CE; --ui:#D6D6CE;
     --line:#2E2F29; --line-strong:#3D3E37;
-    --accent:#C4E43F; --accent-soft:#2E3511;
+    --lilac:#5D3F72; --lilac-2:#7A5594; --lilac-ink:#F0DDFB; --butter:#4E4628;
+    --accent:#D6F25A; --accent-soft:#2E3511;
     --make:#EFEEE6; --make-soft:#2A2B26;
     --blue:#8FB0F0; --green:#9BCB72; --red:#F07A62;
     --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px -10px rgba(0,0,0,.5);
@@ -2465,14 +2477,16 @@
 
   /* ---- the frame ---- */
   @media (min-width:821px){
-    html[data-skin="lime"] .app{position:fixed;inset:10px;height:auto;background:var(--surface);border-radius:28px;overflow:hidden;
+    html[data-skin="lime"]{--frame:clamp(8px,.8vw,18px)}
+    html[data-skin="lime"] .app{position:fixed;inset:var(--frame);height:auto;background:var(--surface);border-radius:clamp(26px,1.8vw,40px);overflow:hidden;
       box-shadow:0 30px 80px rgba(40,45,30,.08)}
+    html[data-skin="lime"] .sidebar,html[data-skin="lime"] .main{background:var(--surface)}
     html[data-skin="lime"] .app.tb .taskbar{border-right:1px solid var(--line)}
-    html[data-skin="lime"] .scrim.fullp:not(.focus){left:246px;top:10px;right:10px;bottom:10px;border-radius:0 28px 28px 0;overflow:hidden}
-    html[data-skin="lime"] .scrim.focus.side{left:246px}
+    html[data-skin="lime"] .scrim.fullp:not(.focus){left:calc(236px + var(--frame));top:var(--frame);right:var(--frame);bottom:var(--frame);border-radius:0 clamp(26px,1.8vw,40px) clamp(26px,1.8vw,40px) 0;overflow:hidden}
+    html[data-skin="lime"] .scrim.focus.side{left:calc(236px + var(--frame))}
   }
   @media (min-width:821px) and (max-width:1100px){
-    html[data-skin="lime"] .app.tb .taskbar{left:246px;top:10px;bottom:10px}
+    html[data-skin="lime"] .app.tb .taskbar{left:calc(236px + var(--frame));top:var(--frame);bottom:var(--frame)}
   }
 
   /* ---- sidebar ---- */
@@ -2487,9 +2501,11 @@
   html[data-skin="lime"] .nav .ico{color:var(--ink);opacity:.75}
   html[data-skin="lime"] .nav .n{font-size:14px;font-weight:620;color:var(--muted)}
   html[data-skin="lime"] .nav.sub{font-size:15px;padding-left:32px}
-  html[data-skin="lime"] .nav.tbon{background:var(--well);color:var(--ink);font-weight:680}
-  html[data-skin="lime"] .nav.tbon::after{background:var(--well)}
-  html[data-skin="lime"] .nav.tbon .n{color:var(--ink)}
+  /* lilac, the second colour: the task list the column is showing, while
+     lime stays the page you are on */
+  html[data-skin="lime"] .nav.tbon{background:var(--lilac);color:var(--lilac-ink);font-weight:680;border-radius:13px}
+  html[data-skin="lime"] .nav.tbon *{color:var(--lilac-ink)!important}
+  html[data-skin="lime"] .nav.tbon::after{display:none}
   html[data-skin="lime"] .navsub{font-size:13.5px;color:var(--muted)}
   html[data-skin="lime"] .tagsort{font-size:13.5px;font-weight:650;border-radius:99px;padding:3px 10px}
   html[data-skin="lime"] .tagsort:hover{background:var(--well)}
@@ -2563,43 +2579,92 @@
   html[data-skin="lime"] .board{padding:8px 30px 90px}
   html[data-skin="lime"] .grouphead{font-size:13.5px;font-weight:750;color:var(--muted);margin:22px 4px 12px}
 
-  /* ---- cards ---- */
-  html[data-skin="lime"] .card{background:var(--well);border:0;border-radius:22px;padding:18px 18px 16px;margin-bottom:16px}
-  html[data-skin="lime"] .grid.mood{gap:16px}
-  html[data-skin="lime"] .grid.cards{gap:16px}
+  /* ---- cards: a white panel in a grey frame; the date and the tags sit on
+     the frame; a colour you chose fills the panel ---- */
+  html[data-skin="lime"] .card{background:var(--well);border:0;border-radius:26px;padding:9px;margin-bottom:16px}
+  html[data-skin="lime"] .card[class*="tint-"]{background-color:var(--well)}
+  html[data-skin="lime"] .cin{display:block;position:relative;background:var(--surface);border-radius:19px;padding:17px 19px 18px;overflow:hidden}
+  html[data-skin="lime"] .grid.mood,html[data-skin="lime"] .grid.cards,html[data-skin="lime"] .mseg,html[data-skin="lime"] .mband{gap:16px}
+  html[data-skin="lime"] .mband{margin-bottom:16px}
+  html[data-skin="lime"] .grid.cards .card{display:flex;flex-direction:column}
+  html[data-skin="lime"] .grid.cards .cin{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   @media (hover:hover){ html[data-skin="lime"] .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)} }
   html[data-skin="lime"] .card.picked{box-shadow:0 0 0 3px var(--lime-ring)}
-  html[data-skin="lime"] .ctitle{font-size:calc(17px*var(--tscale));font-weight:720;line-height:1.2}
-  html[data-skin="lime"] .ctitle.own{font-size:calc(21px*var(--tscale));font-weight:780;letter-spacing:-.02em;line-height:1.14}
+  html[data-skin="lime"] .photos,html[data-skin="lime"] .thumb{margin:-17px -19px 15px;border-radius:19px 19px 0 0}
+  html[data-skin="lime"] .card.haslink{padding-top:9px}
+  html[data-skin="lime"] .ctitle{font-size:calc(17px*var(--tscale));font-weight:740;line-height:1.2}
+  html[data-skin="lime"] .ctitle.own{font-size:calc(21px*var(--tscale));font-weight:790;letter-spacing:-.02em;line-height:1.14}
   html[data-skin="lime"] .cbody{font-size:calc(16.5px*var(--tscale));line-height:1.5;color:var(--read)}
   html[data-skin="lime"] .desc{font-size:calc(15px*var(--tscale))}
-  html[data-skin="lime"] .srcline{font-size:13.5px}
+  html[data-skin="lime"] .srcline{font-size:13.5px;font-weight:600}
+  html[data-skin="lime"] .card.display .cin{padding:20px 20px 22px}
   html[data-skin="lime"] .card.display .cbody{font-size:calc(20px*var(--tscale));color:var(--ink);line-height:1.38}
   html[data-skin="lime"] .card.display.xl .cbody{font-size:calc(24px*var(--tscale));font-weight:300;line-height:1.3}
   html[data-skin="lime"] .card.display.titleonly.xl .ctitle{font-size:calc(22px*var(--tscale))}
-  html[data-skin="lime"] .chk{font-size:calc(15.5px*var(--tscale));padding:3px 0}
-  html[data-skin="lime"] .ckprog{font-size:13px;border:0;background:var(--surface)}
-  html[data-skin="lime"] .due{white-space:nowrap}
   html[data-skin="lime"] .card.display .ctitle{font-size:15px}
-  html[data-skin="lime"] .foot{gap:7px;margin-top:12px}
-  html[data-skin="lime"] .tag{font-size:13.5px;font-weight:620;border:0;background:var(--surface);color:var(--read);padding:3px 10px}
-  html[data-skin="lime"] .due{font-size:13.5px;font-weight:680;background:var(--surface);padding:3px 10px}
-  html[data-skin="lime"] .due.today{background:var(--lime);color:var(--on-lime)}
-  html[data-skin="lime"] .due.past{background:color-mix(in srgb,var(--red) 14%,var(--surface));color:var(--red)}
+  html[data-skin="lime"] .chk{font-size:calc(15.5px*var(--tscale));padding:3px 0}
+  html[data-skin="lime"] .ckprog{font-size:13px;border:0;background:var(--well)}
+  /* the frame's own line: when it was made, its tags, its date */
+  html[data-skin="lime"] .card > .foot{margin:0;padding:10px 6px 3px;gap:7px}
+  html[data-skin="lime"] .fdate{display:inline;font-size:14.5px;font-weight:720;color:var(--ink);margin-right:2px}
+  html[data-skin="lime"] .tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:640;border:0;background:var(--surface);color:var(--ink);padding:4px 12px 4px 10px;border-radius:99px}
+  html[data-skin="lime"] .tgd{display:block;width:9px;height:9px;border-radius:50%;flex:none}
+  html[data-skin="lime"] .th{display:none}
+  html[data-skin="lime"] .tag.docmark .tgd{display:none}
+  html[data-skin="lime"] .due{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:720;background:var(--lime);color:var(--on-lime);padding:4px 12px;border-radius:99px}
+  html[data-skin="lime"] .due.later{background:var(--surface);color:var(--ink)}
+  html[data-skin="lime"] .due.past{background:color-mix(in srgb,var(--red) 16%,var(--surface));color:var(--red)}
   html[data-skin="lime"] .due.appt{background:var(--ink);color:var(--surface)}
-  html[data-skin="lime"] .quick{background:var(--surface);border:0;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:4px}
+  html[data-skin="lime"] .ckprog{background:var(--surface)}
+  html[data-skin="lime"] .card .box{margin-top:3px}
+  html[data-skin="lime"] .quick{background:var(--surface);border:0;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.14);padding:4px;top:16px;right:16px}
   html[data-skin="lime"] .quick button{width:32px;height:32px;border-radius:50%;font-size:14px;color:var(--ink)}
   html[data-skin="lime"] .quick button:hover,html[data-skin="lime"] .quick button.on{background:var(--lime);color:var(--on-lime)}
-  html[data-skin="lime"] .pinned::before{background:var(--lime-2)}
+  html[data-skin="lime"] .card .pick{z-index:4}
+  /* pinned: a lime corner on the panel */
+  html[data-skin="lime"] .card > .pinned{top:9px;left:9px;width:34px;height:34px;border-radius:19px 0 0 0;background:linear-gradient(135deg,var(--lime-2) 50%,transparent 50%)}
+  html[data-skin="lime"] .card > .pinned::before{display:none}
+  /* a link with a picture, on its side across two columns */
+  html[data-skin="lime"] .card.wide .cin{display:grid;grid-template-columns:42% minmax(0,1fr);column-gap:24px;align-content:start;padding:0 24px 22px 0;min-height:clamp(220px,15vw,300px)}
+  html[data-skin="lime"] .card.wide .thumb{grid-column:1;grid-row:1 / span 40;height:100%!important;min-height:220px;margin:0;border-radius:19px 0 0 19px}
+  html[data-skin="lime"] .card.wide .cin > :not(.thumb){grid-column:2}
+  html[data-skin="lime"] .card.wide .head{padding-top:24px}
+  html[data-skin="lime"] .card.wide .ctitle{font-size:calc(clamp(24px,.9vw + 14px,32px)*var(--tscale));font-weight:800;letter-spacing:-.03em;line-height:1.08}
+  html[data-skin="lime"] .card.wide .desc,html[data-skin="lime"] .card.wide .cbody{font-size:calc(16.5px*var(--tscale));line-height:1.55;color:var(--read)}
+  html[data-skin="lime"] .card.wide .srcline{margin-top:10px}
+  @media (max-width:1280px){ html[data-skin="lime"] .card.wide .cin{grid-template-columns:1fr;padding:0 0 18px} html[data-skin="lime"] .card.wide .thumb{grid-row:auto;min-height:0;height:180px!important;border-radius:19px 19px 0 0} html[data-skin="lime"] .card.wide .cin > :not(.thumb){grid-column:1;margin:0 19px} }
+  /* the colours you can give a note, Lime's own, on the panel */
+  html[data-skin="lime"] .card.tint-butter .cin,html[data-skin="lime"] .tint-butter{background-color:#FBEFB4}
+  html[data-skin="lime"] .card.tint-amber .cin,html[data-skin="lime"] .tint-amber{background-color:#FFF1C9}
+  html[data-skin="lime"] .card.tint-peach .cin,html[data-skin="lime"] .tint-peach{background-color:#FFDCC6}
+  html[data-skin="lime"] .card.tint-clay .cin,html[data-skin="lime"] .tint-clay{background-color:#F6D9CB}
+  html[data-skin="lime"] .card.tint-rose .cin,html[data-skin="lime"] .tint-rose{background-color:#FBDDEB}
+  html[data-skin="lime"] .card.tint-lilac .cin,html[data-skin="lime"] .tint-lilac{background-color:#EEDFFA}
+  html[data-skin="lime"] .card.tint-sky .cin,html[data-skin="lime"] .tint-sky{background-color:#D9E8FB}
+  html[data-skin="lime"] .card.tint-teal .cin,html[data-skin="lime"] .tint-teal{background-color:#D4F0EA}
+  html[data-skin="lime"] .card.tint-mint .cin,html[data-skin="lime"] .tint-mint{background-color:#DDF3D6}
+  html[data-skin="lime"] .card.tint-sage .cin,html[data-skin="lime"] .tint-sage{background-color:#E3EADB}
+  html[data-skin="lime"] .card.tint-stone .cin,html[data-skin="lime"] .tint-stone{background-color:#ECEBE6}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-butter .cin,html[data-skin="lime"][data-theme="dark"] .tint-butter{background-color:#4B4325}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-amber .cin,html[data-skin="lime"][data-theme="dark"] .tint-amber{background-color:#3A3220}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-peach .cin,html[data-skin="lime"][data-theme="dark"] .tint-peach{background-color:#5A3A2A}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-clay .cin,html[data-skin="lime"][data-theme="dark"] .tint-clay{background-color:#4A2B20}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-rose .cin,html[data-skin="lime"][data-theme="dark"] .tint-rose{background-color:#45253A}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-lilac .cin,html[data-skin="lime"][data-theme="dark"] .tint-lilac{background-color:#33274A}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-sky .cin,html[data-skin="lime"][data-theme="dark"] .tint-sky{background-color:#22304A}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-teal .cin,html[data-skin="lime"][data-theme="dark"] .tint-teal{background-color:#1E3A35}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-mint .cin,html[data-skin="lime"][data-theme="dark"] .tint-mint{background-color:#23352A}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-sage .cin,html[data-skin="lime"][data-theme="dark"] .tint-sage{background-color:#2B3326}
+  html[data-skin="lime"][data-theme="dark"] .card.tint-stone .cin,html[data-skin="lime"][data-theme="dark"] .tint-stone{background-color:#2B2B27}
+  html[data-skin="lime"] .card[class*="tint-"]{background-color:var(--well)}
   html[data-skin="lime"] .row-item{border-radius:16px;padding:12px 16px;background:var(--well);margin-bottom:6px}
   html[data-skin="lime"] .list{gap:0}
   html[data-skin="lime"] .rtitle{font-size:calc(16.5px*var(--tscale));font-weight:700}
   html[data-skin="lime"] .rexc{font-size:calc(15.5px*var(--tscale))}
-  html[data-skin="lime"] .card.quote{background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .card.quote .cin{background:var(--block);color:var(--on-block);padding:22px 22px 22px}
   html[data-skin="lime"] .card.quote .cbody{color:var(--on-block);font-family:var(--display);font-style:normal;font-weight:760;font-size:calc(22px*var(--tscale));line-height:1.2;letter-spacing:-.02em}
   html[data-skin="lime"] .card.quote .cbody::before{color:var(--lime-2)}
   html[data-skin="lime"] .card.quote .qsrc{color:color-mix(in srgb,var(--on-block) 65%,transparent)}
-  html[data-skin="lime"] .card.quote .tag,html[data-skin="lime"] .card.quote .due{background:color-mix(in srgb,var(--on-block) 14%,transparent);color:var(--on-block)}
   html[data-skin="lime"] .cbody a,html[data-skin="lime"] .ebody a{color:var(--ink);text-decoration-color:var(--lime-ring);text-decoration-thickness:2px;text-underline-offset:3px}
   html[data-skin="lime"] a.nlink,html[data-skin="lime"] .ebody a[href^="#n:"],html[data-skin="lime"] .cbody a[href^="#n:"]{background:var(--lime-soft);color:var(--ink);border:0;border-radius:8px;padding:0 6px;text-decoration:none}
   html[data-skin="lime"] .ebody blockquote,html[data-skin="lime"] .cbody blockquote{border-left-color:var(--lime-2)}
@@ -5295,6 +5360,15 @@ function photoGrid(item,editable){
   }).join("")+'</div>';
 }
 
+/* "Today", "Yesterday", a weekday within the week, then the date */
+function cardDay(ts){
+  var d=Math.round((todayKey()-dayOf(ts))/864e5);
+  if(d===0) return "Today";
+  if(d===1) return "Yesterday";
+  var dt=new Date(ts);
+  if(d>1&&d<7) return dt.toLocaleDateString(undefined,{weekday:"long"});
+  return dt.toLocaleDateString(undefined,dt.getFullYear()===new Date().getFullYear()?{day:"numeric",month:"short"}:{day:"numeric",month:"short",year:"numeric"});
+}
 function cardHTML(i){
   var L=hasLink(i), A=hasAction(i), P=hasPhotos(i);
   var cls="card"+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(keptHere(i)?" kept":"")+(L?" haslink":"")
@@ -5371,7 +5445,9 @@ function cardHTML(i){
   if(A&&i.due!=null) foot.push('<span class="due '+dueClass(i.due)+(i.timed?" appt":"")+'">'+(i.timed?"◷ ":"◔ ")+fmtDue(i.due,i.timed)+'</span>');
   if(isOverdue(i)) foot.push('<button class="totoday" data-totoday="'+i.id+'" title="Move it to today">→ Today</button>');
   if(A&&i.due==null&&!i.done) foot.push('<span class="due later">◇ Someday</span>');
-  (i.tags||[]).forEach(function(t){ foot.push('<span class="tag">#'+esc(t)+'</span>') });
+  (i.tags||[]).forEach(function(t){ foot.push('<span class="tag"><i class="tgd" style="background:'+tagHue(t)+'"></i><span class="th">#</span>'+esc(t)+'</span>') });
+  /* when it was made: shown by Lime ahead of the tags, hidden in Classic */
+  if(i.created) foot.unshift('<span class="fdate">'+esc(cardDay(i.created))+'</span>');
 
   var qsrc="";
   if(i.quote){ cls+=" quote"; qsrc=quoteLine(i.quote)?'<div class="qsrc">— '+esc(quoteLine(i.quote))+'</div>':"" }
@@ -5396,7 +5472,7 @@ function cardHTML(i){
       +'<button data-post="'+i.id+'" class="'+(i.postId?"posted":"")+'" title="'
         +(i.postId?"Published — open the post":"Post this publicly")+'">'+POST_ICO+'</button>'
     +'</div>'
-    +gallery+cover
+    +'<div class="cin">'+gallery+cover
     +'<div class="head">'+checkbox+'<div style="min-width:0;flex:1">'+title+srcline+'</div></div>'
     // your own words win. The fetched excerpt is only a stand-in for them.
     +(i.body?'<div class="cbody">'+i.body+'</div>'
@@ -5404,6 +5480,7 @@ function cardHTML(i){
     +qsrc
     +more
     +checks
+    +'</div>'
     +(foot.length?'<div class="foot">'+foot.join("")+'</div>':"")
     +'</article>';
 }
@@ -5501,10 +5578,41 @@ function block(list){
   if(lay==="list") return '<div class="list">'+list.map(rowHTML).join("")+'</div>';
   if(lay==="cards") return '<div class="grid cards">'+list.map(cardHTML).join("")+'</div>';
   var n=moodCols();
+  if(lay==="mood"&&n>=3&&document.documentElement.getAttribute("data-skin")==="lime"&&list.some(wideCard)) return moodBanded(list,n);
   return '<div class="grid mood'+(lay==="full"?" full":"")+'" data-cols="'+n+'">'
     +moodColumns(list.map(cardHTML),n,0).map(function(c){
       return '<div class="mcol">'+c.join("")+'</div>' }).join("")
     +'</div>';
+}
+/* Lime: a link with a picture is laid out on its side, two columns wide —
+   the picture on the left, its words on the right. Masonry columns cannot
+   hold something two columns wide, so the board becomes stretches of
+   columns with a band across the width wherever one of these comes, the
+   band filled out with the cards that follow it. */
+function wideCard(i){ return hasLink(i)&&!!i.image&&!hasPhotos(i)&&!i.done&&!i.issue }
+function moodBanded(list,n){
+  var out="", seg=[], k=0;
+  function flush(){
+    if(!seg.length) return;
+    out+='<div class="mseg">'+moodColumns(seg.map(cardHTML),n,0).map(function(c){
+      return '<div class="mcol">'+c.join("")+'</div>' }).join("")+'</div>';
+    seg=[];
+  }
+  while(k<list.length){
+    var it=list[k];
+    if(!wideCard(it)){ seg.push(it); k++; continue }
+    flush();
+    var row=[], used=0;
+    while(k<list.length&&used<n){
+      var x=list[k], w=wideCard(x)?2:1;
+      if(used+w>n) break;
+      row.push(w===2?cardHTML(x).replace('<article class="card','<article class="card wide'):cardHTML(x));
+      used+=w; k++;
+    }
+    out+='<div class="mband" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+row.join("")+'</div>';
+  }
+  flush();
+  return '<div class="grid mood banded" data-cols="'+n+'">'+out+'</div>';
 }
 
 /* Pinned items get their own block rather than merely sorting first.
@@ -5564,6 +5672,7 @@ function showMore(){
   var last=groups[groups.length-1];
   if((pins&&pins>=from)||!last){ render(); return }
   var lay=layoutFor();
+  if(last.classList.contains("banded")){ render(); return }   // Lime's bands: drawn whole
   if(lay==="mood"||lay==="full"){
     /* Into the columns, carrying on the count from where the last page
        stopped. Within the unpinned group, its first card was index 0. */
@@ -15573,7 +15682,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="136";
+var BUILD="137";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
