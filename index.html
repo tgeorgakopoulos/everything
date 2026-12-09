@@ -1299,7 +1299,8 @@
   a.nlink,.ebody a[href^="#n:"],.cbody a[href^="#n:"]{color:var(--accent);text-decoration:none;border-bottom:1.5px solid var(--accent-soft);cursor:pointer}
   a.nlink[data-no]::after{content:" №" attr(data-no);font-size:.78em;color:var(--muted);font-variant-numeric:tabular-nums}
   a.nlink.gone{color:var(--faint);text-decoration:line-through;border:0}
-  .eno{font-size:12.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
+  .eno{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wc:not(:empty) + .eno::before,.eno + .edat::before{content:"|";margin:0 7px;opacity:.5}
   .linkedfrom{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;font-size:14px}
   .linkedfrom span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650;margin-right:2px}
   .nlpick{position:fixed;z-index:60;width:min(360px,80%);background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow-lg);padding:5px;display:flex;flex-direction:column}
@@ -1807,7 +1808,12 @@
      hover, a button to make the event a task of yours */
   .calxev{position:absolute;z-index:1;display:flex;flex-direction:column;padding:4px 7px;border-radius:9px;overflow:hidden;cursor:pointer;
     background:color-mix(in srgb,var(--gc,#4a72c4) 13%,var(--surface));box-shadow:inset 3px 0 0 var(--gc,#4a72c4);color:var(--ink);transition:box-shadow .18s}
-  .calxev:hover{box-shadow:inset 3px 0 0 var(--gc,#4a72c4),0 8px 20px rgba(0,0,0,.1);z-index:3}
+  .calxev:hover{box-shadow:inset 3px 0 0 var(--gc,#4a72c4),0 8px 20px rgba(0,0,0,.1);z-index:30!important}
+  /* overlapping blocks: a thin rim of the page between them, and the one
+     under the pointer comes to the front, whole */
+  .calxev,.calev{outline:1.5px solid var(--surface)}
+  .calxev[style*="--fan"],.calev[style*="--fan"]{box-shadow:inset 3px 0 0 var(--gc,var(--accent)),-4px 0 10px rgba(0,0,0,.08)}
+  .calev:hover,.calxev:hover{z-index:30!important}
   .calxrow{position:relative;display:block;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;
     background:color-mix(in srgb,var(--gc,#4a72c4) 13%,var(--surface));box-shadow:inset 3px 0 0 var(--gc,#4a72c4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .caltotask{position:absolute;right:3px;top:3px;height:22px;padding:0 8px;border-radius:7px;background:var(--surface);color:var(--ink);
@@ -2299,7 +2305,7 @@
       margin:0 -16px;padding:8px 16px;background:var(--surface);border-top:0;border-bottom:1px solid var(--line)}
     #scrim .fmtbar::-webkit-scrollbar{display:none}
     #scrim .fmtbar .fmt{flex:none}
-    #scrim .fmtbar .wc,#scrim .fmtbar .edat{display:none}
+    #scrim .fmtbar .wc,#scrim .fmtbar .edat,#scrim .fmtbar .eno{display:none}
     /* Delete and Archive stay at the end of the note, scrolling with it;
        Cancel and Done have moved to the top. */
     #scrim .sticky{position:static;padding-bottom:0}
@@ -2402,6 +2408,9 @@
       -webkit-app-region:drag;app-region:drag;z-index:60}
     .taskbar,.main{padding-top:env(titlebar-area-height,0px)}
     .sidebar{padding-top:calc(14px + env(titlebar-area-height,0px))}
+    /* Anything laid over the whole window starts below the strip, or its
+       top buttons sit under the window's own controls. */
+    .reader,.scrim,.nlprev,.light{top:env(titlebar-area-height,0px)}
   }
 </style>
 </head>
@@ -5877,21 +5886,46 @@ function calHours(days){
 function calMins(ts){ var d=new Date(ts); return d.getHours()*60+d.getMinutes() }
 /* lanes for overlapping tasks: each takes the first free one */
 function calLanes(list){
-  /* list: {start, len} in minutes, sorted by start */
-  var ends=[];
+  /* list: {start, len} in minutes, sorted by start.
+     Overlapping blocks are grouped; a group gets as many columns as it
+     needs at its busiest, every block in it is the same width, and a block
+     with free columns to its right stretches into them. Three or more side
+     by side in a day column leave nothing readable, so from three on they
+     are fanned out instead: each one wide, offset, the later one on top. */
+  function end(o){ return o.start+Math.max(o.len,20) }
+  var group=[], gEnd=-1, groups=[];
   list.forEach(function(o){
-    var k=0; while(k<ends.length&&ends[k]>o.start) k++;
-    ends[k]=o.start+Math.max(o.len,20); o.lane=k;
+    if(group.length&&o.start>=gEnd){ groups.push(group); group=[]; gEnd=-1 }
+    group.push(o); gEnd=Math.max(gEnd,end(o));
   });
-  list.forEach(function(o){
-    var n=1; list.forEach(function(p){ if(p.start<o.start+Math.max(o.len,20)&&o.start<p.start+Math.max(p.len,20)) n=Math.max(n,p.lane+1) }); o.n=n;
+  if(group.length) groups.push(group);
+  groups.forEach(function(g){
+    var ends=[];
+    g.forEach(function(o){
+      var k=0; while(k<ends.length&&ends[k]>o.start) k++;
+      ends[k]=end(o); o.lane=k;
+    });
+    var n=ends.length;
+    g.forEach(function(o){
+      o.n=n; o.span=1;
+      for(var k=o.lane+1;k<n;k++){
+        var hit=g.some(function(p){ return p.lane===k&&p.start<end(o)&&o.start<end(p) });
+        if(hit) break; o.span++;
+      }
+    });
   });
   return list;
+}
+/* Where a block sits across its day column, as inline style. */
+function calPos(o){
+  if(o.n<=2) return 'left:calc('+o.lane+' * 100% / '+o.n+');width:calc('+o.span+' * 100% / '+o.n+' - 3px);z-index:'+(2+o.lane);
+  var step=40/(o.n-1);
+  return 'left:'+(o.lane*step).toFixed(2)+'%;width:'+(o.lane===o.n-1?60:Math.max(60,100-o.lane*step)).toFixed(2)+'%;z-index:'+(2+o.lane)+';--fan:1';
 }
 function calExtBlock(o,hr){
   var e=o.e, top=(o.start-hr.lo*60)*CAL_H/60, h=Math.max(20,o.len)*CAL_H/60-3;
   return '<div class="calxev" data-gurl="'+gcalDayUrl(e.start)+'" title="'+esc(calHHMM(e.start)+"–"+calHHMM(e.end)+"  "+e.title+(e.where?" · "+e.where:"")+(e.feed?" · "+e.feed:""))+'"'
-    +' style="--gc:'+e.color+';top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
+    +' style="--gc:'+e.color+';top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;'+calPos(o)+'">'
     +'<span class="calevt">'+calHHMM(e.start)+'</span><span class="calevn">'+esc(e.title)+'</span>'
     +'<button class="caltotask" data-gtask="'+esc(e.id)+'" title="Make this a task in Everything">＋ Task</button></div>';
 }
@@ -5899,7 +5933,7 @@ function calEvent(o,hr){
   var i=o.i, top=(o.start-hr.lo*60)*CAL_H/60, label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
   var late=!i.done&&i.due<Date.now();
   return '<div class="calev'+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(late?" late":"")+'" draggable="true" data-calid="'+i.id+'" data-calopen="'+i.id+'" title="'+calHHMM(i.due)+' '+esc(label)+'"'
-    +' style="top:'+top.toFixed(1)+'px;height:'+(CAL_LEN*CAL_H/60-3).toFixed(1)+'px;left:calc('+o.lane+' * 100% / '+o.n+');width:calc(100% / '+o.n+' - 3px)">'
+    +' style="top:'+top.toFixed(1)+'px;height:'+(CAL_LEN*CAL_H/60-3).toFixed(1)+'px;'+calPos(o)+'">'
     +'<button class="calchk sm'+(i.done?" on":"")+'" data-caldone="'+i.id+'" aria-label="Done" title="'+(i.done?"Not done after all":"Done")+'">'
       +'<svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
     +'<span class="calevt">'+calHHMM(i.due)+'</span><span class="calevn">'+esc(label)+'</span></div>';
@@ -6954,6 +6988,7 @@ function askMassDelete(missing){
       schedulePush();
     });
 }
+var PUSH_BATCH=40;
 function schedulePush(){
   if(!SYNC.on||!SYNC.session) { paintSync(); return }
   clearTimeout(SYNC.timer);
@@ -6972,6 +7007,11 @@ function pushChanges(){
   if(!SYNC.pulledOnce){ schedulePush(); return Promise.resolve() }
   var ids=Object.keys(SYNC.queue);
   if(!ids.length){ SYNC.status="idle"; paintSync(); return Promise.resolve() }
+  /* A few dozen at a time. Version 134 gave every note its number, which put
+     the whole library in the queue at once — and one request carrying 1,800
+     notes and their pictures is a request that never finishes, so the
+     button read "Syncing" for good. Batches go up one after another. */
+  if(ids.length>PUSH_BATCH) ids=ids.slice(0,PUSH_BATCH);
 
   var byId={};
   S.items.forEach(function(i){ byId[i.id]=i });
@@ -7130,6 +7170,7 @@ function pushChanges(){
     });
     dels.forEach(function(id){ delete SYNC.shadow[id]; delete SYNC.queue[id] });
     SYNC.status="idle"; SYNC.note=""; keepSession(); paintSync();
+    if(Object.keys(SYNC.queue).length){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,250) }
   }).catch(function(e){
     // keep the queue; it'll go up on the next attempt
     SYNC.status=navigator.onLine?"error":"offline";
@@ -7398,19 +7439,23 @@ function applyIncoming(rows){
          older than our copy can only be a copy we have already superseded. */
       if((incoming.modified||0)<(here.modified||0)) return;
       // nothing of ours is at stake; take theirs
-      if(sig(incoming)!==mine){
+      var srvSig=sig(incoming);
+      if(srvSig!==mine){
         remember(here,"replaced by a newer copy from another device");
+        keepNumber(here,incoming);
         S.items[ix]=incoming; changed++; noteArrival(incoming);
       }
-      SYNC.shadow[row.id]=sig(incoming);
+      SYNC.shadow[row.id]=srvSig;
       return;
     }
 
     /* Both sides moved. Someone has to win, but nobody gets erased. */
     if((incoming.modified||0)>(here.modified||0)){
       remember(here,"your edit, overtaken by a newer one elsewhere");
+      var srvSig2=sig(incoming);
+      keepNumber(here,incoming);
       S.items[ix]=incoming; changed++; noteArrival(incoming);
-      SYNC.shadow[row.id]=sig(incoming);
+      SYNC.shadow[row.id]=srvSig2;
       toast("A note changed on another device — your copy is in its history");
     } else {
       remember(incoming,"an older copy from another device");
@@ -10149,7 +10194,16 @@ function setFullPage(on){
   scrim.classList.toggle("fullp",!!on);
   var b=sheet.querySelector("#e-full");
   if(b){ b.classList.toggle("on",!!on); b.lastChild.textContent=on?"Sheet":"Full page" }
+  /* The title is a textarea sized to its text. The page sets it larger and
+     wider than the sheet, so it is measured again, or a long title is cut
+     off at the height it had in the sheet. */
+  fitTitle(); requestAnimationFrame(fitTitle); setTimeout(fitTitle,80);
 }
+function fitTitle(){
+  var t=sheet.querySelector("#e-title"); if(!t) return;
+  t.style.height="auto"; t.style.height=t.scrollHeight+"px";
+}
+window.addEventListener("resize",function(){ if(S.editing) fitTitle() });
 /* =========================================================================
    THE BOOKS SHELF — every book at a glance: its words, its target, its parts
    and how many are done. A book opens its own page, as before.
@@ -10242,36 +10296,71 @@ function beforeItGoes(item,go){
    link previews, so a page they cannot reach cannot be read here either.
    ========================================================================= */
 var READER={ url:"", title:"", site:"" };
+/* What is not the article: menus, share rows, cookie notices, sign-up
+   boxes, credits. Judged paragraph by paragraph. */
+var READER_JUNK=/\b(cookie|cookies|subscribe|newsletter|sign ?up|sign ?in|log ?in|register|advertisement|sponsored|all rights reserved|privacy policy|terms of (use|service)|share (this|on)|follow us|read more|related (articles|stories)|recommended|comments?\b|download the app|accept|ad blocker|skip to)\b|©|^(share|tweet|email|print|menu|search|home|next|previous)$/i;
+function readerKeepPara(t,linkChars){
+  var len=t.length;
+  if(len<2) return false;
+  if(linkChars&&linkChars/len>0.45) return false;        // mostly links: a menu or a list of stories
+  if(len<160&&READER_JUNK.test(t)) return false;
+  if(/^[\W\d\s]+$/.test(t)) return false;                // dates, counters, bullets
+  return true;
+}
+/* The article is the long run of real paragraphs: everything before the
+   first one and after the last one is page furniture. */
+function readerTrim(paras){
+  var isBody=function(p){ return !p.h&&p.t.length>=110 };
+  var first=-1, last=-1;
+  paras.forEach(function(p,k){ if(isBody(p)){ if(first<0) first=k; last=k } });
+  if(first<0) return paras;
+  while(first>0&&paras[first-1].h) first--;               // keep the heading just above
+  return paras.slice(first,last+1).filter(function(p){ return p.h||p.t.length>=40||/[.!?;:»”"]$/.test(p.t) });
+}
 function readerParas(text){
   var md=String(text||""), title=(md.match(/^Title:\s*(.+)$/m)||[])[1]||"";
   md=md.split(/Markdown Content:\s*/).pop();
   var paras=md.split(/\n\s*\n/).map(function(p){
-    p=p.replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/[*_`]+/g,"").trim();
+    p=p.replace(/!\[[^\]]*\]\([^)]*\)/g,"").trim();
+    var linkChars=0; p.replace(/\[([^\]]*)\]\([^)]*\)/g,function(m,t){ linkChars+=t.length; return t });
+    p=p.replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/https?:\/\/\S+/g,"").replace(/[*_`]+/g,"").trim();
     if(!p||/^[=\-\s|:]+$/.test(p)) return null;
     var h=p.match(/^#{1,6}\s+(.+)$/);
     if(h) return { h:true, t:h[1].replace(/\s+/g," ").trim() };
-    p=p.replace(/^>\s?/gm,"").replace(/^\s*[-+]\s+/gm,"• ").replace(/\s*\n\s*/g," ");
-    return p.length<2?null:{ h:false, t:p };
+    if(/^\s*([-+*]|\d+\.)\s/.test(p)&&p.split("\n").every(function(l){ return l.trim().length<70 })) return null;   // a list of short lines: navigation
+    p=p.replace(/^>\s?/gm,"").replace(/^\s*[-+*]\s+/gm,"• ").replace(/\s*\n\s*/g," ").trim();
+    return readerKeepPara(p,linkChars)?{ h:false, t:p }:null;
   }).filter(Boolean);
+  paras=readerTrim(paras);
+  if(paras.length&&paras[0].h&&title&&paras[0].t.toLowerCase()===title.trim().toLowerCase()) paras.shift();
   return { title:title.trim(), paras:paras };
 }
 function readerFromHtml(html){
-  var box=inertDiv(); box.innerHTML=String(html||"").replace(/<(script|style|noscript|svg|nav|footer|header|aside|form)[\s\S]*?<\/\1>/gi,"");
-  var root=box.querySelector("article")||box.querySelector("main")||box;
-  var paras=[].slice.call(root.querySelectorAll("h1,h2,h3,p,blockquote,li")).map(function(n){
+  var box=inertDiv(); box.innerHTML=String(html||"").replace(/<(script|style|noscript|svg|nav|footer|header|aside|form|iframe|button)[\s\S]*?<\/\1>/gi,"");
+  /* the element holding the most paragraph text is the article */
+  var best=null, bestN=0;
+  [].forEach.call(box.querySelectorAll("article,main,[role=main],section,div"),function(el){
+    var n=0; [].forEach.call(el.querySelectorAll(":scope > p, :scope > * > p"),function(p){ n+=(p.textContent||"").trim().length });
+    if(n>bestN){ bestN=n; best=el }
+  });
+  var root=box.querySelector("article")||best||box;
+  if(best&&root!==best&&bestN>2*((root.querySelector("p")||{}).textContent||"").length&&!root.contains(best)) root=best;
+  var paras=[].slice.call(root.querySelectorAll("h1,h2,h3,p,blockquote")).map(function(n){
     var t=(n.textContent||"").replace(/\s+/g," ").trim();
     if(t.length<2) return null;
-    return { h:/^H/.test(n.tagName), t:(n.tagName==="LI"?"• ":"")+t };
+    if(/^H/.test(n.tagName)) return { h:true, t:t };
+    var linkChars=0; [].forEach.call(n.querySelectorAll("a"),function(a){ linkChars+=(a.textContent||"").trim().length });
+    return readerKeepPara(t,linkChars)?{ h:false, t:t }:null;
   }).filter(Boolean);
   var tt=box.querySelector("title");
-  return { title:tt?tt.textContent.trim():"", paras:paras };
+  return { title:tt?tt.textContent.trim():"", paras:readerTrim(paras) };
 }
 function readerFetch(u){
   return fetch(H_READER.url(u)).then(function(r){ if(!r.ok) throw 0; return r.text() }).then(function(t){
-    var o=readerParas(t); if(o.paras.length<3) throw 0; return o;
+    var o=readerParas(t); if(o.paras.filter(function(p){ return !p.h }).length<2) throw 0; return o;
   }).catch(function(){
     return fetch(H_ALLORIGINS.url(u)).then(function(r){ if(!r.ok) throw 0; return r.text() }).then(function(t){
-      var o=readerFromHtml(t); if(o.paras.length<3) throw 0; return o;
+      var o=readerFromHtml(t); if(o.paras.filter(function(p){ return !p.h }).length<2) throw 0; return o;
     });
   });
 }
@@ -10346,6 +10435,11 @@ function quoteFromText(t){
    ever share one — made at the same time on two devices — the older keeps it
    and the newer takes the next free number, which every device works out
    the same way. */
+/* A copy edited by an older version of the app arrives without its number.
+   The note keeps the one it had; the next push gives it back to the server. */
+function keepNumber(here,incoming){
+  if(here&&incoming&&here.no&&!incoming.no) incoming.no=here.no;
+}
 function numberable(i){ return i&&!isSys(i)&&!i.issue }
 function ensureNumbers(){
   if(typeof LIB!=="undefined"&&LIB.pending) return 0;
@@ -10513,8 +10607,8 @@ function openEditor(id){
         +'<button class="facet fmt nlb" id="e-nlvid" title="Video — paste a YouTube or Vimeo address; its picture goes in, with a play button">▶ Video</button>'
         +'<button class="facet fmt nlb" id="e-nlcards" title="Two columns side by side — words, pictures or both in each">◫ Columns</button>'
         +'<button class="facet fmt nlb" id="e-center" title="Centre the selected lines; press again to undo" aria-label="Centre">≡ Centre</button>':"")
-      +(i.no?'<span class="eno" title="This note\'s number — type [[ in any note to link to it">№ '+i.no+'</span>':"")
       +'<span class="wc" id="e-wc"></span>'
+      +(i.no?'<span class="eno" title="This note\'s number — type [[ in any note to link to it">№ '+i.no+'</span>':"")
       +'<span class="edat" id="e-when" title="When this note last changed"></span>'
     +'</div>'
     +(function(){ var lf=linkedFrom(i.id); return lf.length?'<div class="linkedfrom"><span>Linked from</span>'
@@ -12514,6 +12608,10 @@ function loadConnections(force){
   });
 }
 
+board.addEventListener("click",function(e){
+  if(S.view!=="connect"||!e.target.closest("[data-connretry]")) return;
+  CONN.err=""; CONN.busy=false; loadConnections(true);
+});
 function findByHandle(h){
   h=String(h||"").trim().replace(/^@/,"").toLowerCase();
   if(!h) return Promise.resolve(null);
@@ -13469,9 +13567,9 @@ function renderConnect(){
   if(!SYNC.session)
     return '<div class="empty"><div class="big">◌</div>Sign in to connect.</div>';
   if(CONN.err)
-    return '<div class="empty"><div class="big">◌</div>'+esc(CONN.err)+'</div>';
+    return '<div class="empty"><div class="big">◌</div>'+esc(CONN.err)+'<br><br><button class="btn sec" data-connretry="1">Try again</button></div>';
   if(CONN.busy&&!CONN.loaded)
-    return '<div class="empty"><div class="big">◌</div>Loading…</div>';
+    return '<div class="empty"><div class="big">◌</div>Loading…<br><br><button class="btn sec" data-connretry="1">Try again</button></div>';
 
   var h="";
 
@@ -15179,7 +15277,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="134";
+var BUILD="135";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
