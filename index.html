@@ -1274,6 +1274,7 @@
   /* Lime draws a card as a panel inside a frame, with its date and tags on
      the frame. In Classic the panel is no box at all and the extras hide. */
   .cin{display:contents}
+  .bkcov,.nlsub{display:none}
   .tgd,.fdate{display:none}
   .th{opacity:1}
   .grid.mood.banded{display:block}
@@ -2671,11 +2672,16 @@
 
   /* ---- the open note (Focus keeps its own paper, ink and quiet tools) ---- */
   html[data-skin="lime"] .scrim:not(.focus){background:rgba(20,22,15,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  html[data-skin="lime"] .sheet:not(.focus):not(.pop){border-radius:32px;width:min(980px,100%);max-height:92vh;padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 0;box-shadow:0 40px 100px rgba(10,12,5,.28)}
+  html[data-skin="lime"] .sheet:not(.focus):not(.pop){border-radius:32px;width:min(clamp(760px,46vw + 160px,1000px),100%);max-height:92vh;padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 0;box-shadow:0 40px 100px rgba(10,12,5,.28)}
   html[data-skin="lime"] .sheet:not(.focus) .etitle{font-family:var(--display)!important;font-size:calc(clamp(36px,2vw + 12px,52px)*var(--tscale));font-weight:820;letter-spacing:-.03em;line-height:1.06;margin-bottom:20px}
   html[data-skin="lime"] .scrim.fullp:not(.focus) .sheet .etitle{font-size:calc(clamp(40px,2.4vw + 12px,60px)*var(--tscale))}
   html[data-skin="lime"] .sheet:not(.focus) .ebody{font-size:calc(clamp(18.5px,.4vw + 13px,23px)*var(--tscale));line-height:1.7;color:var(--read)}
-  html[data-skin="lime"] .scrim.fullp:not(.focus) .sheet .ebody{max-width:38em}
+  /* Full page: the whole space beside the sidebar, the writing in a column
+     of reading width down the middle — the sheet's own frame undone */
+  html[data-skin="lime"] .scrim.fullp:not(.focus) .sheet:not(.pop){width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;animation:none;
+    padding:clamp(36px,3vw,60px) max(40px,calc((100% - 820px)/2)) 0}
+  /* about 70 characters a line in the sheet and on the page */
+  html[data-skin="lime"] .sheet:not(.focus) .ebody,html[data-skin="lime"] .sheet:not(.focus) .etitle{max-width:min(100%,37em)}
   html[data-skin="lime"] .sheet.focus .etitle{font-family:var(--display)!important;font-weight:820;letter-spacing:-.03em}
   html[data-skin="lime"] .readctx{font-size:15px}
   html[data-skin="lime"] #sheet:not(.focus) .fmtbar{border-top:0;padding:10px 0}
@@ -2731,6 +2737,134 @@
   html[data-skin="lime"] .menu button span{font-size:13.5px}
   html[data-skin="lime"] .selbar{background:var(--block);color:var(--on-block);border:0;border-radius:99px;padding:8px}
   html[data-skin="lime"] .selbar .cnt{font-size:15px}
+
+  /* ---- Writing: the numbers as blocks of colour ---- */
+  html[data-skin="lime"] .stats{max-width:1100px}
+  html[data-skin="lime"] .stnums{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  html[data-skin="lime"] .stnums div,html[data-skin="lime"] .strec,html[data-skin="lime"] .stcompare div{border:0;box-shadow:none;border-radius:26px;background:var(--well)}
+  html[data-skin="lime"] .stnums div{padding:clamp(18px,1.4vw,28px)}
+  html[data-skin="lime"] .stnums b{font-family:var(--display);font-size:clamp(44px,3vw + 8px,84px);font-weight:840;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
+  html[data-skin="lime"] .stnums span{display:block;margin-top:10px;font-size:15px;font-weight:620;color:var(--ink);opacity:.72}
+  html[data-skin="lime"] .stnums div:nth-child(4n+1){background:var(--lime)}
+  html[data-skin="lime"] .stnums div:nth-child(4n+2){background:var(--lilac)}
+  html[data-skin="lime"] .stnums div:nth-child(4n+3){background:var(--butter)}
+  html[data-skin="lime"] .stnums div:nth-child(4n+4){background:var(--block)}
+  html[data-skin="lime"] .stnums div:nth-child(4n+1) *{color:var(--on-lime)!important}
+  html[data-skin="lime"] .stnums div:nth-child(4n+2) *{color:var(--lilac-ink)!important}
+  html[data-skin="lime"] .stnums div:nth-child(4n+4) *{color:var(--on-block)!important}
+  html[data-skin="lime"] .sth{font-size:15px;font-weight:750;letter-spacing:.05em;margin:34px 0 14px;color:var(--ink)}
+  html[data-skin="lime"] .strecs{gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  html[data-skin="lime"] .strec{padding:16px 18px}
+  html[data-skin="lime"] .strec:nth-child(5n+1){background:#FFDCC6} html[data-skin="lime"] .strec:nth-child(5n+2){background:#D3E3FA}
+  html[data-skin="lime"] .strec:nth-child(5n+3){background:#CDEEDC} html[data-skin="lime"] .strec:nth-child(5n+4){background:var(--lilac)}
+  html[data-skin="lime"] .strec:nth-child(5n+5){background:var(--butter)}
+  html[data-skin="lime"][data-theme="dark"] .strec:nth-child(5n+1){background:#5A3A2A} html[data-skin="lime"][data-theme="dark"] .strec:nth-child(5n+2){background:#22365A}
+  html[data-skin="lime"][data-theme="dark"] .strec:nth-child(5n+3){background:#21443A}
+  html[data-skin="lime"] .strec span{font-size:13px;color:var(--ink);opacity:.7}
+  html[data-skin="lime"] .strec b{font-family:var(--display);font-size:32px;font-weight:820;color:var(--ink)!important}
+  html[data-skin="lime"] .strec em{font-size:14px;color:var(--ink);opacity:.75}
+  html[data-skin="lime"] .stcompare div{padding:16px 20px;background:var(--lime)}
+  html[data-skin="lime"] .stcompare div.we{background:var(--lilac)}
+  html[data-skin="lime"] .stcompare div b{font-family:var(--display);font-size:34px;font-weight:820;color:var(--on-lime)}
+  html[data-skin="lime"] .stcompare div.we b,html[data-skin="lime"] .stcompare div.we span{color:var(--lilac-ink)}
+  html[data-skin="lime"] .stcompare div span{font-size:14px;color:var(--on-lime)}
+  html[data-skin="lime"] .stcompare p{font-size:16px}
+  html[data-skin="lime"] .stchart text{font-size:13px}
+  html[data-skin="lime"] .stchart rect{fill:var(--lime-2)}
+  html[data-skin="lime"] .stchart rect.now,html[data-skin="lime"] .stchart rect.best,html[data-skin="lime"] .stchart .wkb:hover rect:not(.col){fill:var(--ink)}
+  html[data-skin="lime"] .stchart rect.hit,html[data-skin="lime"] .stchart .wkb rect.col{fill:transparent}
+  html[data-skin="lime"] .stchart rect.hit:hover,html[data-skin="lime"] .stchart .wkb:hover rect.col{fill:var(--lime-soft)}
+  html[data-skin="lime"] .stchart.wk rect.wd{fill:var(--lime-2)}
+  html[data-skin="lime"] .stchart.wk rect.we{fill:var(--lilac-2)}
+  html[data-skin="lime"] .stchart .avg{stroke:var(--lilac-2)}
+  html[data-skin="lime"] .stchart .avgt{fill:var(--lilac-ink)}
+  html[data-skin="lime"] .styear .hm0{fill:var(--well)} html[data-skin="lime"] .styear .hm1{fill:#EAF6B8}
+  html[data-skin="lime"] .styear .hm2{fill:#D6F25A} html[data-skin="lime"] .styear .hm3{fill:#AFCF22} html[data-skin="lime"] .styear .hm4{fill:#6E8A00}
+  html[data-skin="lime"][data-theme="dark"] .styear .hm1{fill:#2E3511} html[data-skin="lime"][data-theme="dark"] .styear .hm2{fill:#56661A}
+  html[data-skin="lime"] .stmonths i{background:var(--lilac);border-radius:8px 8px 0 0}
+  html[data-skin="lime"] .stmonths span,html[data-skin="lime"] .stmonths b{font-size:13px}
+  html[data-skin="lime"] .stwb{height:12px;border-radius:99px;background:var(--well)} html[data-skin="lime"] .stwb i{border-radius:99px;background:var(--lime-2)}
+  html[data-skin="lime"] .stwhere:nth-child(2) .stwb i{background:var(--lilac-2)}
+  html[data-skin="lime"] .stw{font-size:15px} html[data-skin="lime"] .stwv{font-size:14px}
+  html[data-skin="lime"] .stwhere h4{font-size:14px;color:var(--muted)}
+  html[data-skin="lime"] .stbook{border:0;background:var(--well);border-radius:20px;padding:14px 18px}
+  html[data-skin="lime"] .stbook:hover{background:var(--lime-soft)}
+  html[data-skin="lime"] .stbt{font-size:16px}
+
+  /* ---- Books: covers on a shelf ---- */
+  html[data-skin="lime"] .shelf{grid-template-columns:repeat(auto-fill,minmax(clamp(190px,13vw,260px),1fr));gap:clamp(16px,1.2vw,26px)}
+  html[data-skin="lime"] .bookt{background:none!important;border-radius:0;padding:0;gap:6px;overflow:visible}
+  html[data-skin="lime"] .bookt:hover{box-shadow:none;transform:none}
+  html[data-skin="lime"] .bkspine,html[data-skin="lime"] .bkname{display:none}
+  html[data-skin="lime"] .bkcov{display:flex;flex-direction:column;aspect-ratio:3/4.2;border-radius:22px;padding:clamp(18px,1.3vw,26px);margin-bottom:8px;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;text-align:left}
+  html[data-skin="lime"] .bookt:hover .bkcov{transform:translateY(-6px) rotate(-.6deg);box-shadow:var(--shadow-lg)}
+  html[data-skin="lime"] .bkcov b{font-family:var(--display);font-size:clamp(24px,.9vw + 13px,34px);line-height:1.04;font-weight:840;letter-spacing:-.03em;overflow-wrap:anywhere}
+  html[data-skin="lime"] .bkcov span{margin-top:auto;font-size:15px;font-weight:700;opacity:.75}
+  html[data-skin="lime"] .bkcov.c0{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .bkcov.c1{background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .bkcov.c2{background:var(--lilac);color:var(--lilac-ink)}
+  html[data-skin="lime"] .bkcov.c3{background:#FFDCC6;color:#6A3A1E}
+  html[data-skin="lime"] .bkcov.c4{background:#D3E3FA;color:#24406E}
+  html[data-skin="lime"] .bkcov.c5{background:#CDEEDC;color:#1D4A36}
+  html[data-skin="lime"] .bookt .bkst{padding:0 6px;font-size:15px}
+  html[data-skin="lime"] .bookt .bkst b{font-size:17px;font-weight:780}
+  html[data-skin="lime"] .bookt .bkbar{margin:2px 6px 0;width:auto;height:8px;background:var(--well-2)}
+  html[data-skin="lime"] .bookt .bkpc{padding:0 6px;font-size:14px}
+  html[data-skin="lime"] .bookt .bkparts{margin:6px 0 0;padding:10px 14px;border:0;background:var(--well);border-radius:18px;font-size:14.5px}
+  html[data-skin="lime"] .bookt .bkparts .fin{color:var(--ink);font-weight:600}
+
+  /* ---- Newsletters: each newsletter a block of colour, its issues as rows ---- */
+  html[data-skin="lime"] .nlhome{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(16px,1.2vw,26px);margin:6px 0 20px}
+  html[data-skin="lime"] .nlcard{border-radius:clamp(26px,1.8vw,40px);padding:clamp(22px,1.8vw,36px);min-height:clamp(220px,15vw,300px);gap:0;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+  html[data-skin="lime"] .nlcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  html[data-skin="lime"] .nlcard:nth-child(2n+1){background:var(--lime)} html[data-skin="lime"] .nlcard:nth-child(2n+1) *{color:var(--on-lime)}
+  html[data-skin="lime"] .nlcard:nth-child(2n){background:var(--block)} html[data-skin="lime"] .nlcard:nth-child(2n) *{color:var(--on-block)}
+  html[data-skin="lime"] .nlcn{font-family:var(--display);font-size:clamp(36px,2.4vw + 6px,60px);line-height:1;font-weight:840;letter-spacing:-.04em}
+  html[data-skin="lime"] .nlsub{display:block;margin:12px 0 0;font-family:var(--content);font-weight:300;font-size:17px;line-height:1.45;opacity:.85}
+  html[data-skin="lime"] .nlcs{margin-top:auto;padding-top:20px;font-size:15px;font-weight:650;opacity:.8}
+  html[data-skin="lime"] .nlca{margin-top:12px}
+  html[data-skin="lime"] .nlcard .btn{background:rgba(127,127,127,.2);color:inherit;height:44px;padding:0 20px}
+  html[data-skin="lime"] .nlcard:nth-child(2n+1) .btn:first-child{background:var(--block);color:var(--on-block)!important}
+  html[data-skin="lime"] .nlcard:nth-child(2n) .btn:first-child{background:var(--lime);color:var(--on-lime)!important}
+  html[data-skin="lime"] .issuehead span{font-size:15px}
+  html[data-skin="lime"] .issrows{display:flex;flex-direction:column;gap:6px;background:var(--well);border-radius:26px;padding:10px;max-width:1100px}
+  html[data-skin="lime"] .issrow{display:grid;grid-template-columns:clamp(70px,6vw,110px) minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 18px;border-radius:18px;
+    background:var(--surface);text-align:left;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+  html[data-skin="lime"] .issrow:hover{transform:translateX(4px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+  html[data-skin="lime"] .isn{font-family:var(--display);font-size:clamp(24px,1vw + 12px,32px);font-weight:830;font-variant-numeric:tabular-nums;white-space:nowrap}
+  html[data-skin="lime"] .ist b{display:block;font-family:var(--content);font-weight:400;font-size:17px;line-height:1.3;color:var(--ink)}
+  html[data-skin="lime"] .ist small{font-size:14.5px;color:var(--muted);font-weight:600}
+  html[data-skin="lime"] .iss{height:32px;padding:0 14px;border-radius:99px;background:var(--lime);color:var(--on-lime);font-size:14.5px;font-weight:720;display:grid;place-items:center;white-space:nowrap}
+  html[data-skin="lime"] .iss.mc{background:var(--well)}
+
+  /* ---- Posts: your page in lilac, each post a panel in a frame ---- */
+  html[data-skin="lime"] .pubbar{max-width:860px;background:var(--lilac);border:0;border-radius:clamp(26px,1.8vw,36px);padding:clamp(18px,1.4vw,26px);gap:14px}
+  html[data-skin="lime"] .pubbar *{color:var(--lilac-ink)}
+  html[data-skin="lime"] .pubbar .lbl{font-size:14px;font-weight:750}
+  html[data-skin="lime"] .pubbar a{font-size:16px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+  html[data-skin="lime"] .pubbar button{border:0;background:rgba(255,255,255,.55);border-radius:99px;font-size:15px;font-weight:720;padding:10px 18px}
+  html[data-skin="lime"][data-theme="dark"] .pubbar button{background:rgba(0,0,0,.25)}
+  html[data-skin="lime"] .pubbar button.go{background:var(--lime);color:var(--on-lime)!important}
+  html[data-skin="lime"] .pav{background:var(--lilac-2);color:var(--lilac-ink);font-weight:800}
+  html[data-skin="lime"] .pav.sm{width:54px;height:54px;font-size:20px}
+  html[data-skin="lime"] .postcard{max-width:860px;background:var(--well);border:0;border-radius:26px;padding:9px;box-shadow:none;display:flex;flex-direction:column-reverse}
+  html[data-skin="lime"] .postcard .cin{display:block;background:var(--surface);border-radius:19px;padding:clamp(20px,1.4vw,28px)}
+  html[data-skin="lime"] .postcard .pmeta{padding:10px 8px 2px;margin:0;font-size:14.5px;font-weight:700;color:var(--ink)}
+  html[data-skin="lime"] .postcard .pmeta button{font-size:14px;font-weight:680;color:var(--ink);border-radius:99px;padding:6px 12px;background:var(--surface)}
+  html[data-skin="lime"] .postcard .pmeta button.on{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .postcard .ptext{font-size:calc(clamp(18px,.4vw + 13px,22px)*var(--tscale));line-height:1.55;color:var(--read)}
+  html[data-skin="lime"] .postcard .ptext a{color:var(--ink);text-decoration-color:var(--lime-ring);text-decoration-thickness:2px}
+  html[data-skin="lime"] .postcard .ptext h3{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;border:0}
+  html[data-skin="lime"] .ppinned{display:inline-flex;background:var(--lime);color:var(--on-lime);border-radius:99px;padding:4px 12px;font-size:13.5px;margin-bottom:12px}
+  html[data-skin="lime"] .pfold::after{background:linear-gradient(transparent,var(--surface))}
+  html[data-skin="lime"] .plink{border:0;background:var(--well);border-radius:18px;overflow:hidden}
+  html[data-skin="lime"] .plink .pl-img{width:clamp(140px,11vw,200px)}
+  html[data-skin="lime"] .plink .pl-txt{padding:14px 16px}
+  html[data-skin="lime"] .plink .pl-t{font-family:var(--display);font-size:clamp(18px,.35vw + 13px,22px);font-weight:780;line-height:1.15}
+  html[data-skin="lime"] .plink .pl-s{font-size:14.5px;color:var(--muted);font-weight:620}
+  html[data-skin="lime"] .pphotos{border-radius:16px}
 
   /* ---- the new pages ---- */
   html[data-skin="lime"] .sgrp,html[data-skin="lime"] .hsec,html[data-skin="lime"] .trashpage,html[data-skin="lime"] .nlcard,html[data-skin="lime"] .bookt{background:var(--well);border:0;border-radius:24px}
@@ -5369,6 +5503,12 @@ function cardDay(ts){
   if(d>1&&d<7) return dt.toLocaleDateString(undefined,{weekday:"long"});
   return dt.toLocaleDateString(undefined,dt.getFullYear()===new Date().getFullYear()?{day:"numeric",month:"short"}:{day:"numeric",month:"short",year:"numeric"});
 }
+/* A picture that has already been shown once is drawn shown, not faded in
+   again from nothing. Every redraw of a board used to fade every cover in
+   afresh, which on Triage read as the whole page flashing. */
+var IMGSEEN={};
+window.__imgIn=function(el){ el.classList.add("in"); IMGSEEN[el.getAttribute("src")]=1 };
+function imgSeen(src){ return IMGSEEN[src]?' class="in"':' onload="__imgIn(this)"' }
 function cardHTML(i){
   var L=hasLink(i), A=hasAction(i), P=hasPhotos(i);
   var cls="card"+(i.tint?" tint-"+i.tint:"")+(i.done?" done":"")+(keptHere(i)?" kept":"")+(L?" haslink":"")
@@ -5395,7 +5535,7 @@ function cardHTML(i){
   if(L&&!hasPhotos(i)){
     var g="linear-gradient(135deg,hsl("+hu+" 46% 80%),hsl("+((hu+45)%360)+" 42% 90%))";
     cover='<div class="thumb'+(i.image?" tall":"")+'" style="background:'+g+'">'
-      +(i.image?'<img draggable="false" src="'+esc(i.image)+'" loading="lazy" decoding="async" alt="" onload="this.classList.add(\'in\')" onerror="this.remove()">':"")
+      +(i.image?'<img draggable="false" src="'+esc(i.image)+'" loading="lazy" decoding="async" alt=""'+imgSeen(i.image)+' onerror="this.remove()">':"")
       +(i.metaState==="loading"?'<div class="skel"></div>':"")+'</div>';
   }
 
@@ -5993,7 +6133,11 @@ function render(){
   if(S.view==="triage"&&!S.q&&!S.tag){
     document.getElementById("viewtitle").textContent="Triage";
     document.getElementById("lensnote").textContent="From your sources, twice a day — rate 1–5 to teach it, send the good ones on";
-    board.innerHTML=renderTriage();
+    /* A sync, a preview arriving, the minute ticking over: none of them
+       changes what Triage shows, and redrawing it anyway threw away every
+       picture on the page. Only a different page is drawn. */
+    var th=renderTriage();
+    if(!(board.__tri===th&&board.querySelector("[data-triid],.trinav"))){ board.innerHTML=th; board.__tri=th }
     paintSidebar(); paintTaskbar();
     return;
   }
@@ -6036,7 +6180,7 @@ function render(){
     board.innerHTML=renderNewsletterHead()+'<div class="issuehead"><button class="btn sec" id="newissue">＋ New issue…</button><span>'
       +(list.length?"A new issue starts from that newsletter's last one: its sections and cards carry over, the editorial and the links start empty. Before it becomes a Mailchimp draft, it is checked."
                    :"The first issue here. You will be asked for its number; the next ones count on from it.")
-      +'</span></div>'+(list.length?pinSplit(shown,"Issues"):"");
+      +'</span></div>'+(list.length?(document.documentElement.getAttribute("data-skin")==="lime"?issueRows(shown):pinSplit(shown,"Issues")):"");
   } else if(!list.length){
     board.innerHTML='<div class="empty"><div class="big">◌</div>'
       +(S.q?"Nothing matches that.":"Nothing here yet — capture something above.")+'</div>';
@@ -8079,8 +8223,26 @@ function normalizeItem(o){
     if(k==="source"&&o[k].length>CARRY[k]) return;
     out[k]=o[k].slice(0,CARRY[k]);
   });
+  /* Fields from a newer version of the app, kept as they are.
+
+     A copy of the app that has not updated yet used to rebuild every note
+     from the fields it knew, so anything newer — a quote's source, a
+     note's number — was dropped the moment that copy saved the note, and
+     the next sync carried the loss everywhere. A field this version does
+     not know is now passed through untouched, small and plain ones only. */
+  Object.keys(o).forEach(function(k){
+    if(KNOWN_FIELDS[k]||CARRY[k]||out.hasOwnProperty(k)) return;
+    if(!/^[a-z][A-Za-z0-9]{0,23}$/.test(k)||k==="constructor"||k==="toString"||k==="valueOf"||k==="hasOwnProperty") return;
+    var v=o[k];
+    if(v===null||v===undefined||typeof v==="function") return;
+    try{ if(JSON.stringify(v).length>4000) return }catch(e){ return }
+    out[k]=v;
+  });
   return out;
 }
+var KNOWN_FIELDS={type:1,issue:1,book:1,stats:1,facts:1,ed:1,edm:1,gcal:1,finished:1,completedAt:1,pins:1,quote:1,no:1,
+  id:1,title:1,body:1,url:1,image:1,desc:1,logo:1,site:1,metaState:1,titleAuto:1,actionable:1,due:1,timed:1,done:1,tint:1,
+  compiled:1,tags:1,photos:1,checks:1,archived:1,pin:1,postId:1,created:1,modified:1};
 
 var EXPORT_TRIED=false;
 function exportLibrary(){
@@ -10625,7 +10787,8 @@ function renderShelf(){
     var total=0; try{ total=bookWords(t) }catch(e){}
     var tgt=b&&b.book.target, pc=tgt?Math.min(100,Math.round(total*100/tgt)):0;
     return '<button class="bookt" data-shelf="'+esc(t)+'"><span class="bkspine" style="background:'+tagHue(t)+'"></span>'
-      +'<b>'+esc(t)+'</b>'
+      +'<span class="bkcov c'+(tags.indexOf(t)%6)+'"><b>'+esc(t)+'</b><span>'+fmtN(total)+' words</span></span>'
+      +'<b class="bkname">'+esc(t)+'</b>'
       +'<span class="bkst"><span><b>'+fmtN(total)+'</b> words</span><span>'+parts.length+' part'+(parts.length===1?"":"s")+(fin?' · '+fin+' done':"")+'</span></span>'
       +(tgt?'<span class="bkbar"><span style="width:'+pc+'%"></span></span><span class="bkpc">'+pc+'% of '+fmtN(tgt)+'</span>':'<span class="bkpc">No target</span>')
       +'<span class="bkparts">'+parts.slice(0,6).map(function(p,ix){ return '<span class="'+(p.finished?"fin":"")+'">'+(p.finished?"● ":"◐ ")+esc(partTitle(p,ix))+'</span>' }).join("")
@@ -10641,12 +10804,23 @@ board.addEventListener("click",function(e){
    NEWSLETTERS — the two newsletters side by side, each with its last issue
    and a button for the next; the issues below.
    ========================================================================= */
+/* Lime lists issues as rows: the number large, the title, the date, and
+   whether Mailchimp has it yet. A click opens the issue. */
+function issueRows(list){
+  return '<div class="grouphead">Issues</div><div class="issrows">'+list.map(function(i){
+    var k=issueKey(i), d=i.issue.date?new Date(i.issue.date+"T12:00:00"):null;
+    return '<button class="issrow k-'+esc(k)+'" data-nlopen="'+esc(i.id)+'"><span class="isn">'+(k==="360"?"360º·":"")+i.issue.n+'</span>'
+      +'<span class="ist"><b>'+esc(issueSubject(i)||"Untitled issue")+'</b><small>'+esc(k==="360"?"360º":(NL_TEMPLATES[k]&&NL_TEMPLATES[k].short)||"")+(d?' · '+esc(d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})):"")+'</small></span>'
+      +'<span class="iss'+(i.issue.mc?" mc":"")+'">'+(i.issue.mc?"In Mailchimp":"Draft")+'</span></button>';
+  }).join("")+'</div>';
+}
 function renderNewsletterHead(){
   var keys=Object.keys(NL_TEMPLATES);
   return '<div class="nlhome">'+keys.map(function(k){
     var T=NL_TEMPLATES[k], last=latestIssue(k);
     var n=S.items.filter(function(i){ return i.issue&&issueKey(i)===k }).length;
     return '<div class="nlcard"><div class="nlcn">'+esc(k==="360"?"360º":(T.name||k))+'</div>'
+      +(T.subtitle?'<p class="nlsub">'+esc(T.subtitle)+'</p>':"")
       +'<div class="nlcs">'+n+' issue'+(n===1?"":"s")+(last?' · last: '+esc(issueLabel(last))+(last.issue.date?' · '+esc(last.issue.date):""):"")+'</div>'
       +'<div class="nlca"><button class="btn" data-nlnew="'+esc(k)+'">＋ '+(last?esc(k==="360"?"360º · "+(last.issue.n+1):"γράμμα "+(last.issue.n+1)):"First issue")+'</button>'
       +(last?'<button class="btn sec" data-nlopen="'+last.id+'">Open the last</button>':"")+'</div></div>';
@@ -13305,9 +13479,9 @@ function triCard(it,ix){
   var g="linear-gradient(135deg,hsl("+hu+" 46% 80%),hsl("+((hu+45)%360)+" 42% 90%))";
   var img=/^https:/.test(it.image||"")?it.image:"";
   var desc=it.desc||it.summary||"";
-  return '<article class="card haslink tricard'+(ix===TRI.cur?" cur":"")+(st?" tri-"+st.split(":")[0]:"")+'" data-triid="'+esc(it.id)+'">'
+  return '<article class="card haslink tricard'+(ix===TRI.cur?" cur":"")+(st?" tri-"+st.split(":")[0]:"")+'" data-triid="'+esc(it.id)+'"><div class="cin">'
     +'<div class="thumb'+(img?" tall":"")+'" style="background:'+g+'">'
-      +(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" onload="this.classList.add(\'in\')" onerror="this.remove()">':"")
+      +(img?'<img src="'+esc(img)+'" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer"'+imgSeen(img)+' onerror="this.remove()">':"")
       +(it.metaState==="loading"?'<div class="skel"></div>':"")+'</div>'
     +'<div class="head"><div style="min-width:0;flex:1">'
       +'<a class="ctitle trilink" href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">'+esc(it.title||it.url)+'</a>'
@@ -13323,7 +13497,7 @@ function triCard(it,ix){
         :'<button class="btn trisend" data-trikeep title="w">→ #'+esc(TRI.tag)+'</button>')
       +'<button class="btn sec" data-triskip title="x">'+(st==="skipped"?"Skipped":"Skip")+'</button>'
     +'</div>'
-  +'</article>';
+  +'</div></article>';
 }
 function renderTriage(){
   if(!SYNC.session) return '<div class="empty"><div class="big">◌</div>Sign in to use Triage.</div>';
@@ -13954,6 +14128,7 @@ function postCardHTML(p){
        whole reason the post exists, and putting it behind More hides the one
        part that would have made you press More. So the fold closes around the
        text and stops there. Pictures and link cards always show. */
+    +'<div class="cin">'
     +(p.pinned?'<div class="ppinned" title="Pinned to the top">◆ Pinned</div>':"")
     +'<div class="pfold" data-fold="'+esc(p.id)+'">'
       +'<div class="ptext">'+sanitizeRich(p.body||"")+'</div>'
@@ -13961,7 +14136,7 @@ function postCardHTML(p){
     +'</div>'
     + photoGridHTML(p.photos||[],false)
     + linkCardHTML(p.link,false)
-    +'</article>';
+    +'</div></article>';
 }
 
 /* ---- the Connect page ---------------------------------------------------
@@ -15682,7 +15857,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="137";
+var BUILD="138";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
