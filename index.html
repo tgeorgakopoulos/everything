@@ -1277,7 +1277,8 @@
      the frame. In Classic the panel is no box at all and the extras hide. */
   .cin{display:contents}
   .reclist{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:5px;text-align:left}
-  .bkcov,.nlsub{display:none}
+  .bkcov,.nlsub,.pwho{display:none}
+  .club,.clubmain,.clubside,.cwell,.cprof,.cpt,.cbio,.cpbtns,.cnew,.cnewbox,.cperson,.cnone{min-width:0}
   body[data-pv="books"].on-page .board{max-width:none}
   .bktg{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
   .tgd,.fdate{display:none}
@@ -1332,7 +1333,12 @@
   .home2{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
   .hrow1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
   .hrow2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
-  @media (max-width:1180px){ .hrow1,.hrow2{grid-template-columns:1fr} }
+  /* side by side only when the page itself is wide enough — the task
+     column, open, takes its share of the window */
+  .home2{container-type:inline-size}
+  @container (max-width:1060px){ .hrow1,.hrow2{grid-template-columns:1fr} }
+  @container (max-width:560px){ .hcols{grid-template-columns:1fr} .hnums{grid-template-columns:1fr 1fr} }
+  .hcol .hname{white-space:normal;overflow-wrap:anywhere}
   .hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
   @media (max-width:620px){ .hcols{grid-template-columns:1fr} }
   .hcol{min-width:0}
@@ -1362,7 +1368,7 @@
   .hmore{display:block;margin:4px auto 0;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:650;color:var(--ink);background:var(--surface-2)}
   .hmore:hover{background:var(--line)}
   .hstats{display:flex;flex-direction:column}
-  .hstats .hchart{margin-top:10px;flex:1 1 auto}
+  .hstats .hchart{margin-top:10px;flex:1 1 auto;max-height:280px}
   .hnotegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .hnotegrid .card{margin-bottom:0}
   .hlinks,.hnotes{background:none!important;border:0!important;padding:0!important}
@@ -2548,17 +2554,17 @@
   }
 
   /* ---- sidebar ---- */
-  html[data-skin="lime"] .sidebar{border-right:1px solid var(--line);padding:14px 12px 10px;gap:3px}
+  html[data-skin="lime"] .sidebar{border-right:1px solid var(--line);padding:14px 12px 10px;gap:1px}
   html[data-skin="lime"] .brand h1{font-size:50px}
   html[data-skin="lime"] .brand:hover h1{color:var(--ink)}
-  html[data-skin="lime"] .navsec{font-size:13px;font-weight:750;letter-spacing:.06em;color:var(--muted);padding:18px 12px 7px}
-  html[data-skin="lime"] .nav{font-size:15.5px;font-weight:620;color:var(--ink);padding:9px 28px 9px 12px;border-radius:13px;gap:11px}
+  html[data-skin="lime"] .navsec{font-size:13px;font-weight:780;letter-spacing:.06em;color:var(--muted);padding:16px 12px 6px}
+  html[data-skin="lime"] .nav{font-size:15.5px;font-weight:680;color:var(--ink);padding:7px 28px 7px 12px;border-radius:13px;gap:12px;letter-spacing:-.005em}
   html[data-skin="lime"] .nav:hover{background:var(--well)}
   html[data-skin="lime"] .nav.on{background:var(--lime);color:var(--on-lime);box-shadow:none;font-weight:680}
   html[data-skin="lime"] .nav.on *{color:var(--on-lime)!important}
   html[data-skin="lime"] .nav .ico{color:var(--ink);opacity:.75}
   html[data-skin="lime"] .nav .n{font-size:14px;font-weight:620;color:var(--muted)}
-  html[data-skin="lime"] .nav.sub{font-size:15px;padding-left:32px}
+  html[data-skin="lime"] .nav.sub{font-size:15px;font-weight:640;padding-top:6px;padding-bottom:6px;padding-left:32px}
   /* lilac, the second colour: the task list the column is showing, while
      lime stays the page you are on */
   html[data-skin="lime"] .nav.tbon{background:var(--lilac);color:var(--lilac-ink);font-weight:680;border-radius:13px}
@@ -2615,7 +2621,7 @@
   html[data-skin="lime"] .tbttl{font-size:16px;font-weight:400;line-height:1.38}
   html[data-skin="lime"] .tbmeta{font-size:13.5px;font-weight:600}
   html[data-skin="lime"] .tbmeta .today{color:var(--ink)}
-  html[data-skin="lime"] .tbtime{background:var(--lilac);color:var(--lilac-ink);font-size:13.5px;border-radius:99px;padding:2px 9px}
+  html[data-skin="lime"] .tbtime{background:var(--lime);color:var(--on-lime);font-size:13.5px;border-radius:99px;padding:2px 9px}
   html[data-skin="lime"] .tbbox,html[data-skin="lime"] .box{width:22px;height:22px;border:0;border-radius:50%;box-shadow:inset 0 0 0 2px #C9C9C1;background:transparent}
   html[data-skin="lime"][data-theme="dark"] .tbbox,html[data-skin="lime"][data-theme="dark"] .box{box-shadow:inset 0 0 0 2px #55554E}
   html[data-skin="lime"] .tbbox:hover,html[data-skin="lime"] .box:hover{box-shadow:inset 0 0 0 2px var(--lime-ring);background:transparent}
@@ -2744,7 +2750,7 @@
 
   /* ---- the open note (Focus keeps its own paper, ink and quiet tools) ---- */
   html[data-skin="lime"] .scrim:not(.focus){background:rgba(20,22,15,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  html[data-skin="lime"] .sheet:not(.focus):not(.pop){border-radius:32px;width:min(clamp(760px,46vw + 160px,1000px),100%);max-height:92vh;padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 0;box-shadow:0 40px 100px rgba(10,12,5,.28)}
+  html[data-skin="lime"] .sheet:not(.focus):not(.pop):not(.psheet){border-radius:32px;width:min(clamp(760px,46vw + 160px,1000px),100%);max-height:92vh;padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 0;box-shadow:0 40px 100px rgba(10,12,5,.28)}
   html[data-skin="lime"] .sheet:not(.focus) .etitle{font-family:var(--display)!important;font-size:calc(clamp(36px,2vw + 12px,52px)*var(--tscale));font-weight:820;letter-spacing:-.03em;line-height:1.06;margin-bottom:20px}
   html[data-skin="lime"] .scrim.fullp:not(.focus) .sheet .etitle{font-size:calc(clamp(40px,2.4vw + 12px,60px)*var(--tscale))}
   html[data-skin="lime"] .sheet:not(.focus) .ebody{font-size:calc(clamp(18.5px,.4vw + 13px,23px)*var(--tscale));line-height:1.7;color:var(--read)}
@@ -2928,6 +2934,59 @@
   html[data-skin="lime"] .ist small{font-size:14.5px;color:var(--muted);font-weight:600}
   html[data-skin="lime"] .iss{height:32px;padding:0 14px;border-radius:99px;background:var(--lime);color:var(--on-lime);font-size:14.5px;font-weight:720;display:grid;place-items:center;white-space:nowrap}
   html[data-skin="lime"] .iss.mc{background:var(--well)}
+
+  /* ---- Posts, as v2's "Your page": who you are, a place to write, the
+     posts, and the people beside them ---- */
+  html[data-skin="lime"] .club{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,22vw,380px);gap:clamp(16px,1.2vw,24px);align-items:start;max-width:1300px}
+  @media (max-width:1100px){ html[data-skin="lime"] .club{grid-template-columns:1fr} }
+  html[data-skin="lime"] .clubmain{display:flex;flex-direction:column;gap:clamp(14px,1vw,20px)}
+  html[data-skin="lime"] .clubside{display:flex;flex-direction:column;gap:clamp(14px,1vw,20px);position:sticky;top:0}
+  html[data-skin="lime"] .cwell{background:var(--well);border-radius:26px;padding:clamp(16px,1.2vw,22px)}
+  html[data-skin="lime"] .cwell h2{margin:0 4px 14px;font-family:var(--display);font-size:clamp(21px,.9vw + 10px,28px);font-weight:820;letter-spacing:-.02em;display:flex;gap:10px;align-items:baseline}
+  html[data-skin="lime"] .cwell h2 small{font-family:var(--sans);font-size:15px;color:var(--muted);font-weight:650;letter-spacing:0}
+  html[data-skin="lime"] .cprof{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--lilac)}
+  html[data-skin="lime"] .cprof *{color:var(--lilac-ink)}
+  html[data-skin="lime"] .pav{background:var(--lilac-2);color:var(--lilac-ink);font-weight:800}
+  html[data-skin="lime"] .pav.big{width:84px;height:84px;font-size:30px;background:rgba(255,255,255,.55)}
+  html[data-skin="lime"][data-theme="dark"] .pav.big{background:rgba(0,0,0,.25)}
+  html[data-skin="lime"] .cpt{flex:1;min-width:200px}
+  html[data-skin="lime"] .cpt h2{margin:0;font-family:var(--display);font-size:clamp(28px,1.6vw + 12px,44px);font-weight:830;letter-spacing:-.035em;line-height:1.05}
+  html[data-skin="lime"] .cpt p{margin:6px 0 0;font-size:15.5px;font-weight:620}
+  html[data-skin="lime"] .cpt a{text-decoration:underline;text-underline-offset:3px}
+  html[data-skin="lime"] .cbio{font-family:var(--content);font-weight:300!important;font-size:17px!important;line-height:1.5}
+  html[data-skin="lime"] .cpbtns{display:flex;gap:8px;flex-wrap:wrap}
+  html[data-skin="lime"] .cprof .btn.sec{background:rgba(255,255,255,.55)}
+  html[data-skin="lime"][data-theme="dark"] .cprof .btn.sec{background:rgba(0,0,0,.25)}
+  html[data-skin="lime"] .cnewbox{display:block;width:100%;text-align:left;background:var(--surface);border-radius:19px;padding:18px 20px;min-height:110px;
+    font-family:var(--content);font-weight:300;font-size:clamp(18px,.4vw + 13px,21px);color:var(--faint);transition:box-shadow .2s}
+  html[data-skin="lime"] .cnewbox:hover{box-shadow:inset 0 0 0 2px var(--lime-ring)}
+  html[data-skin="lime"] .cperson{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--surface);margin-bottom:6px}
+  html[data-skin="lime"] .cperson b{flex:1;font-size:16px;font-weight:720;line-height:1.25;min-width:0}
+  html[data-skin="lime"] .cperson b small{display:block;font-size:14px;color:var(--muted);font-weight:560}
+  html[data-skin="lime"] .cperson .pav.sm{width:42px;height:42px;font-size:16px}
+  html[data-skin="lime"] .cnone{font-size:15px;color:var(--muted);margin:0 4px 12px}
+  html[data-skin="lime"] .clubside .btn{width:100%;margin-top:6px;height:44px}
+  html[data-skin="lime"] .pwho{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  html[data-skin="lime"] .pwho b{display:block;font-size:17px;font-weight:780}
+  html[data-skin="lime"] .pwho small{display:block;font-size:14.5px;color:var(--muted);font-weight:600}
+  html[data-skin="lime"] .pwho .pav.sm{width:44px;height:44px;font-size:16px}
+  html[data-skin="lime"] .club .postcard{max-width:none;margin:0}
+  html[data-skin="lime"] .club .postcard .pmeta > span:first-child,html[data-skin="lime"] .club .postcard .pmeta > span:nth-child(2):not(.sp){display:none}
+  html[data-skin="lime"] .club .postcard .pmeta .sp{margin-left:0}
+  /* the composer and the profile, as Lime dialogs */
+  html[data-skin="lime"] .psheet{width:min(660px,100%)!important;border-radius:32px!important;padding:clamp(22px,2vw,32px)!important;max-height:92vh}
+  html[data-skin="lime"] .phead h3{font-family:var(--display);font-size:26px;font-weight:820;letter-spacing:-.02em}
+  html[data-skin="lime"] .phead .where{font-size:14px}
+  html[data-skin="lime"] .pbody{font-family:var(--content);font-weight:300;font-size:calc(clamp(18px,.4vw + 13px,21px)*var(--tscale));background:var(--well);border-radius:18px;padding:16px 18px}
+  html[data-skin="lime"] .plab{font-size:13px;font-weight:700;color:var(--muted)}
+  html[data-skin="lime"] .pin{border:0!important;background:var(--well)!important;border-radius:14px;padding:12px 14px;font-size:16px}
+  html[data-skin="lime"] .pin:focus{box-shadow:inset 0 0 0 2px var(--lime-ring)}
+  html[data-skin="lime"] .phint{font-size:14px}
+  html[data-skin="lime"] .pbtn{border:0!important;border-radius:99px;font-size:15px;font-weight:720;padding:11px 20px;background:var(--well);color:var(--ink)}
+  html[data-skin="lime"] .pbtn.primary{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .pbtn.danger{background:transparent;color:var(--red)}
+  html[data-skin="lime"] .pact{border-top:0}
+  html[data-skin="lime"] .psheet .pav{width:72px;height:72px;font-size:26px}
 
   /* ---- Posts: your page in lilac, each post a panel in a frame ---- */
   html[data-skin="lime"] .pubbar{max-width:860px;background:var(--lilac);border:0;border-radius:clamp(26px,1.8vw,36px);padding:clamp(18px,1.4vw,26px);gap:14px}
@@ -6177,9 +6236,11 @@ function renderHome(){
   function num(cls,big,label){ return '<div class="hnum '+cls+'"><b>'+big+'</b><span>'+label+'</span></div>' }
 
   /* ---- what you kept ---- */
-  var mine=S.items.filter(function(i){ return !i.archived&&!i.issue&&!isSys(i)&&!i.done&&!hasAction(i) });
+  var all0=S.items.filter(function(i){ return !i.archived&&!i.issue&&!isSys(i)&&!i.done });
+  var mine=all0.filter(function(i){ return !hasAction(i) });
   var links=mine.filter(hasLink).sort(function(a,b){ return (b.created||0)-(a.created||0) }).slice(0,6);
-  var notes=mine.filter(function(i){ return !hasLink(i) }).sort(function(a,b){ return (b.modified||0)-(a.modified||0) }).slice(0,8);
+  /* notes that are also tasks count — the piece being written usually is one */
+  var notes=all0.filter(function(i){ return !hasLink(i)&&(!hasAction(i)||words(richToText(i.body||""))>=WRITTEN_MIN) }).sort(function(a,b){ return (b.modified||0)-(a.modified||0) }).slice(0,8);
 
   var h='<div class="home2">';
   h+='<div class="hrow1">';
@@ -14427,6 +14488,8 @@ function postCardHTML(p){
        part that would have made you press More. So the fold closes around the
        text and stops there. Pictures and link cards always show. */
     +'<div class="cin">'
+    +'<div class="pwho">'+avatarOf(POSTS.profile)+'<div><b>'+esc((POSTS.profile&&(POSTS.profile.display_name||POSTS.profile.handle))||"You")+'</b>'
+      +'<small>'+esc(when.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+(p.edited_at?' · edited':"")+' · anyone with the link</small></div></div>'
     +(p.pinned?'<div class="ppinned" title="Pinned to the top">◆ Pinned</div>':"")
     +'<div class="pfold" data-fold="'+esc(p.id)+'">'
       +'<div class="ptext">'+sanitizeRich(p.body||"")+'</div>'
@@ -14625,7 +14688,34 @@ function renderPosts(){
     return bar+'<div class="empty"><div class="big">◌</div>'
       +'Nothing published yet. Write one here, or press '+POST_ICO+' on any note.</div>';
   setTimeout(unfoldShortPosts,0);
+  if(document.documentElement.getAttribute("data-skin")==="lime") return renderPostsLime(url,p);
   return bar+POSTS.list.map(postCardHTML).join("");
+}
+/* Lime: your page as v2 drew it — who you are, a place to write, your
+   posts as panels — with the people you share with beside it. */
+function renderPostsLime(url,p){
+  var name=(p&&(p.display_name||p.handle))||"You";
+  if(SYNC.session&&!CONN.loaded&&!CONN.busy) loadConnections();
+  var mates=connAccepted(), asking=connIncoming();
+  var side='<aside class="clubside">'
+    +(asking.length?'<div class="cwell"><h2>Asking to connect <small>'+asking.length+'</small></h2>'
+      +asking.slice(0,4).map(function(c){ var w=c.who; return '<div class="cperson">'+avatarOf(w)+'<b>'+esc(connName(w))+'</b></div>' }).join("")
+      +'<button class="btn" data-cgo="connect">Answer →</button></div>':"")
+    +'<div class="cwell"><h2>People <small>'+mates.length+'</small></h2>'
+      +(mates.length?mates.slice(0,8).map(function(c){ var w=c.who; return '<div class="cperson">'+avatarOf(w)+'<b>'+esc(connName(w))+(w&&w.handle?'<small>@'+esc(w.handle)+'</small>':"")+'</b></div>' }).join("")
+        :'<p class="cnone">Nobody yet. Connect with someone to see what they post.</p>')
+      +'<button class="btn sec" data-cgo="connect">Connect →</button></div>'
+    +'</aside>';
+  var main='<div class="clubmain">'
+    +'<div class="cwell cprof"><div class="pav big">'+(p&&p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</div>'
+      +'<div class="cpt"><h2>'+esc(name)+'</h2>'
+        +'<p>'+(p&&p.handle?'@'+esc(p.handle):"")+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">your page ↗</a>':"")+'</p>'
+        +(p&&p.bio?'<p class="cbio">'+esc(p.bio)+'</p>':"")+'</div>'
+      +'<div class="cpbtns"><button class="btn sec" id="editprof">Profile</button>'+(url?'<button class="btn sec" id="copypub">Copy the address</button>':"")+'</div></div>'
+    +'<div class="cwell cnew"><h2>New post</h2><button class="cnewbox" id="newpost">Say something. Paste a link, add pictures…</button></div>'
+    +POSTS.list.map(postCardHTML).join("")
+    +'</div>';
+  return '<div class="club">'+main+side+'</div>';
 }
 /* Measured rather than guessed: a post only keeps its fold if it is actually
    taller than the fold. Otherwise a three-line post would carry a "More"
@@ -14638,6 +14728,8 @@ function unfoldShortPosts(){
 function blankDraft(){ return { id:"", source:"", body:"", link:null, photos:[] } }
 
 board.addEventListener("click",function(e){
+  var cg=e.target.closest("[data-cgo]");
+  if(cg&&S.view==="posts"){ e.stopPropagation(); S.view=cg.dataset.cgo; loadConnections(); render(); return }
   var mo=e.target.closest("[data-more]");
   if(mo){
     e.stopPropagation();
@@ -16157,7 +16249,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="141";
+var BUILD="142";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
