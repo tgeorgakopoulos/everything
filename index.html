@@ -1311,6 +1311,7 @@
   .qsrc{font-size:13.5px;color:var(--muted);margin-top:8px;font-weight:560}
   .qsrc b{color:var(--ink);font-weight:700}
   .qsep{opacity:.8} .qwh{font-weight:inherit}
+  .card.quote .cbody{-webkit-line-clamp:18}
   .qrow{display:flex;gap:8px;flex-wrap:wrap}
   .qrow input{flex:1;min-width:150px;height:36px;border:1px solid var(--line-strong)!important;border-radius:9px;padding:0 10px;background:var(--surface-2)!important;font-size:14px;margin:0!important}
   .qrow .qpage{flex:0 0 80px;min-width:80px}
@@ -1358,6 +1359,10 @@
   .hstreak b{color:var(--ink)}
   .hsec h3 .linkish{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px}
   .hlinklist{display:flex;flex-direction:column}
+  .hmore{display:block;margin:4px auto 0;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:650;color:var(--ink);background:var(--surface-2)}
+  .hmore:hover{background:var(--line)}
+  .hstats{display:flex;flex-direction:column}
+  .hstats .hchart{margin-top:10px;flex:1 1 auto}
   .hnotegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .hnotegrid .card{margin-bottom:0}
   .hlinks,.hnotes{background:none!important;border:0!important;padding:0!important}
@@ -2723,12 +2728,14 @@
   html[data-skin="lime"][data-theme="dark"] .card.tint-stone .cin,html[data-skin="lime"][data-theme="dark"] .tint-stone{background-color:#2B2B27}
   html[data-skin="lime"] .card[class*="tint-"]{background-color:var(--well)}
   html[data-skin="lime"] .row-item{border-radius:16px;padding:12px 16px;background:var(--well);margin-bottom:6px}
-  html[data-skin="lime"] .list{gap:0}
+  html[data-skin="lime"] .list{gap:0;max-width:none}
+  html[data-skin="lime"] .rtitle{flex:0 1 46%}
   html[data-skin="lime"] .rtitle{font-size:calc(16.5px*var(--tscale));font-weight:700}
   html[data-skin="lime"] .rexc{font-size:calc(15.5px*var(--tscale))}
   html[data-skin="lime"] .card.quote .cin{background:var(--block);color:var(--on-block);padding:22px 22px 22px}
   html[data-skin="lime"] .card.quote .cbody{color:var(--on-block);font-family:var(--display);font-style:normal;font-weight:780;font-size:calc(clamp(22px,.6vw + 15px,30px)*var(--tscale));line-height:1.16;letter-spacing:-.02em}
   html[data-skin="lime"] .card.quote .cbody::before{color:var(--lime-2)}
+  html[data-skin="lime"] .card.quote .cbody{-webkit-line-clamp:18}
   html[data-skin="lime"] .card.quote .qsrc{margin-top:16px;font-size:15px;font-weight:600;color:color-mix(in srgb,var(--on-block) 62%,transparent)}
   html[data-skin="lime"] .card.quote .qsrc b{color:var(--on-block);font-weight:780}
   html[data-skin="lime"] .cbody a,html[data-skin="lime"] .ebody a{color:var(--ink);text-decoration-color:var(--lime-ring);text-decoration-thickness:2px;text-underline-offset:3px}
@@ -2777,6 +2784,19 @@
   html[data-skin="lime"] .sheet:not(.focus) .ebody sup{float:none;display:block;width:auto;margin:6px 0 12px;padding:9px 14px;border:0;border-radius:14px;
     background:#FBEFB4;color:#141413;font-family:var(--content);font-size:15.5px;line-height:1.45;font-weight:300}
   html[data-skin="lime"][data-theme="dark"] .sheet:not(.focus) .ebody sup{background:#4B4325;color:var(--ink)}
+  /* ---- the pop-out window: the sheet itself, on sage ---- */
+  html[data-skin="lime"] .sheet.pop{width:min(clamp(760px,46vw + 160px,1000px),calc(100% - 32px));margin:clamp(16px,3vh,40px) auto 110px;
+    min-height:calc(100vh - 180px);border-radius:32px;box-shadow:0 30px 80px rgba(40,45,30,.1);background:var(--surface);
+    padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 40px}
+  html[data-skin="lime"] .sheet.pop .etitle{font-family:var(--display)!important;font-size:calc(clamp(36px,2vw + 12px,52px)*var(--tscale));font-weight:820;letter-spacing:-.03em;line-height:1.06;margin:0 0 20px;max-width:min(100%,37em)}
+  html[data-skin="lime"] .sheet.pop .ebody{font-size:calc(clamp(18.5px,.4vw + 13px,23px)*var(--tscale));line-height:1.7;color:var(--read);margin:0;max-width:min(100%,37em)}
+  html[data-skin="lime"] .popbar{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px}
+  html[data-skin="lime"] .popin{max-width:min(clamp(760px,46vw + 160px,1000px),100%);padding:0 clamp(12px,3.6vw,72px)}
+  html[data-skin="lime"] .poptools{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
+  html[data-skin="lime"] .poptools .fmt{width:36px;min-width:36px;height:36px;border-radius:50%;border:0;background:var(--well);color:var(--ink);flex:none}
+  html[data-skin="lime"] .poptools .fmt:hover{background:var(--well-2)}
+  html[data-skin="lime"] .popin #wc,html[data-skin="lime"] #saved{font-size:14px}
+
   /* ---- buttons, fields, dialogs, toasts, menus ---- */
   html[data-skin="lime"] .btn{background:var(--lime);color:var(--on-lime);border:0;border-radius:99px;font-size:15px;font-weight:720;padding:9px 18px}
   html[data-skin="lime"] .btn:hover{box-shadow:0 8px 20px rgba(150,180,20,.25)}
@@ -2812,6 +2832,20 @@
   html[data-skin="lime"] .stnums b{font-family:var(--display);font-size:clamp(32px,23cqi,76px);font-weight:840;letter-spacing:-.04em;line-height:.95;color:var(--ink);white-space:nowrap;margin-left:-.04em}
   html[data-skin="lime"] .stnums span{display:block;margin-top:10px;font-size:15px;font-weight:620;color:var(--muted)}
   html[data-skin="lime"] .stnums div:first-child{background:var(--lime)}
+  html[data-skin="lime"] .stnums div:nth-child(4){background:var(--lilac)}
+  html[data-skin="lime"] .stnums div:nth-child(4) *{color:var(--lilac-ink)!important}
+  html[data-skin="lime"] .strec:nth-child(4){background:var(--lilac)}
+  html[data-skin="lime"] .strec:nth-child(4) *{color:var(--lilac-ink)!important}
+  html[data-skin="lime"] .stcompare div.we{background:var(--lilac)}
+  html[data-skin="lime"] .stcompare div.we *{color:var(--lilac-ink)!important}
+  html[data-skin="lime"] .stchart.wk rect.we{fill:var(--lilac-2)!important}
+  html[data-skin="lime"] .stwhere:nth-child(2) .stwb i{background:var(--lilac-2)}
+  html[data-skin="lime"] .stbook{grid-template-columns:minmax(0,1.6fr) minmax(110px,.8fr) minmax(130px,.8fr) 190px}
+  html[data-skin="lime"] .stbook > span{white-space:nowrap}
+  html[data-skin="lime"] .stbook .bktgt{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:14px;color:var(--muted)}
+  html[data-skin="lime"] .stbook .bkbar{width:110px;height:8px;border-radius:99px;background:var(--surface)}
+  html[data-skin="lime"] .stbook .bkbar span{background:var(--lime-2);border-radius:99px}
+  html[data-skin="lime"] .stbt{display:flex;align-items:center;gap:8px}
   html[data-skin="lime"] .stnums div:first-child *{color:var(--on-lime)!important}
   html[data-skin="lime"] .sth{font-size:14px;font-weight:750;letter-spacing:.06em;margin:36px 0 14px;color:var(--muted)}
   html[data-skin="lime"] .strecs{gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
@@ -2935,6 +2969,18 @@
   html[data-skin="lime"] .hcol .hdrow:not(.todo):not(.hev) .htime{color:var(--lilac-ink)}
   html[data-skin="lime"] .hname{font-size:15.5px}
   html[data-skin="lime"] .hlate{font-size:13.5px}
+  /* the flourish: Writing as a black block, today in lime inside it */
+  html[data-skin="lime"] .hstats{background:var(--block)!important;color:var(--on-block)}
+  html[data-skin="lime"] .hstats h3{color:var(--on-block)!important}
+  html[data-skin="lime"] .hstats h3 .linkish{color:var(--on-block);text-decoration-color:var(--lime)}
+  html[data-skin="lime"] .hstats .hnum{background:color-mix(in srgb,var(--on-block) 9%,transparent)}
+  html[data-skin="lime"] .hstats .hnum b{color:var(--on-block)}
+  html[data-skin="lime"] .hstats .hnum span{color:color-mix(in srgb,var(--on-block) 62%,transparent)}
+  html[data-skin="lime"] .hstats .hchart .dl{fill:color-mix(in srgb,var(--on-block) 55%,transparent)}
+  html[data-skin="lime"] .hstats .hchart .hv{fill:var(--on-block)}
+  html[data-skin="lime"] .hstats .hchart .hbar:hover rect.b{fill:var(--lilac)!important}
+  html[data-skin="lime"] .hstats .hstreak{color:color-mix(in srgb,var(--on-block) 62%,transparent)}
+  html[data-skin="lime"] .hstats .hstreak b{color:var(--lime)}
   html[data-skin="lime"] .hnum{background:var(--surface);border-radius:18px;padding:14px 16px}
   html[data-skin="lime"] .hnum b{font-family:var(--display);font-weight:840;letter-spacing:-.04em}
   html[data-skin="lime"] .hnum span{font-size:14px;font-weight:620}
@@ -2942,6 +2988,9 @@
   html[data-skin="lime"] .hnum.today *{color:var(--on-lime)!important}
   html[data-skin="lime"] .hchart rect.b,html[data-skin="lime"] .hchart rect.b.now{fill:var(--lime-2)}
   html[data-skin="lime"] .hchart .hbar:hover rect.b{fill:var(--ink)}
+  html[data-skin="lime"] .hmore{background:var(--well);border-radius:99px;padding:11px 22px;font-size:15px;margin-top:6px}
+  html[data-skin="lime"] .hmore:hover{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .hnotegrid .card{margin-bottom:0}
   html[data-skin="lime"] .hchart .hbar:hover rect.hit{fill:transparent}
   html[data-skin="lime"] .hchart text{font-size:13px;font-weight:600}
   html[data-skin="lime"] .hstreak{font-size:15px}
@@ -6115,21 +6164,22 @@ function renderHome(){
   var st=0; try{ st=streak(days) }catch(e){}
   var N=14, vals=[], mx=1;
   for(var k=N-1;k>=0;k--){ var v=Math.max(0,wordsOn(days,isoDaysBack(k))); vals.push(v); if(v>mx) mx=v }
-  var W=560, H=120, bw=W/N;
-  var svg='<svg class="hchart" viewBox="0 0 '+W+' '+(H+26)+'" role="img" aria-label="Words written each day, the last two weeks">'
+  /* a band along the top keeps every bar's number above its bar, even the tallest */
+  var W=560, H=170, TOP=24, bw=W/N;
+  var svg='<svg class="hchart" viewBox="0 0 '+W+' '+(TOP+H+26)+'" role="img" aria-label="Words written each day, the last two weeks">'
     +vals.map(function(v,ix){
       var hh=v?Math.max(4,Math.round(v*H/mx)):0, x=ix*bw+4, iso=isoDaysBack(N-1-ix), d=new Date(iso+"T12:00:00");
-      return '<g class="hbar" data-dayreport="'+iso+'"><rect class="hit" x="'+(ix*bw).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+(H+26)+'"/>'
-        +'<rect class="b'+(ix===N-1?" now":"")+'" x="'+x.toFixed(1)+'" y="'+(H-hh)+'" width="'+(bw-8).toFixed(1)+'" height="'+hh+'" rx="5"/>'
-        +'<text class="hv" x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+Math.max(12,H-hh-6)+'" text-anchor="middle">'+fmtN(v)+'</text>'
-        +'<text class="dl" x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(H+19)+'" text-anchor="middle">'+d.toLocaleDateString(undefined,{weekday:"narrow"})+'</text></g>';
+      return '<g class="hbar" data-dayreport="'+iso+'"><rect class="hit" x="'+(ix*bw).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+(TOP+H+26)+'"/>'
+        +'<rect class="b'+(ix===N-1?" now":"")+'" x="'+x.toFixed(1)+'" y="'+(TOP+H-hh)+'" width="'+(bw-8).toFixed(1)+'" height="'+hh+'" rx="5"/>'
+        +'<text class="hv" x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(TOP+H-hh-7)+'" text-anchor="middle">'+fmtN(v)+'</text>'
+        +'<text class="dl" x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(TOP+H+19)+'" text-anchor="middle">'+d.toLocaleDateString(undefined,{weekday:"narrow"})+'</text></g>';
     }).join("")+'</svg>';
   function num(cls,big,label){ return '<div class="hnum '+cls+'"><b>'+big+'</b><span>'+label+'</span></div>' }
 
   /* ---- what you kept ---- */
   var mine=S.items.filter(function(i){ return !i.archived&&!i.issue&&!isSys(i)&&!i.done&&!hasAction(i) });
-  var links=mine.filter(hasLink).sort(function(a,b){ return (b.created||0)-(a.created||0) }).slice(0,4);
-  var notes=mine.filter(function(i){ return !hasLink(i) }).sort(function(a,b){ return (b.modified||0)-(a.modified||0) }).slice(0,4);
+  var links=mine.filter(hasLink).sort(function(a,b){ return (b.created||0)-(a.created||0) }).slice(0,6);
+  var notes=mine.filter(function(i){ return !hasLink(i) }).sort(function(a,b){ return (b.modified||0)-(a.modified||0) }).slice(0,8);
 
   var h='<div class="home2">';
   h+='<div class="hrow1">';
@@ -6158,8 +6208,10 @@ function renderHome(){
   h+='</div>';
   h+='<div class="hrow2">';
   if(links.length) h+='<section class="hsec hlinks"><h3>Latest links</h3><div class="hlinklist">'
-    +links.map(function(i){ var c=cardHTML(i); return wideCard(i)?c.replace('<article class="card','<article class="card wide'):c }).join("")+'</div></section>';
-  if(notes.length) h+='<section class="hsec hnotes"><h3>Latest notes</h3><div class="hnotegrid">'+notes.map(cardHTML).join("")+'</div></section>';
+    +links.map(function(i){ var c=cardHTML(i); return wideCard(i)?c.replace('<article class="card','<article class="card wide'):c }).join("")+'</div>'
+    +'<button class="hmore" data-hgo="links">More links →</button></section>';
+  if(notes.length) h+='<section class="hsec hnotes"><h3>Latest notes</h3><div class="hnotegrid">'+notes.map(cardHTML).join("")+'</div>'
+    +'<button class="hmore" data-hgo="notes">More notes →</button></section>';
   h+='</div>';
   return h+'</div>';
 }
@@ -6172,6 +6224,7 @@ board.addEventListener("click",function(e){
   if((b=e.target.closest("[data-hlate]"))){ if(!taskbarOpen()) setTaskbar(true); setTaskFilter("overdue"); return }
   if((b=e.target.closest("[data-hopen]"))){ openEditor(b.dataset.hopen); return }
   if((b=e.target.closest(".hstats [data-view]"))){ S.view=b.dataset.view; render(); return }
+  if((b=e.target.closest("[data-hgo]"))){ S.view=b.dataset.hgo; S.tag=null; S.q=""; render(); board.scrollTop=0; return }
 });
 board.addEventListener("keydown",function(e){
   if(e.target.id!=="hadd"||e.key!=="Enter"||e.isComposing) return;
@@ -16104,7 +16157,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="140";
+var BUILD="141";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
