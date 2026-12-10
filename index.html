@@ -1274,6 +1274,7 @@
   /* Lime draws a card as a panel inside a frame, with its date and tags on
      the frame. In Classic the panel is no box at all and the extras hide. */
   .cin{display:contents}
+  .reclist{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:5px;text-align:left}
   .bkcov,.nlsub{display:none}
   .tgd,.fdate{display:none}
   .th{opacity:1}
@@ -2422,6 +2423,16 @@
     /* Anything laid over the whole window starts below the strip, or its
        top buttons sit under the window's own controls. */
     .reader,.scrim,.nlprev,.light{top:env(titlebar-area-height,0px)}
+  }
+  /* Lime: the rounded frame itself starts below the title strip, so the
+     window's own buttons sit on the sage outside it, and nothing inside the
+     frame needs pushing down a second time. */
+  @media (display-mode:window-controls-overlay) and (min-width:821px){
+    html[data-skin="lime"] .app{top:calc(env(titlebar-area-height,0px) + 2px)!important}
+    html[data-skin="lime"] .taskbar,html[data-skin="lime"] .main{padding-top:0!important}
+    html[data-skin="lime"] .sidebar{padding-top:14px!important}
+    html[data-skin="lime"] .scrim.fullp:not(.focus){top:calc(env(titlebar-area-height,0px) + 2px)!important}
+    html[data-skin="lime"] .app.tb .taskbar{top:calc(env(titlebar-area-height,0px) + 2px)!important}
   }
   /* =====================================================================
      LIME — the second design. Same app, same buttons in the same places;
@@ -5946,6 +5957,7 @@ function renderSettings(){
     +setRow("Export everything","One .json file you own",setBtn("Export",'data-bk2="export"'))
     +setRow("Import from a file","Merge, or replace what is here",setBtn("Import…",'data-bk2="import"'))
     +setRow("Trash",trashList().length+" in the Trash",setBtn("Open Trash",'data-view="trash"'))
+    +setRow("Recover what an old copy removed","Books, quote sources, finished parts and pins dropped by a device that had not updated",setBtn("Look…",'data-act="recover"'))
     +setRow("Keys for other devices","Let a machine reach your library without your password",setBtn("Keys…",'data-bk2="keys"'))
     +(isAdmin()||ASUSER?
        setRow("Storage","What this browser is holding",setBtn("Storage…",'data-bk2="storage"'))
@@ -6033,11 +6045,86 @@ board.addEventListener("keydown",function(e){
   setTimeout(function(){ var x=document.getElementById("hadd"); if(x) x.focus() },0);
 });
 
+/* =========================================================================
+   RECOVERING WHAT AN OLD COPY OF THE APP REMOVED
+
+   Before 138, a copy of the app that had not updated rebuilt every note
+   from the fields it knew. When such a copy saved notes, anything newer —
+   a book's record, a quote's source, a part marked finished, a pin — was
+   dropped, and the sync carried the loss to every device. The server
+   keeps every version of every note, so what was dropped is still there.
+
+   This looks through the last fortnight of versions for fields a note has
+   lost — present in an earlier version, absent now — and offers them back.
+   A field you removed yourself would show up too, which is why it asks
+   first and lists each one.
+   ========================================================================= */
+var RECOVERABLE={ book:"a book", quote:"a quote's source", finished:"marked finished", pins:"pinned", gcal:"its calendar event", facts:"its facts" };
+function recoverLost(){
+  if(!SYNC.session){ toast("Sign in first"); return }
+  toast("Looking through the last two weeks of versions…");
+  var since=new Date(Date.now()-14*864e5).toISOString(), rows=[];
+  var sel="item_id,seq"+Object.keys(RECOVERABLE).map(function(k){ return ","+k+":data->"+k }).join("");
+  function page(from){
+    return rest("/item_versions?select="+sel+"&at=gte."+encodeURIComponent(since)+"&order=seq.asc&limit=1000&offset="+from).then(function(r){
+      rows=rows.concat(r||[]);
+      return (r&&r.length===1000&&from<20000)?page(from+1000):rows;
+    });
+  }
+  withFreshSession().then(function(){ return page(0) }).then(function(){
+    /* the deleted rows too: a book whose record was deleted outright */
+    return rest("/items?select=id,data,modified&deleted=eq.true&modified=gte."+encodeURIComponent(since)+"&order=modified.desc&limit=500").then(function(r){
+      TRASHSRV.rows=(r||[]).filter(function(x){ return x&&x.data&&x.data.id }).map(function(x){ return { at:Date.parse(x.modified)||Date.now(), item:x.data, server:true } });
+      TRASHSRV.at=Date.now();
+    },function(){});
+  }).then(function(){
+    var by={};
+    rows.forEach(function(r){ (by[r.item_id]=by[r.item_id]||[]).push(r) });
+    var found=[];
+    S.items.forEach(function(it){
+      var vs=by[it.id]; if(!vs||vs.length<2) return;
+      Object.keys(RECOVERABLE).forEach(function(k){
+        if(it[k]!=null&&it[k]!==false) return;
+        var last=-1; vs.forEach(function(v,ix){ if(v[k]!=null&&v[k]!==false) last=ix });
+        if(last<0||last===vs.length-1) return;                 // never had it, or still has it on the server
+        if(k==="book"&&(!vs[last].book||!vs[last].book.tag)) return;
+        if(k==="book"&&bookFor(vs[last].book.tag)) return;      // that book is here already
+        found.push({ it:it, k:k, v:vs[last][k] });
+      });
+    });
+    /* a book whose record was deleted outright is in the Trash */
+    trashList().forEach(function(t){
+      if(t.item&&t.item.book&&t.item.book.tag&&!bookFor(t.item.book.tag)) found.push({ trash:t, k:"book", v:t.item.book });
+    });
+    if(!found.length){ askChoice("Nothing to recover","No note has lost a book, a quote's source, a finished mark or a pin in the last two weeks.",[{label:"Close",value:0}],function(){}); return }
+    var list=found.map(function(f){
+      var what=f.k==="book"?("The book <b>#"+esc(f.v.tag)+"</b>"+(f.v.target?" (target "+fmtN(f.v.target)+")":""))
+        :("<b>"+esc(noteName(f.it))+"</b> — "+RECOVERABLE[f.k]+(f.k==="quote"&&f.v.who?" ("+esc(f.v.who)+")":""));
+      return "<li>"+what+"</li>";
+    }).join("");
+    askChoice("Recover "+found.length+" thing"+(found.length===1?"":"s"),
+      "An older copy of the app removed these. Each is still in the server's history:<ul class=\"reclist\">"+list+"</ul>",
+      [{label:"Cancel",value:0,kind:"sec"},{label:"Recover them",value:1}],
+      function(go){
+        if(!go) return;
+        var n=0;
+        found.forEach(function(f){
+          if(f.trash){ n+=restoreItems([f.trash.item.id]); return }
+          f.it[f.k]=f.v; f.it.modified=Date.now(); n++;
+        });
+        S.items=S.items.map(function(i){ return normalizeItem(i)||i });
+        save(); render();
+        toast(n+" recovered");
+      });
+  }).catch(function(e){ toast("Could not read the history: "+((e&&e.msg)||e)) });
+}
+
 function renderTrash(){
   var list=trashList();
   if(!list.length) return '<div class="empty"><div class="big">◌</div>The Trash is empty.</div>';
   return '<div class="trashpage">'+list.map(function(t){
-    var it=t.item, name=(it.title||"").trim()||richToText(it.body||"").trim().slice(0,80)||it.url||"Untitled";
+    var it=t.item, name=it.book&&it.book.tag?("Book #"+it.book.tag):it.stats?"A device's writing record"
+      :((it.title||"").trim()||richToText(it.body||"").trim().slice(0,80)||it.url||"Untitled");
     var days=Math.max(0,TRASH_DAYS-Math.floor((Date.now()-t.at)/864e5));
     return '<div class="trow"><div class="ttx"><b>'+esc(name)+'</b><span>Deleted '+esc(new Date(t.at).toLocaleDateString())
       +' · '+days+' day'+(days===1?"":"s")+' left</span></div>'
@@ -6061,6 +6148,7 @@ board.addEventListener("click",function(e){
   else if(a==="szup") setNoteSize(sizeIx+1);
   else if(a==="cals") calFeedsDialog();
   else if(a==="trisrc") triSources();
+  else if(a==="recover") recoverLost();
   else if(a==="signin") gateShow(true);
   else if(a==="signout") askChoice("Sign out?","Your library stays on this device. It simply stops syncing.",
       [{label:"Cancel",value:false,kind:"sec"},{label:"Sign out",value:true,kind:"dan"}],
@@ -7044,6 +7132,7 @@ function trashList(){
   var hid=trashHidden(), seen={}, out=[];
   trashLocal().concat(TRASHSRV.rows).forEach(function(t){
     if(!t||!t.item||seen[t.item.id]||hid[t.item.id]||byId(t.item.id)) return;
+    if(t.item.stats) return;                      // a device's writing record, not something you deleted
     seen[t.item.id]=1; out.push(t);
   });
   return out.sort(function(a,b){ return b.at-a.at });
@@ -9200,9 +9289,9 @@ function makeBook(tag){
 }
 function unBook(tag){
   var b=bookFor(tag); if(!b) return;
-  S.items=S.items.filter(function(i){ return i!==b });
-  save(); render();
-  toast("#"+tag+" is a tag again — its notes are untouched");
+  /* Through the Trash, like any deletion: Undo is right there, and the
+     book (its target, its start date) can be restored for 30 days. */
+  trashItems([b],"#"+tag+" is a tag again — its notes are untouched");
 }
 function bookMenu(tag){
   var b=bookFor(tag);
@@ -15857,7 +15946,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="138";
+var BUILD="139";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
