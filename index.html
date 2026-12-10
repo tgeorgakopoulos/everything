@@ -8,7 +8,7 @@
 <title>Everything</title>
 <!-- Four things in a square: a collection. Same mark as the All icon, inline
      so the app stays a single file. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F6B63'/%3E%3Cg fill='%23F3F5F4'%3E%3Crect x='13' y='13' width='17' height='17' rx='5'/%3E%3Crect x='34' y='13' width='17' height='17' rx='5'/%3E%3Crect x='13' y='34' width='17' height='17' rx='5'/%3E%3Crect x='34' y='34' width='17' height='17' rx='5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 width=%22100%22 height=%22100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222.0%22 fill=%22%23D6F25A%22/%3E%3Cpath d=%22M43.25 45.85Q46.650000000000006 48.95 50.75 48.95Q51.650000000000006 48.95 52.150000000000006 48.5Q52.650000000000006 48.05 52.650000000000006 47.75Q52.650000000000006 46.55 51.050000000000004 45.7Q49.45 44.85 47.35 44.85Q45.25 44.85 43.25 45.85ZM57.349999999999994 31.049999999999997 57.55 28.349999999999994Q57.55 26.15 55.9 24.2Q54.25 22.25 51.45 22.25Q46.650000000000006 22.25 42.75 26.549999999999997Q38.85 30.849999999999994 38.85 35.699999999999996Q38.85 40.55 41.35 43.85Q45.650000000000006 41.949999999999996 49.35 41.949999999999996Q53.05 41.949999999999996 55.3 43.199999999999996Q57.55 44.449999999999996 57.55 46.95Q57.55 49.45 55.1 50.65Q52.650000000000006 51.849999999999994 49.650000000000006 51.849999999999994Q44.05 51.849999999999994 39.45 48.75Q37.05 51.25 35.599999999999994 54.65Q34.15 58.05 34.15 60.95Q34.15 66.85 37.95 71.75Q41.75 76.65 48.05 76.65Q61.25 76.65 69.55 59.25Q72.35000000000001 53.55 73.10000000000001 53.55Q73.85000000000001 53.55 73.85000000000001 54.349999999999994Q73.85000000000001 58.349999999999994 68.9 66.4Q63.95 74.45 58.2 77.6Q52.45 80.75 44.1 80.75Q35.75 80.75 30.95 75.85Q26.15 70.95 26.15 63.65Q26.15 58.849999999999994 29.0 54.4Q31.85 49.95 36.35 46.75Q31.65 42.85 31.65 37.349999999999994Q31.65 29.75 37.55 24.5Q43.45 19.25 51.85 19.25Q57.349999999999994 19.25 61.1 22.099999999999998Q64.85000000000001 24.949999999999996 64.85000000000001 28.849999999999994Q64.85000000000001 31.049999999999997 63.550000000000004 32.449999999999996Q62.25 33.849999999999994 60.25 33.849999999999994Q57.349999999999994 33.849999999999994 57.349999999999994 31.049999999999997Z%22 fill=%22%23141413%22 stroke=%22%23141413%22 stroke-width=%222.2%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Everything">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1276,6 +1276,7 @@
   /* Lime draws a card as a panel inside a frame, with its date and tags on
      the frame. In Classic the panel is no box at all and the extras hide. */
   .cin{display:contents}
+  .bn{display:inline}
   .reclist{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:5px;text-align:left}
   .bkcov,.nlsub,.pwho{display:none}
   .club,.clubmain,.clubside,.cwell,.cprof,.cpt,.cbio,.cpbtns,.cnew,.cnewbox,.cperson,.cnone{min-width:0}
@@ -2557,6 +2558,11 @@
   html[data-skin="lime"] .sidebar{border-right:1px solid var(--line);padding:14px 12px 10px;gap:1px}
   html[data-skin="lime"] .brand h1{font-size:50px}
   html[data-skin="lime"] .brand:hover h1{color:var(--ink)}
+  /* the logo, A1: the name with a lime stroke under it, a little askew */
+  html[data-skin="lime"] .brand h1 .bn{position:relative;z-index:0}
+  html[data-skin="lime"] .brand h1 .bn::after{content:"";position:absolute;left:3%;right:4%;bottom:.27em;height:.14em;border-radius:.14em;
+    background:var(--lime);z-index:-1;transform:rotate(-1.5deg)}
+  html[data-skin="lime"] .brand:hover h1 .bn::after{background:var(--lime-2)}
   html[data-skin="lime"] .navsec{font-size:13px;font-weight:780;letter-spacing:.06em;color:var(--muted);padding:16px 12px 6px}
   html[data-skin="lime"] .nav{font-size:15.5px;font-weight:680;color:var(--ink);padding:7px 28px 7px 12px;border-radius:13px;gap:12px;letter-spacing:-.005em}
   html[data-skin="lime"] .nav:hover{background:var(--well)}
@@ -3092,7 +3098,7 @@
 <div class="app">
   <aside class="sidebar">
     <button class="brand" id="brand" title="Click to switch the name">
-      <h1 id="brandname">Everything</h1>
+      <h1 id="brandname"><span class="bn">Everything</span></h1>
     </button>
     <button class="nav" data-view="home" id="nav-home" title="Today: what has a time, what is due, what you kept"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19z"/></svg></span>Today</button>
     <button class="nav" data-view="all"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></span>All<span class="n" id="c-all"></span></button>
@@ -16208,7 +16214,7 @@ function fitBrand(){
 }
 function setBrand(name){
   var n=BRANDS.indexOf(name)>=0?name:BRANDS[0];
-  document.getElementById("brandname").textContent=n;
+  document.getElementById("brandname").innerHTML='<span class="bn">'+esc(n)+'</span>';
   document.title=n;
   // the tagline follows whichever name is in use
   document.getElementById("tagline").textContent="This is "+n;
@@ -16249,7 +16255,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="142";
+var BUILD="143";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
