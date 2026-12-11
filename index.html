@@ -2538,7 +2538,10 @@
   html[data-skin="lime"] .cbody,html[data-skin="lime"] .ebody,html[data-skin="lime"] .desc,html[data-skin="lime"] .rexc,
   html[data-skin="lime"] .chk,html[data-skin="lime"] .ptext,html[data-skin="lime"] .pbody,html[data-skin="lime"] .cap textarea,
   html[data-skin="lime"] .tbttl,html[data-skin="lime"] .hname,html[data-skin="lime"] .tbin,html[data-skin="lime"] .hadd{font-family:var(--content);font-weight:300;letter-spacing:.004em}
-  html[data-skin="lime"] .cbody b,html[data-skin="lime"] .cbody strong,html[data-skin="lime"] .ebody b,html[data-skin="lime"] .ebody strong{font-weight:560}
+  /* Bold at 600, not lighter. The browser decides whether text is already
+     bold by its weight, and only 600 and up counts: at 560 it took bold
+     text for plain, so pressing B bolded it again instead of undoing it. */
+  html[data-skin="lime"] .cbody b,html[data-skin="lime"] .cbody strong,html[data-skin="lime"] .ebody b,html[data-skin="lime"] .ebody strong{font-weight:600}
   html[data-skin="lime"] .ctitle,html[data-skin="lime"] .etitle,html[data-skin="lime"] .rtitle,html[data-skin="lime"] .title,
   html[data-skin="lime"] .tbt{font-family:var(--display);letter-spacing:-.02em}
 
@@ -16327,7 +16330,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="144";
+var BUILD="145";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
