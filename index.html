@@ -1869,6 +1869,8 @@
   .calgcal:hover{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
   .calgcal.on{color:var(--accent)}
   .calgcal + .calnav{margin-left:0}
+  .cnrange,.calfeed{display:none}
+  .caltraybtn.cthead,.caltask{display:none}
   /* other calendars: each in a colour of its own (--gc), read only; on
      hover, a button to make the event a task of yours */
   .calxev{position:absolute;z-index:1;display:flex;flex-direction:column;padding:4px 7px;border-radius:9px;overflow:hidden;cursor:pointer;
@@ -3062,6 +3064,66 @@
   html[data-skin="lime"] .hsec h3 .linkish{font-size:14px}
   html[data-skin="lime"] .hnotegrid{gap:16px}
   html[data-skin="lime"] .hnotegrid .cbody{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* ---- the calendar, as v2 drew it: big day names, round dates, hour-tall
+     tasks on white, the week in a pill with Someday and a new task beside it ---- */
+  html[data-skin="lime"] .cal{gap:16px}
+  html[data-skin="lime"] .calhead{gap:10px;justify-content:flex-end}
+  html[data-skin="lime"] .calrange{display:none}
+  html[data-skin="lime"] .calgcal{order:3;margin-left:0;height:46px;padding:0 18px;font-size:15.5px;font-weight:720;color:var(--ink);background:var(--well)}
+  html[data-skin="lime"] .calgcal.on{color:var(--ink)}
+  html[data-skin="lime"] .calnav{order:1;margin-left:0;padding:4px;background:var(--well);gap:2px}
+  html[data-skin="lime"] .calnav button{height:38px;min-width:38px;padding:0 12px;font-size:15.5px;font-weight:720;color:var(--ink)}
+  html[data-skin="lime"] .calnav button[data-calnav="0"]{background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.08);padding:0 16px}
+  html[data-skin="lime"] .cnthis{display:none} html[data-skin="lime"] .cnrange{display:inline}
+  html[data-skin="lime"] .caltraybtn.cthead{display:inline-flex;align-items:center;order:2;margin-left:0;height:46px;padding:0 18px;font-size:15.5px;font-weight:720;color:var(--ink);background:var(--well)}
+  html[data-skin="lime"] .caltraybtn.cthead.on{background:var(--ink);color:var(--surface)}
+  html[data-skin="lime"] .calfoot .caltraybtn{display:none}
+  html[data-skin="lime"] .caltask{display:inline-flex;align-items:center;order:4;height:46px;padding:0 22px;font-size:15.5px}
+  html[data-skin="lime"] .calfoot{font-size:14.5px}
+  html[data-skin="lime"] .calgrid{grid-template-columns:58px repeat(7,minmax(0,1fr));column-gap:8px}
+  html[data-skin="lime"] .caldh,html[data-skin="lime"] .caltime,html[data-skin="lime"] .calrest{background:var(--well)}
+  html[data-skin="lime"] .caldh{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;row-gap:4px;column-gap:6px;padding:14px 10px 12px 14px;border-radius:26px 26px 0 0}
+  html[data-skin="lime"] .caldn{grid-column:1 / -1;font-family:var(--display);font-size:clamp(17px,.35vw + 12px,21px);font-weight:780;letter-spacing:-.015em}
+  html[data-skin="lime"] .calcount{grid-column:1;grid-row:2;font-size:14px;font-weight:650}
+  html[data-skin="lime"] .caldd{grid-column:2;grid-row:2;width:34px;height:34px;min-width:34px;padding:0;background:var(--surface);color:var(--ink);font-size:16px;font-weight:780}
+  html[data-skin="lime"] .caldh.today .caldd{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .caldh.past .caldn,html[data-skin="lime"] .caldh.past .caldd{opacity:1}
+  html[data-skin="lime"] .caltime.today,html[data-skin="lime"] .caldh.today,html[data-skin="lime"] .calrest.today{background-color:color-mix(in srgb,var(--lime) 14%,var(--well))}
+  html[data-skin="lime"] .caltime.over,html[data-skin="lime"] .calrest.over,html[data-skin="lime"] .caldh.over{background-color:color-mix(in srgb,var(--lime) 30%,var(--well))}
+  html[data-skin="lime"] .calrest{border-radius:0 0 26px 26px;padding:10px 6px 12px;gap:5px;border-top:2px solid var(--surface)}
+  html[data-skin="lime"] .calhrs span{font-size:14px;font-weight:600;color:var(--faint);right:10px}
+  html[data-skin="lime"] .calgutl{font-size:14px;font-weight:600;padding-top:14px;padding-right:10px}
+  html[data-skin="lime"] .calev{background:var(--surface);border-radius:14px;padding:7px 10px 6px 36px;gap:1px;box-shadow:0 1px 2px rgba(0,0,0,.05);outline:0}
+  html[data-skin="lime"] .calev:hover{box-shadow:var(--shadow-lg)}
+  html[data-skin="lime"] .calev[class*="tint-"]{box-shadow:inset 4px 0 0 color-mix(in srgb,var(--ink) 18%,transparent)}
+  html[data-skin="lime"] .calev.late{box-shadow:inset 4px 0 0 var(--red)}
+  html[data-skin="lime"] .calev .calchk{left:9px;top:10px;width:20px;height:20px}
+  @container (min-width:104px){ html[data-skin="lime"] .caldn .dfull{display:inline} html[data-skin="lime"] .caldn .dshort{display:none} }
+  html[data-skin="lime"] .calevt{font-size:15px;font-weight:780;line-height:1.2}
+  html[data-skin="lime"] .calevn{font-family:var(--content);font-weight:400;font-size:clamp(15px,.2vw + 12.5px,17px);line-height:1.2;color:var(--read)}
+  html[data-skin="lime"] .calxev{border-radius:14px;padding:8px 10px 8px 14px;gap:1px;outline:0;
+    background:color-mix(in srgb,var(--gc,#4a72c4) 14%,var(--surface));box-shadow:inset 4px 0 0 var(--gc,#4a72c4)}
+  html[data-skin="lime"] .calxev .calevt{color:var(--gc,#4a72c4)}
+  html[data-skin="lime"] .calfeed{display:inline;font-weight:650}
+  html[data-skin="lime"] .calxev .calevn{color:var(--ink)}
+  html[data-skin="lime"] .calrow{gap:9px;padding:9px 10px;border-radius:12px;background:var(--surface)}
+  html[data-skin="lime"] .calrowt{font-family:var(--content);font-weight:400;font-size:15.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  html[data-skin="lime"] .calrow .calchk.sm,html[data-skin="lime"] .calev .calchk.sm{width:20px;height:20px}
+  html[data-skin="lime"] .calchk{box-shadow:inset 0 0 0 2px #C9C9C1}
+  html[data-skin="lime"][data-theme="dark"] .calchk{box-shadow:inset 0 0 0 2px #55554E}
+  html[data-skin="lime"] .calchk.on{background:var(--lime);color:var(--on-lime);box-shadow:none}
+  html[data-skin="lime"] .calxrow{padding:9px 10px;border-radius:12px;font-size:15px;font-weight:650;background:color-mix(in srgb,var(--gc,#4a72c4) 14%,var(--surface));box-shadow:inset 4px 0 0 var(--gc,#4a72c4)}
+  html[data-skin="lime"] .caladd{height:36px;border-radius:12px;font-size:14.5px;font-weight:680;color:var(--muted)}
+  html[data-skin="lime"] .caladd:hover{background:var(--surface);color:var(--ink)}
+  html[data-skin="lime"] .calnew{border-radius:14px;padding:8px 10px;box-shadow:0 0 0 2px var(--lime-ring),var(--shadow-lg)}
+  html[data-skin="lime"] .calnew textarea{font-family:var(--content);font-size:16px;font-weight:400}
+  html[data-skin="lime"] .calhint{font-size:13px}
+  html[data-skin="lime"] .calnow{height:3px;border-radius:3px}
+  html[data-skin="lime"] .calnow::before{left:-5px;top:-5px;width:13px;height:13px}
+  html[data-skin="lime"] .caltotask{height:30px;padding:0 12px;border-radius:99px;font-size:14px;top:6px;right:6px}
+  html[data-skin="lime"] .caltray{border-radius:26px;background:var(--well);padding:12px}
+  html[data-skin="lime"] .calcard{border-radius:16px}
 
   /* ---- the new pages ---- */
   html[data-skin="lime"] .sgrp,html[data-skin="lime"] .hsec,html[data-skin="lime"] .trashpage,html[data-skin="lime"] .nlcard,html[data-skin="lime"] .bookt{background:var(--well);border:0;border-radius:24px}
@@ -6819,7 +6881,7 @@ function calExtBlock(o,hr){
   var e=o.e, top=(o.start-hr.lo*60)*CAL_H/60, h=Math.max(20,o.len)*CAL_H/60-3;
   return '<div class="calxev" data-gurl="'+gcalDayUrl(e.start)+'" title="'+esc(calHHMM(e.start)+"–"+calHHMM(e.end)+"  "+e.title+(e.where?" · "+e.where:"")+(e.feed?" · "+e.feed:""))+'"'
     +' style="--gc:'+e.color+';top:'+top.toFixed(1)+'px;height:'+h.toFixed(1)+'px;'+calPos(o)+'">'
-    +'<span class="calevt">'+calHHMM(e.start)+'</span><span class="calevn">'+esc(e.title)+'</span>'
+    +'<span class="calevt">'+calHHMM(e.start)+'<span class="calfeed"> · '+esc(e.feed||"Google")+'</span></span><span class="calevn">'+esc(e.title)+'</span>'
     +'<button class="caltotask" data-gtask="'+esc(e.id)+'" title="Make this a task in Everything">＋ Task</button></div>';
 }
 function calEvent(o,hr){
@@ -6845,7 +6907,16 @@ function calNewBox(key,min,hr){
     +'<textarea rows="'+(slot?1:2)+'" placeholder="'+(slot?calHHMM(new Date(key).setHours(0,min))+" — a task":"A task for any time that day")+'" data-calnew="'+key+'"'+(slot?' data-calmin="'+min+'"':"")+'></textarea>'
     +'<span class="calhint">Enter to add · Esc to cancel</span></div>';
 }
+function calShortRange(){
+  var d=calDays(), a=d[0], b=d[6], m=function(x){ return x.toLocaleDateString([],{month:"short"}) };
+  return a.getMonth()===b.getMonth()?a.getDate()+" – "+b.getDate()+" "+m(b):a.getDate()+" "+m(a)+" – "+b.getDate()+" "+m(b);
+}
 function renderCalendar(){
+  /* Lime gives every hour more room, as v2 did: a task is an hour tall and
+     holds its time and two lines of words */
+  var limeCal=document.documentElement.getAttribute("data-skin")==="lime";
+  CAL_H=limeCal?72:48; CAL_LEN=limeCal?60:45;
+  var some=calSomeday();
   var days=calDays(), tk=todayKey(), anim=CAL.dir>0?" slidel":CAL.dir<0?" slider":"", hr=calHours(days);
   CAL.dir=0;
   var thisWeek=calStart().getTime()===mondayOf(new Date()).getTime();
@@ -6882,7 +6953,6 @@ function renderCalendar(){
           +'<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11"/></svg>Add</button>')
       +'</div>');
   });
-  var some=calSomeday();
   return '<div class="cal">'
     +'<div class="calhead">'
       +'<div class="calrange">'+esc(calRange())+'</div>'
@@ -6890,9 +6960,11 @@ function renderCalendar(){
         +(CALX.busy?"Reading calendars…":CALX.feeds.length?(CALX.feeds.length>1?CALX.feeds.length+" calendars ✓":"Google Calendar ✓"):"＋ Google Calendar")+'</button>'
       +'<div class="calnav">'
         +'<button data-calnav="-1" aria-label="Previous week" title="Previous week">‹</button>'
-        +'<button data-calnav="0" class="'+(thisWeek?"on":"")+'">This week</button>'
+        +'<button data-calnav="0" class="'+(thisWeek?"on":"")+'" title="Back to this week"><span class="cnthis">This week</span><span class="cnrange">'+esc(calShortRange())+'</span></button>'
         +'<button data-calnav="1" aria-label="Next week" title="Next week">›</button>'
       +'</div>'
+      +'<button class="caltraybtn cthead'+(CAL.tray?" on":"")+'" data-caltray="1">Someday · '+some.length+'</button>'
+      +'<button class="btn caltask" data-caladd="'+(thisWeek?tk:days[0].getTime())+'" title="A task with no set time — today, or the Monday of the week shown">＋ Task</button>'
     +'</div>'
     +'<div class="calgrid'+anim+'">'+heads.join("")+times.join("")+rests.join("")+'</div>'
     +'<div class="calfoot"><span>'+(CALX.err?'<b class="calerr">'+esc(CALX.err)+'</b>':"Click an hour to add a task at that time. Drag a task to another hour or day.")+'</span>'
@@ -16255,7 +16327,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="143";
+var BUILD="144";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
