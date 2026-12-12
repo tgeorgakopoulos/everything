@@ -10738,6 +10738,9 @@ function issueToEmail(item){
     +'</head><body style="margin:0;padding:0;background:'+T.bg+'">'
     +'<div style="display:none;max-height:0;overflow:hidden;opacity:0">'+esc((iss.preheader)||"")+'</div>'
     +'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:'+T.bg+'"><tr><td align="center" style="padding:24px 10px">'
+    /* the web version: Mailchimp fills *|ARCHIVE|* with the issue's own page */
+    +'<div style="font-family:'+NL_SANS+';font-size:12.5px;line-height:1.5;color:'+T.muted+';margin:0 0 12px">'
+      +'<a href="*|ARCHIVE|*" target="_blank" style="color:'+T.muted+';text-decoration:underline">Δείτε το γράμμα στον browser</a></div>'
     +'<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden">'
     +(T.banner?row('<a href="'+attr(T.banner.href)+'" target="_blank"><img src="'+attr(T.banner.src)+'" width="600" alt="'+attr(T.banner.alt)
        +'" style="display:block;width:100%;height:auto;border:0"></a>',"0"):"")
@@ -16366,7 +16369,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="146";
+var BUILD="147";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
