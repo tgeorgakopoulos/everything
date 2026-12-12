@@ -271,7 +271,8 @@
   .nav.pintag{cursor:grab}
   .nav.pintag.dragging{opacity:.35}
   .nav.dropabove{box-shadow:inset 0 2px 0 var(--accent)}
-  .setbtn{font-weight:600}
+  .setbtn{font-weight:600;display:inline-flex;align-items:center;gap:7px}
+  .setbtn .ic2{width:17px;height:17px}
   .legacyctl{display:none}
   .navgroup{position:relative}
   .navgroup::before{content:"";position:absolute;left:19px;top:2px;bottom:2px;
@@ -691,6 +692,8 @@
   .card.inline .ctitle:empty:before{content:"Title";color:var(--faint);font-weight:500}
   .card.inline .cbody:empty:before{content:"Write…";color:var(--faint)}
   .card.inline .desc,.card.inline .more300,.card.inline .quick,.card.inline .pick{display:none!important}
+  .itags{flex:1 1 160px;min-width:120px;height:30px;border:1px solid var(--line-strong);border-radius:8px;padding:0 9px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink);outline:0}
+  .itags:focus{border-color:var(--accent)}
   .issuehead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:2px 0 18px}
   .issuehead span{font-size:12.5px;color:var(--muted);max-width:520px;line-height:1.45}
   .issuebar{display:grid;grid-template-columns:110px 150px 1fr;gap:8px 10px;margin:0 0 30px;
@@ -2795,6 +2798,8 @@
   html[data-skin="lime"] .sticky{background:var(--surface)}
   html[data-skin="lime"] .histbox{border:0;background:var(--well);border-radius:18px}
   html[data-skin="lime"] .linkedfrom span{font-size:13px}
+  html[data-skin="lime"] .itags{height:36px;border:0;border-radius:12px;background:var(--well);font-size:14.5px;padding:0 12px}
+  html[data-skin="lime"] .itags:focus{box-shadow:inset 0 0 0 2px var(--lime-ring)}
   html[data-skin="lime"] .tagsug .sug{font-size:14px;font-weight:650;border:0;background:var(--well);color:var(--ink);border-radius:99px;padding:6px 12px}
   html[data-skin="lime"] .tagsug .sug:hover{background:var(--lime);color:var(--on-lime)}
   /* margin notes: a yellow slip under the line, rather than out in a margin the sheet does not have */
@@ -3199,7 +3204,7 @@
     <div id="taglist"></div>
     <div class="sidefoot">
       <button class="wordstoday zero" id="wordstoday" data-view="stats" title="Your writing, day by day"><b>0</b> words today</button>
-      <button class="ghost setbtn" id="setbtn" data-view="settings">⚙ Settings</button>
+      <button class="ghost setbtn" id="setbtn" data-view="settings"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg> Settings</button>
       <div class="legacyctl" hidden>
       <button class="ghost" id="themebtn">◐ Theme</button>
       <button class="ghost" id="fontbtn" title="Typeface for note text only">Aa System</button>
@@ -3662,8 +3667,13 @@ function startInline(card,ev){
   var b=card.querySelector(".cbody");
   if(!b){
     b=document.createElement("div"); b.className="cbody";
+    /* After the head, in whatever holds it — the card itself in Classic, the
+       card's panel in Lime. Inserting into the card while the head sat in
+       the panel threw, and a link with no words of its own (only the page's
+       summary) could not be written in at all. */
     var head=card.querySelector(".head");
-    if(head&&head.nextSibling) card.insertBefore(b,head.nextSibling); else card.appendChild(b);
+    if(head&&head.parentNode) head.parentNode.insertBefore(b,head.nextSibling);
+    else (card.querySelector(".cin")||card).appendChild(b);
   }
   t.setAttribute("contenteditable","plaintext-only");
   if(t.contentEditable!=="plaintext-only") t.setAttribute("contenteditable","true");
@@ -3695,6 +3705,9 @@ function startInline(card,ev){
       +fmtBtn('type="button" data-if="h"',"heading","Heading")
     +'</span>'
     +'<span class="isaved"></span>'
+    /* tags, and for a link the way back to a plain note, without leaving the page */
+    +'<input class="itags" type="text" placeholder="tags, comma separated" value="'+esc((i.tags||[]).join(", "))+'" autocomplete="off" spellcheck="false">'
+    +(hasLink(i)?'<button type="button" class="ib" data-iunlink title="Take the link away and keep the words, as a note">Make it a note</button>':"")
     +'<button type="button" class="ib" data-ifull title="Tags, links, pictures and the rest">⤢ Full editor</button>'
     +'<button type="button" class="ib idone" data-idone>Done</button>';
   var foot=card.querySelector(".foot");
@@ -3708,10 +3721,22 @@ function startInline(card,ev){
      button would be gone before its click arrived. */
   card.addEventListener("mousedown",function(e){
     if(INLINE.el!==card) return;
-    if(!e.target.closest('[contenteditable]')) e.preventDefault();
+    if(!e.target.closest('[contenteditable],input')) e.preventDefault();
     var f=e.target.closest("[data-if]");
     if(f) inlineFormat(f.dataset.if,b);
+    if(e.target.closest("[data-iunlink]")) inlineUnlink(card);
   });
+  var tagIn=bar.querySelector(".itags");
+  function saveTags(){
+    var it=byId(id); if(!it) return;
+    var next=tagIn.value.split(",").map(function(x){ return x.trim().toLowerCase().replace(/^#/,"") }).filter(Boolean)
+      .filter(function(x,ix,a){ return a.indexOf(x)===ix });
+    if(next.join(",")===(it.tags||[]).join(",")) return;
+    remember(it,"before your edit");
+    it.tags=next; it.modified=Date.now(); save(); savedMark();
+  }
+  tagIn.addEventListener("change",saveTags);
+  tagIn.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); saveTags(); b.focus() } });
   function paintFmt(){
     try{
       bar.querySelector('[data-if="bold"]').classList.toggle("on",document.queryCommandState("bold"));
@@ -3767,6 +3792,17 @@ function startInline(card,ev){
   }
 }
 
+/* A link made a plain note, from the page: the address and what was fetched
+   from it go; the title and your words stay. */
+function inlineUnlink(card){
+  var it=byId(card.dataset.id); if(!it) return;
+  commitInline();
+  remember(it,"before taking the link away");
+  if(!it.title&&it.titleAuto===false) it.title="";
+  it.url=""; it.image=""; it.desc=""; it.logo=""; it.site=""; it.metaState=null; it.titleAuto=false;
+  it.modified=Date.now(); save(); endInline(); render();
+  toast("Now a note — the link is in its history");
+}
 /* The toolbar's six, applied to the body of the note being written. */
 function inlineFormat(k,b){
   if(!INLINE.el) return;
@@ -5879,10 +5915,10 @@ function cardHTML(i){
     +(pinnedHere(i)?'<div class="pinned"></div>':"")
     +'<button class="pick" data-pick="'+i.id+'" title="Select">✓</button>'
     +'<div class="quick">'
-      +(L?'<button data-open="'+i.id+'" class="go" title="Open link in a new tab">↗</button>':"")
+      +(L?'<button data-open="'+i.id+'" class="go" title="Open link in a new tab">↗︎</button>':"")
       +(L?'<button data-refetch="'+i.id+'" title="Fetch the preview again">↻</button>':"")
       +'<button data-pin="'+i.id+'" class="'+(pinnedHere(i)?"on":"")+'" title="'+(pinnedHere(i)?"Unpin from this page":"Pin to this page")+'">◆</button>'
-      +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑</button>'
+      +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑︎</button>'
       +'<button data-addimg="'+i.id+'" title="Add images">⊞</button>'
       +'<button data-post="'+i.id+'" class="'+(i.postId?"posted":"")+'" title="'
         +(i.postId?"Published — open the post":"Post this publicly")+'">'+POST_ICO+'</button>'
@@ -5937,9 +5973,9 @@ function rowHTML(i){
     +'<div class="rtags">'+tags+'</div>'
     +'<div class="rdue">'+due+'</div>'
     +'<div class="quick">'
-      +(L?'<button data-open="'+i.id+'" class="go" title="Open link in a new tab">↗</button>':"")
+      +(L?'<button data-open="'+i.id+'" class="go" title="Open link in a new tab">↗︎</button>':"")
       +'<button data-pin="'+i.id+'" class="'+(pinnedHere(i)?"on":"")+'" title="'+(pinnedHere(i)?"Unpin from this page":"Pin to this page")+'">◆</button>'
-      +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑</button>'
+      +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑︎</button>'
       +'<button data-post="'+i.id+'" class="'+(i.postId?"posted":"")+'" title="'
         +(i.postId?"Published — open the post":"Post this publicly")+'">'+POST_ICO+'</button>'
     +'</div></div>';
@@ -6728,7 +6764,7 @@ function paintTaskbar(){
   var goneAny=TB.filter!=="done"&&S.items.some(function(i){ return !i.archived&&doneToday(i)&&wouldShowIn(TB.filter,i) });
   if(!list.length&&!goneAny){
     box.innerHTML='<div class="tbempty">'
-      +(TB.filter==="tasks"?"Nothing due.<br>Add one above, or tick ☑ on any note."
+      +(TB.filter==="tasks"?"Nothing due.<br>Add one above, or tick ☑︎ on any note."
         :"Nothing in "+esc(TBVIEWS[TB.filter])+".")+'</div>';
     return;
   }
@@ -7255,7 +7291,7 @@ function calFeedsDialog(){
 }
 function calFeedAdd(){
   askText("Show your Google Calendar",
-    "In Google Calendar on the web: <b>⚙ Settings</b> → your calendar's name on the left → <b>Integrate calendar</b> → "
+    "In Google Calendar on the web: <b>⚙︎ Settings</b> → your calendar's name on the left → <b>Integrate calendar</b> → "
     +"<b>Secret address in iCal format</b>. Copy it and paste it here. Everything only reads it; nothing is written to Google.",
     "","Next",function(v){
       var url=String(v||"").trim().replace(/^webcal:\/\//i,"https://");
@@ -7438,9 +7474,9 @@ function isTouchOnly(){
 /* Lenses, counts, tags and which nav row is lit. Split out of render because
    the Posts page needs all of it and none of the item machinery above. */
 var SOURCE_TAGS=[
-  { tag:"write_machine", label:"write machine", mark:"⌨",
+  { tag:"write_machine", label:"write machine", mark:"⌨︎",
     title:"Written on the writing machine" },
-  { tag:"phone", label:"phone", mark:"↗",
+  { tag:"phone", label:"phone", mark:"↗︎",
     title:"Saved from the share sheet on your phone or iPad" }
 ];
 var SOURCE_TAG={}; SOURCE_TAGS.forEach(function(s){ SOURCE_TAG[s.tag]=s });
@@ -10165,7 +10201,7 @@ function carryOver(body,T){
    Vimeo, the play button drawn onto it, and the result put in the
    newsletter folder like any other picture. If the video site will not
    let the picture be copied, its own address is used instead, without the
-   button; the "▶" line under it says what it is either way. */
+   button; the "▶︎" line under it says what it is either way. */
 function videoInfo(vid){
   var api=vid.kind==="vimeo"?"https://vimeo.com/api/oembed.json?url="+encodeURIComponent(vid.url)
                             :"https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(vid.url);
@@ -10944,7 +10980,7 @@ function refreshCap(){
   if(p.url) bits.push('<span class="chip blue">⚭ link</span>');
   // this chip is a switch, not a readout — click it to force a checkbox on or off
   bits.push('<button class="chip tog'+(act?" acc":"")+'" id="cap-act" '
-    +'title="'+(act?"Remove the checkbox":"Give this a checkbox")+'">☑ task</button>');
+    +'title="'+(act?"Remove the checkbox":"Give this a checkbox")+'">☑︎ task</button>');
   if(p.due!=null) bits.push('<span class="chip '+(dueClass(p.due)==="past"?"red":"green")+'">◔ '+fmtDue(p.due,p.timed)+'</span>');
   else if(act) bits.push('<span class="chip">◇ Someday</span>');
   p.tags.forEach(function(t){ bits.push('<span class="chip">#'+esc(t)+'</span>') });
@@ -11383,7 +11419,7 @@ function openReader(item){
   var ov=document.getElementById("reader");
   if(!ov){ ov=document.createElement("div"); ov.id="reader"; ov.className="reader"; document.body.appendChild(ov) }
   ov.innerHTML='<div class="rdbar"><span class="rdsite">'+esc(READER.site)+'</span><span class="rdtrial">Reader · trial</span>'
-    +'<a class="btn sec" href="'+esc(item.url)+'" target="_blank" rel="noopener">Original ↗</a><button class="btn" data-rdclose="1">Close</button></div>'
+    +'<a class="btn sec" href="'+esc(item.url)+'" target="_blank" rel="noopener">Original ↗︎</a><button class="btn" data-rdclose="1">Close</button></div>'
     +'<div class="rdpage"><h1>'+esc(READER.title||"Reading…")+'</h1><div class="rdtext"><p class="rdwait">Fetching the article…</p></div></div>'
     +'<button class="rdkeep" id="rdkeep" hidden>❝ Keep as a quote</button>';
   ov.classList.add("on");
@@ -11579,7 +11615,7 @@ function openEditor(id){
   var ctx="";
   if(i.url){
     ctx='<div class="readctx">'+(i.desc?esc(i.desc)+'<br>':"")
-      +'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.site||host(i.url)||i.url)+' ↗</a>'
+      +'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.site||host(i.url)||i.url)+' ↗︎</a>'
       +' <button class="rdopen" id="e-read" title="The article as plain text — select a passage to keep it as a quote">Read here</button></div>';
   }
 
@@ -11622,7 +11658,7 @@ function openEditor(id){
       +(i.issue?'<button class="facet fmt nlb" id="e-nlbox" title="A new box at the end — a section of its own">＋ Box</button>'
         :fmtBtn('id="e-h"',"heading","Heading")+(pref("margins","on")==="on"?fmtBtn('id="e-margin"',"margin","Margin note — beside this line, never sent or published"):""))
       +(i.issue?'<button class="facet fmt nlb" id="e-nlimg" title="Image — full width, with a link if you like">▭ Image</button>'
-        +'<button class="facet fmt nlb" id="e-nlvid" title="Video — paste a YouTube or Vimeo address; its picture goes in, with a play button">▶ Video</button>'
+        +'<button class="facet fmt nlb" id="e-nlvid" title="Video — paste a YouTube or Vimeo address; its picture goes in, with a play button">▶︎ Video</button>'
         +'<button class="facet fmt nlb" id="e-nlcards" title="Two columns side by side — words, pictures or both in each">◫ Columns</button>'
         +'<button class="facet fmt nlb" id="e-center" title="Centre the selected lines; press again to undo" aria-label="Centre">≡ Centre</button>':"")
       +'<span class="wc" id="e-wc"></span>'
@@ -11634,7 +11670,7 @@ function openEditor(id){
     +'<div class="cklist" id="e-cklist"></div>'
     +'<div class="egalbar">'
       +'<button class="addimg" id="e-addimg">⊞ Add images</button>'
-      +'<button class="addimg" id="e-addchk">☑ Checklist item</button>'
+      +'<button class="addimg" id="e-addchk">☑︎ Checklist item</button>'
       +'<div class="swatches" id="e-tint" style="margin-left:auto">'
         +TINTS.map(function(t){ return '<div class="sw'+((i.tint||"")===t?" on":"")+'" data-tint="'+t+'" style="background:'+TINTHEX[t]+'"></div>' }).join("")
       +'</div>'
@@ -11643,7 +11679,7 @@ function openEditor(id){
     +'<div class="histbox" id="e-sharebox" hidden></div>'
     +'<div class="facetbar">'
       +'<button class="facet'+(d.url?" on":"")+'" id="f-link"><span class="fi">⚭</span>Link</button>'
-      +'<button class="facet'+(d.actionable?" on":"")+'" id="f-act"><span class="fi">☑</span>Actionable</button>'
+      +'<button class="facet'+(d.actionable?" on":"")+'" id="f-act"><span class="fi">☑︎</span>Actionable</button>'
       +'<button class="facet'+(i.quote?" on":"")+'" id="f-quote" title="A quote: who said it, and where"><span class="fi">❝</span>Quote</button>'
       +'<button class="facet'+(d.pin?" on":"")+'" id="e-pin"><span class="fi">◆</span>Pin here</button>'
       +'<button class="facet'+(FOCUS?" on":"")+'" id="e-focus" title="Room to write — ⌘⇧F">'
@@ -14683,7 +14719,7 @@ function renderConnect(){
         +'<div class="ptext">'+sanitizeRich(p.body||"")+'</div>'
         +(p.link&&p.link.url
           ? '<a class="clink" href="'+esc(p.link.url)+'" target="_blank" rel="noopener">'
-            +esc(p.link.title||p.link.url)+' ↗</a>' : "")
+            +esc(p.link.title||p.link.url)+' ↗︎</a>' : "")
         +'</div>';
     });
   } else if(acc.length){
@@ -14790,7 +14826,7 @@ function renderPostsLime(url,p){
   var main='<div class="clubmain">'
     +'<div class="cwell cprof"><div class="pav big">'+(p&&p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</div>'
       +'<div class="cpt"><h2>'+esc(name)+'</h2>'
-        +'<p>'+(p&&p.handle?'@'+esc(p.handle):"")+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">your page ↗</a>':"")+'</p>'
+        +'<p>'+(p&&p.handle?'@'+esc(p.handle):"")+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">your page ↗︎</a>':"")+'</p>'
         +(p&&p.bio?'<p class="cbio">'+esc(p.bio)+'</p>':"")+'</div>'
       +'<div class="cpbtns"><button class="btn sec" id="editprof">Profile</button>'+(url?'<button class="btn sec" id="copypub">Copy the address</button>':"")+'</div></div>'
     +'<div class="cwell cnew"><h2>New post</h2><button class="cnewbox" id="newpost">Say something. Paste a link, add pictures…</button></div>'
@@ -16330,7 +16366,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="145";
+var BUILD="146";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
