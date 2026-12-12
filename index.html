@@ -5127,7 +5127,7 @@ function visible(){
     if(S.view==="newsletter"&&a.issue&&b.issue){
       var da=a.issue.date||"", db=b.issue.date||"";
       if(da!==db) return da<db?1:-1;
-      return (issueKey(a)===issueKey(b))?b.issue.n-a.issue.n:made(b)-made(a);
+      return (issueKey(a)===issueKey(b))?(b.issue.n-a.issue.n||(b.issue.v||0)-(a.issue.v||0)):made(b)-made(a);
     }
     if(how==="due"){
       if(a.due!=null&&b.due!=null) return a.due-b.due;
@@ -6655,7 +6655,7 @@ function render(){
   var ci=document.getElementById("comp-issue"), li=latestIssue();
   if(ci){
     ci.hidden=!li||S.view==="newsletter";
-    if(li) ci.innerHTML='<b>Into γράμμα '+li.issue.n+'</b><span>Added to the end of its links</span>';
+    if(li) ci.innerHTML='<b>Into γράμμα '+issueNo(li)+'</b><span>Added to the end of its links</span>';
   }
   cb.style.display=ncomp?"":"none";
   /* Say how many, when it is a selection. "⇥ Compile" over a page of
@@ -8603,6 +8603,8 @@ function normalizeItem(o){
       preheader:String(o.issue.preheader||"").slice(0,300) };
     if(typeof o.issue.template==="string"&&/^[a-z0-9_-]{1,40}$/.test(o.issue.template))
       out.issue.template=o.issue.template;
+    /* A corrected version of an issue already sent: 647.1, 647.2 */
+    var rv=parseInt(o.issue.v,10); if(rv>0&&rv<100) out.issue.v=rv;
     /* Its draft in Mailchimp, once there is one: sending again updates it. */
     var mc=o.issue.mc;
     if(mc&&typeof mc==="object"&&/^[a-z0-9]{6,20}$/.test(String(mc.id||"")))
@@ -9004,6 +9006,7 @@ function issueFromEditor(i){
     n:num>0?num:i.issue.n, date:g("e-idate")||i.issue.date,
     subject:g("e-isubj").trim().slice(0,200), preheader:g("e-ipre").trim().slice(0,300) };
   if(i.issue.template) out.template=i.issue.template;
+  if(i.issue.v) out.v=i.issue.v;
   if(i.issue.mc) out.mc=i.issue.mc;
   return out;
 }
@@ -10158,7 +10161,7 @@ function exportBook(tag){
 function latestIssue(tpl){
   tpl=tpl||"tisymvainei";
   return S.items.filter(function(i){ return i.issue&&issueKey(i)===tpl })
-    .sort(function(a,b){ return b.issue.n-a.issue.n })[0]||null;
+    .sort(function(a,b){ return b.issue.n-a.issue.n||(a.issue.v||0)-(b.issue.v||0) })[0]||null;   // the issue itself, not a correction of it
 }
 function nextIssueNumber(tpl){ var l=latestIssue(tpl); return l?l.issue.n+1:0 }
 function todayISO(){
@@ -10557,9 +10560,33 @@ NL_TEMPLATES.tisymvainei.sections="<h3>τα λινξ της εβδομάδας</
   +"<h3>και ακόμη</h3><br>";
 var NL_MONTHS=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου",
   "Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
+/* The issue's number as people see it: 647, or 647.1 for a corrected version */
+function issueNo(i){ var is=i&&i.issue||i||{}; return String(is.n)+(is.v?"."+is.v:"") }
+/* A corrected version of an issue already sent — not the next issue. Same
+   number with .1, .2 after it; today's date; the same subject and words,
+   with a short note at the top to say why it is arriving again. It gets
+   its own Mailchimp draft; the original is left as it was sent. */
+function makeRevision(id){
+  var src=byId(id); if(!src||!src.issue) return;
+  var k=issueKey(src), n=src.issue.n;
+  var v=1+S.items.filter(function(x){ return x.issue&&issueKey(x)===k&&x.issue.n===n })
+    .reduce(function(m,x){ return Math.max(m,x.issue.v||0) },0);
+  var label=(k==="360"?"360º · ":"γράμμα ")+n;
+  var note='<b>Ξανά, με συνδέσμους που ανοίγουν.</b> Στο '+esc(label)+' που λάβατε οι σύνδεσμοι δεν άνοιγαν, '
+    +'λόγω προβλήματος του Mailchimp. Εδώ είναι το ίδιο γράμμα, με τους συνδέσμους να λειτουργούν.<br><hr>';
+  var now=Date.now(), issue={ n:n, v:v, date:todayISO(), subject:src.issue.subject||"", preheader:src.issue.preheader||"" };
+  if(src.issue.template) issue.template=src.issue.template;
+  var item=normalizeItem({ id:uid(), title:src.title||"", body:note+(src.body||""), tags:(src.tags||[]).slice(), created:now, modified:now, issue:issue });
+  primeOwn(item);              // the words were written for the issue already sent
+  S.items.unshift(item);
+  S.view="newsletter"; S.tag=null; S.q=""; S.sel={};
+  save(); render(); openEditor(item.id);
+  toast(issueLabel(item)+" — edit the note at the top, then → Mailchimp");
+  return item;
+}
 function issueLabel(i){
   var T=issueTemplate(i);
-  return T===NL_TEMPLATES["360"]?"360º · "+i.issue.n:"γράμμα "+i.issue.n;
+  return T===NL_TEMPLATES["360"]?"360º · "+issueNo(i):"γράμμα "+issueNo(i);
 }
 var NL_SERIF="Georgia, 'Times New Roman', Times, serif";
 var NL_SANS="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -10721,7 +10748,7 @@ function issueToEmail(item){
   var d=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iss.date||"");
   var when=d?d[3]+"/"+d[2]+"/"+d[1]:"";
   var longDate=d?(+d[3])+" "+NL_MONTHS[+d[2]-1]+" "+d[1]:"";
-  var meta='<strong style="color:'+T.ink+'">γράμμα '+esc(String(iss.n))+'</strong>'
+  var meta='<strong style="color:'+T.ink+'">γράμμα '+esc(issueNo(iss))+'</strong>'
     +(when?' &nbsp;·&nbsp; '+when:"")+(T.subtitle?' &nbsp;·&nbsp; '+esc(T.subtitle):"");
   var foot=(T.recommend?para(T.recommend.replace(/<a /g,'<a style="'+A+'" '),{size:15,mb:14}):"")
     +(T.social.length?para(T.social.map(function(s){ return '<a href="'+attr(s[1])+'" target="_blank" style="'+A+'">'+esc(s[0])+'</a>' }).join(" &nbsp;·&nbsp; "),
@@ -10835,7 +10862,7 @@ function sendToMailchimp(item,btn,remember,force){
   chooseAudience(item,force).then(function(aud){
     if(btn) flashBtn(btn,"Sending…");
     return mcCall({ action:"draft", list_id:aud.id, subject:issueSubject(item), preheader:iss.preheader||"",
-      title:(tpl.name||"Newsletter")+" · γράμμα "+iss.n, html:issueToEmail(item),
+      title:(tpl.name||"Newsletter")+" · γράμμα "+issueNo(iss), html:issueToEmail(item),
       campaign_id:iss.mc&&iss.mc.list===aud.id?iss.mc.id:"" }).then(function(j){
       var mc={ id:j.campaign_id, web:j.web_id, list:aud.id };
       remember(mc);
@@ -11283,7 +11310,7 @@ function issueRows(list){
   return '<div class="grouphead">Issues</div><div class="issrows">'+list.map(function(i){
     var k=issueKey(i), d=i.issue.date?new Date(i.issue.date+"T12:00:00"):null;
     var wn=0; try{ wn=wordsOf(i) }catch(e){}
-    return '<button class="issrow k-'+esc(k)+'" data-nlopen="'+esc(i.id)+'"><span class="isn"><small>'+(k==="360"?"360º":"γράμμα")+'</small>'+i.issue.n+'</span>'
+    return '<button class="issrow k-'+esc(k)+'" data-nlopen="'+esc(i.id)+'"><span class="isn"><small>'+(k==="360"?"360º":"γράμμα")+'</small>'+issueNo(i)+'</span>'
       +'<span class="ist"><b>'+esc(issueSubject(i)||"Untitled issue")+'</b><small>'+esc(k==="360"?"360º":(NL_TEMPLATES[k]&&NL_TEMPLATES[k].short)||"")+(d?' · '+esc(d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})):"")+' · '+fmtN(wn)+' words</small></span>'
       +'<span class="iss'+(i.issue.mc?" mc":"")+'">'+(i.issue.mc?"In Mailchimp":"Draft")+'</span></button>';
   }).join("")+'</div>';
@@ -11637,6 +11664,7 @@ function openEditor(id){
       +'<label class="wide">Preview text<input id="e-ipre" placeholder="The grey line under the subject in the inbox" value="'+esc(i.issue.preheader)+'"></label>'
       +'<div class="issueacts"><button class="btn sec" id="e-iprev">◱ Preview</button>'
       +'<button class="btn sec" id="e-icopy">Copy HTML</button>'
+      +'<button class="btn sec" id="e-irev" title="A corrected copy of this issue, to send again — numbered '+esc(String(i.issue.n))+'.1">＋ Corrected version</button>'
       +'<button class="btn" id="e-imc" title="Make this issue a draft campaign in Mailchimp — you send it from there">→ Mailchimp</button></div>'
       +'</div>':"")
     /* A title that wraps. As a one-line field a long title scrolled sideways
@@ -11967,6 +11995,7 @@ function openEditor(id){
   }
   if(q("#e-iprev")) q("#e-iprev").addEventListener("click",function(){ flashBtn(q("#e-iprev"),"Opening…"); showIssuePreview(issueNow()) });
   if(q("#e-icopy")) q("#e-icopy").addEventListener("click",function(){ copyIssueHtml(issueNow(),q("#e-icopy")) });
+  if(q("#e-irev")) q("#e-irev").addEventListener("click",function(){ applyEdits(true); close(); makeRevision(i.id) });
   if(q("#e-imc")) q("#e-imc").addEventListener("click",function(){
     var now=issueNow();
     beforeItGoes(now,function(){
@@ -16369,7 +16398,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="147";
+var BUILD="148";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
