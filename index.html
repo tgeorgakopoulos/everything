@@ -1298,6 +1298,8 @@
   .setpage{display:flex;flex-direction:column;gap:22px;padding-bottom:40px}
   .sgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
   .sgrp h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:650;margin:12px 0 4px}
+  .egbar{display:inline-block;width:140px;height:10px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle}
+  .egbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
   .setrow{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
   .sgrp h3+.setrow{border-top:0}
   .stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3140,6 +3142,7 @@
   html[data-skin="lime"] .setrow,html[data-skin="lime"] .trow,html[data-skin="lime"] .hdrow{border-top-color:var(--line-strong)}
   html[data-skin="lime"] .stx b{font-size:16px}
   html[data-skin="lime"] .stx span{font-size:14px}
+  html[data-skin="lime"] .egbar{background:var(--surface);height:12px} html[data-skin="lime"] .egbar i{background:var(--lime-2)}
   html[data-skin="lime"] .sseg{border:0;background:var(--surface);border-radius:99px;padding:3px}
   html[data-skin="lime"] .sseg button{border:0;border-radius:99px;font-size:14.5px;padding:7px 14px;color:var(--ink)}
   html[data-skin="lime"] .sseg button.on{background:var(--lime);color:var(--on-lime)}
@@ -4148,6 +4151,19 @@ function fillFromServerNow(){
   });
   var ids=Object.keys(wanted);
   if(!ids.length) return Promise.resolve(0);
+  /* Many notes' pictures at once is a large download: ask first. A few go
+     without asking, and are counted like everything else. */
+  var est=0; ids.forEach(function(id){ var it=S.items.filter(function(x){ return x.id===id })[0];
+    est+=((it&&it.photos)||[]).length*700*1024 });
+  if(est>20*1048576&&!fillFromServerNow.ok){
+    return new Promise(function(res){
+      egressAsk("Pictures for "+ids.length+" notes this device has never had",est,
+        function(){ fillFromServerNow.ok=true; fillFromServerNow().then(res,function(){ res(0) }) },
+        function(){ res(0) });
+    });
+  }
+  fillFromServerNow.ok=false;
+  egressBegin("Pictures from the server");
 
   /* In small batches. Each row can carry a megabyte or two of base64, and
      asking for twenty-three of them in one breath is how a request times out
@@ -4207,6 +4223,7 @@ function fillFromServerNow(){
   return batch(0).then(function(){
     diagLog("photos from server done: "+got+" restored");
     if(got) toast(got+" image"+(got===1?"":"s")+" restored from the server");
+    setTimeout(egressEnd,300);
     return got;
   }).catch(function(){ return 0 });
 }
@@ -6257,6 +6274,10 @@ function renderSettings(){
     +setRow("Export everything","One .json file you own",setBtn("Export",'data-bk2="export"'))
     +setRow("Import from a file","Merge, or replace what is here",setBtn("Import…",'data-bk2="import"'))
     +setRow("Trash",trashList().length+" in the Trash",setBtn("Open Trash",'data-view="trash"'))
+    +setRow("Downloaded from the server",fmtMB(egressRead().b)+" on this device since the "+EGRESS_DAY+"th"
+        +(LITE.on?"":" · pictures still come with every note: run the items_lite step")
+        +". The free plan allows 5 GB a month for all devices and readers together; exports and backups don’t count",
+      '<span class="egbar" title="'+fmtMB(egressRead().b)+' of 5 GB"><i style="width:'+Math.min(100,Math.round(egressRead().b*100/EGRESS_QUOTA))+'%"></i></span>')
     +setRow("Recover what an old copy removed","Books, quote sources, finished parts and pins dropped by a device that had not updated",setBtn("Look…",'data-act="recover"'))
     +setRow("Keys for other devices","Let a machine reach your library without your password",setBtn("Keys…",'data-bk2="keys"'))
     +(isAdmin()||ASUSER?
@@ -6430,7 +6451,7 @@ function recoverLost(){
   }
   withFreshSession().then(function(){ return page(0) }).then(function(){
     /* the deleted rows too: a book whose record was deleted outright */
-    return rest("/items?select=id,data,modified&deleted=eq.true&modified=gte."+encodeURIComponent(since)+"&order=modified.desc&limit=500").then(function(r){
+    return rest("/"+itemsSource()+"?select=id,data,modified&deleted=eq.true&modified=gte."+encodeURIComponent(since)+"&order=modified.desc&limit=500").then(function(r){
       TRASHSRV.rows=(r||[]).filter(function(x){ return x&&x.data&&x.data.id }).map(function(x){ return { at:Date.parse(x.modified)||Date.now(), item:x.data, server:true } });
       TRASHSRV.at=Date.now();
     },function(){});
@@ -7546,7 +7567,7 @@ function trashLoadServer(){
   if(!SYNC.on||!SYNC.session||TRASHSRV.busy||Date.now()-TRASHSRV.at<60000) return;
   TRASHSRV.busy=true;
   var since=new Date(Date.now()-TRASH_DAYS*864e5).toISOString();
-  rest("/items?select=id,data,modified&deleted=eq.true&modified=gte."+encodeURIComponent(since)+"&order=modified.desc&limit=300").then(function(rows){
+  rest("/"+itemsSource()+"?select=id,data,modified&deleted=eq.true&modified=gte."+encodeURIComponent(since)+"&order=modified.desc&limit=300").then(function(rows){
     TRASHSRV.rows=(rows||[]).filter(function(r){ return r&&r.data&&r.data.id }).map(function(r){
       return { at:Date.parse(r.modified)||Date.now(), item:r.data, server:true } });
   },function(){}).then(function(){ TRASHSRV.busy=false; TRASHSRV.at=Date.now(); if(S.view==="trash") render(); else paintSidebar() });
@@ -7735,6 +7756,106 @@ var SUPA={
   url:"https://hzbnvkvhcpdodmylgqxb.supabase.co",
   key:"sb_publishable_acuePtNZl9GO4dq7Tav6FA_tp6-4VyM"
 };
+
+/* =========================================================================
+   WHAT THIS DEVICE DOWNLOADS FROM THE SERVER
+
+   On the free plan Supabase allows 5 GB of downloads ("egress") a month,
+   shared by every device and every reader of the public page. Each device
+   counts what it receives here, by billing period (the 20th to the 20th),
+   says so after anything large, and asks first before anything very large.
+   The count is of bytes as they arrive — before compression is undone it
+   is a little smaller, so this errs on the high side.
+
+   And notes come down without their pictures' bytes when the server offers
+   that (items_lite, a view): a picture is fetched only by a device that has
+   never had it, once, instead of with every edit of its note.
+   ========================================================================= */
+var EGRESS_KEY="trove.egress", EGRESS_DAY=20, EGRESS_QUOTA=5*1024*1024*1024;
+var LITE={ on:true };
+function itemsSource(){ return LITE.on?"items_lite":"items" }
+function egressPeriod(d){
+  d=d||new Date(); var y=d.getFullYear(), m=d.getMonth();
+  if(d.getDate()<EGRESS_DAY){ m--; if(m<0){ m=11; y-- } }
+  return y+"-"+(m<9?"0":"")+(m+1)+"-"+EGRESS_DAY;
+}
+function egressRead(){
+  var e={}; try{ e=JSON.parse(localStorage.getItem(EGRESS_KEY)||"{}")||{} }catch(err){}
+  if(e.p!==egressPeriod()) e={ p:egressPeriod(), b:0, last:0 };
+  return e;
+}
+var EGRESS_ACT={ name:"", bytes:0 };      // the action in progress, for its "this cost" toast
+function egressAdd(n){
+  if(!(n>0)) return;
+  var e=egressRead(); e.b+=n; EGRESS_ACT.bytes+=n;
+  try{ localStorage.setItem(EGRESS_KEY,JSON.stringify(e)) }catch(err){}
+  /* every further 100 MB in a period, a word about it */
+  var step=100*1024*1024;
+  if(Math.floor(e.b/step)>Math.floor((e.b-n)/step))
+    toast("This device has downloaded "+fmtMB(e.b)+" from the server since the "+EGRESS_DAY+"th (free plan: 5 GB a month, all devices together)");
+}
+function fmtMB(b){ return b>=1024*1024*1024?(b/1073741824).toFixed(2)+" GB":b>=10*1048576?Math.round(b/1048576)+" MB":(b/1048576).toFixed(1)+" MB" }
+/* Count what comes back from the server, whatever asked for it. */
+(function(){
+  var f=window.fetch; if(typeof f!=="function") return;
+  window.fetch=function(u,o){
+    var p=f.apply(this,arguments);
+    try{
+      var url=String(u&&u.url||u);
+      if(SUPA&&SUPA.url&&url.indexOf(SUPA.url)===0&&p&&p.then){
+        p.then(function(r){
+          try{
+            var cl=r&&r.headers&&r.headers.get&&+r.headers.get("content-length");
+            if(cl) egressAdd(cl);
+            else if(r&&r.clone) r.clone().arrayBuffer().then(function(b){ egressAdd(b.byteLength) },function(){});
+          }catch(e){}
+        },function(){});
+      }
+    }catch(e){}
+    return p;
+  };
+})();
+/* Around a named action: afterwards, if it cost more than 2 MB, say so. */
+function egressBegin(name){ EGRESS_ACT={ name:name, bytes:0 } }
+function egressEnd(){
+  var a=EGRESS_ACT; EGRESS_ACT={ name:"", bytes:0 };
+  if(a.name&&a.bytes>2*1048576) toast(a.name+": "+fmtMB(a.bytes)+" downloaded · "+fmtMB(egressRead().b)+" on this device since the "+EGRESS_DAY+"th");
+}
+/* Before something big: say what it is, roughly what it costs, and wait. */
+function egressAsk(what,estimate,go,cancel){
+  var e=egressRead();
+  askChoice("A large download",
+    esc(what)+" will download about <b>"+fmtMB(estimate)+"</b> from the server.<br><br>"
+    +"This device has downloaded <b>"+fmtMB(e.b)+"</b> since the "+EGRESS_DAY+"th. The free plan allows 5 GB a month for all devices and readers together.",
+    [{label:"Not now",value:false,kind:"sec"},{label:"Download",value:true}],
+    function(v){ if(v) go(); else if(cancel) cancel() });
+}
+/* Pictures a device is missing, from its own store first — the bytes are
+   often already there, filed by an earlier sync — and from the server only
+   for the ones it has never had. */
+function pdbGetMany(keys){
+  if(!keys.length) return Promise.resolve({});
+  return pdb().then(function(db){
+    if(!db) return {};
+    return new Promise(function(res){
+      var out={}, t; try{ t=db.transaction(PHOTO_STORE,"readonly") }catch(e){ return res({}) }
+      var st=t.objectStore(PHOTO_STORE);
+      keys.forEach(function(k){ try{ var rq=st.get(k); rq.onsuccess=function(){ if(rq.result) out[k]=rq.result } }catch(e){} });
+      t.oncomplete=function(){ res(out) }; t.onerror=function(){ res(out) }; t.onabort=function(){ res(out) };
+    });
+  });
+}
+function fillMissingPhotos(){
+  var keys=[];
+  S.items.forEach(function(i){ (i.photos||[]).forEach(function(p){ if(p&&p.k&&!p.src) keys.push(p.k) }) });
+  if(!keys.length) return Promise.resolve(0);
+  return pdbGetMany(keys).then(function(got){
+    var n=0;
+    S.items.forEach(function(i){ (i.photos||[]).forEach(function(p){ if(p&&p.k&&!p.src&&got[p.k]){ p.src=got[p.k]; n++ } }) });
+    if(n) renderSoon();
+    return fillFromServer().then(function(m){ return n+m });
+  });
+}
 
 var SYNC={
   on:!!(SUPA.url&&SUPA.key),
@@ -8290,6 +8411,7 @@ function pullChanges(){
        had. Rows already held are recognised and skipped below. */
     var since=SYNC.lastPull, t=Date.parse(since);
     if(t>120000) since=new Date(t-120000).toISOString();
+    if(!(t>120000)) egressBegin("Your library, from the server");
     /* In pages. The server hands back at most a thousand rows per request,
        so a new device — or one that had been away — used to receive the
        first thousand and stop: the next pull began after the thousandth
@@ -8303,10 +8425,15 @@ function pullChanges(){
       var where=cur
         ?"&or=("+encodeURIComponent('modified.gt."'+cur.t+'",and(modified.eq."'+cur.t+'",id.gt."'+cur.id+'")')+")"
         :"&modified=gt."+encodeURIComponent(since);
-      return fetch(SUPA.url+"/rest/v1/items?select=id,data,modified,deleted"+where
+      return fetch(SUPA.url+"/rest/v1/"+itemsSource()+"?select=id,data,modified,deleted"+where
         +"&order=modified.asc,id.asc&limit="+PAGE,{ headers:supaHeaders(true) })
-        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json() })
+        .then(function(r){
+          /* no items_lite on the server yet: read the table, as before */
+          if(!r.ok&&LITE.on&&(r.status===404||r.status===400)){ LITE.on=false; return page(cur) }
+          if(!r.ok) throw new Error("HTTP "+r.status); return r.json() })
+        .then(function(rows){ if(typeof rows==="number") return { done:rows }; return rows })
         .then(function(rows){
+          if(rows&&rows.done!==undefined) return rows.done;      // the retry's own answer
           rows=rows||[]; got+=rows.length; pages++;
           if(rows.length) applyIncoming(rows);   // which advances lastPull itself
           if(rows.length===PAGE&&pages<200){
@@ -8319,6 +8446,7 @@ function pullChanges(){
     return page(null);
   }).then(function(n){
     diagLog("sync pulled "+n+" changes");
+    if(EGRESS_ACT.name) setTimeout(egressEnd,300);
     var first=!SYNC.pulledOnce;
     SYNC.pulledOnce=true;                  // only as far as it actually got
     SYNC.pullFailed=false;
@@ -8329,6 +8457,7 @@ function pullChanges(){
        signed in, give any picture this browser is missing one more chance —
        fillFromServer returns immediately if there are none. */
     if(!SYNC.imagesChecked){ SYNC.imagesChecked=true; fillFromServer(); }
+    else if(n) fillMissingPhotos();       // pictures new to this device, from its store or once from the server
     SYNC.status="idle"; SYNC.note=""; keepSession(); paintSync();
     return n;
   }).catch(function(e){
@@ -8584,7 +8713,11 @@ function normalizeItem(o){
       :!!(o.due&&(new Date(o.due).getHours()||new Date(o.due).getMinutes())),
     done:!!o.done, tint:String(o.tint||""), compiled:!!o.compiled,
     tags:Array.isArray(o.tags)?o.tags.map(String):[],
-    photos:Array.isArray(o.photos)?o.photos.filter(function(p){ return p&&p.src }):[],
+    /* A picture with its bytes, or only its name and size — as notes arrive
+       from items_lite; the bytes come from this device's store or, once,
+       from the server. A picture with neither is not a picture. */
+    photos:Array.isArray(o.photos)?o.photos.filter(function(p){ return p&&(p.src||p.k) })
+      .map(function(p){ return p.src?p:{k:String(p.k),w:p.w,h:p.h} }):[],
     checks:Array.isArray(o.checks)?o.checks.filter(function(c){ return c&&c.t })
       .map(function(c){ return {t:String(c.t),d:!!c.d} }):[],
     archived:!!o.archived,
@@ -11523,6 +11656,12 @@ function quoteFromText(t){
    The note keeps the one it had; the next push gives it back to the server. */
 function keepNumber(here,incoming){
   if(here&&incoming&&here.no&&!incoming.no) incoming.no=here.no;
+  /* the pictures' bytes this device already holds, onto the copy that
+     arrived with names only */
+  if(here&&incoming&&incoming.photos&&incoming.photos.length){
+    var have={}; (here.photos||[]).forEach(function(p){ if(p&&p.k&&p.src) have[p.k]=p.src });
+    incoming.photos.forEach(function(p){ if(p&&p.k&&!p.src&&have[p.k]) p.src=have[p.k] });
+  }
 }
 function numberable(i){ return i&&!isSys(i)&&!i.issue }
 function ensureNumbers(){
@@ -15775,11 +15914,12 @@ function compareWithServer(){
     /* every row, a thousand at a time: one request stops at the server's limit */
     var all=[];
     function more(from){
-      return fetch(SUPA.url+"/rest/v1/items?select=id,data,modified,deleted&order=id.asc&limit=1000&offset="+from,
+      return fetch(SUPA.url+"/rest/v1/"+itemsSource()+"?select=id,data,modified,deleted&order=id.asc&limit=1000&offset="+from,
         { headers:supaHeaders(true) }).then(function(r){
+          if(!r.ok&&LITE.on&&(r.status===404||r.status===400)){ LITE.on=false; return more(from).then(function(){ return null }) }
           if(!r.ok) throw {msg:"Could not read the server ("+r.status+")"};
           return r.json();
-        }).then(function(rows){ all=all.concat(rows||[]); return rows&&rows.length===1000&&from<50000?more(from+1000):all });
+        }).then(function(rows){ if(rows===null) return all; all=all.concat(rows||[]); return rows&&rows.length===1000&&from<50000?more(from+1000):all });
     }
     return more(0);
   }).then(function(rows){
@@ -15808,9 +15948,11 @@ function compareWithServer(){
 }
 
 function showCompare(){
+  egressBegin("Check against the server");
   askChoice("Checking…","<div class='stat'>Reading every row from the server.</div>",
     [{label:"Cancel",value:0,kind:"sec"}],function(){});
   compareWithServer().then(function(r){
+    setTimeout(egressEnd,300);
     var name=function(i){
       if(i.book) return esc("▤ The book #"+i.book.tag);
       if(i.stats) return esc("Writing record"+(i.stats.dev?" — "+i.stats.dev:""));
@@ -16398,7 +16540,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="148";
+var BUILD="149";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
