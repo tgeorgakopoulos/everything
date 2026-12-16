@@ -1279,6 +1279,27 @@
   /* Lime draws a card as a panel inside a frame, with its date and tags on
      the frame. In Classic the panel is no box at all and the extras hide. */
   .cin{display:contents}
+  /* repeating, When…, and the finish */
+  .reppill{font-size:11px;font-weight:600;color:var(--ui);white-space:nowrap}
+  .whenbtn{font-size:11.5px;font-weight:620;color:var(--muted);padding:2px 9px;border-radius:99px;border:1px solid var(--line-strong);background:var(--surface);opacity:0;transition:opacity .12s}
+  .card:hover .whenbtn,.row-item:hover .whenbtn,.tbrow:hover .whenbtn,.hdrow:hover .whenbtn,.whenbtn:focus{opacity:1}
+  @media (hover:none){ .whenbtn{opacity:1} }
+  .tbwhen{flex:none;align-self:center;border:0;background:none;font-size:16px;line-height:1;padding:4px 8px}
+  .whenmenu{position:fixed;z-index:120;min-width:220px;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow-lg);padding:5px;display:flex;flex-direction:column}
+  .whenmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink)}
+  .whenmenu button:hover{background:var(--accent-soft)}
+  .whenmenu small{font-size:12.5px;color:var(--muted)}
+  .reprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .replab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:640;margin:0!important}
+  .repsel{width:auto!important}
+  .repmode{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+  .repmode button{padding:5px 10px;font-size:12.5px;color:var(--ui)}
+  .repmode button.on{background:var(--accent);color:#fff}
+  .nav.dropon{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+  .finishing .box,.finishing .tbbox,.finishing .calchk,.finishing.calchk{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;transform:scale(1.15);transition:transform .18s,background .18s}
+  .finishing{transition:opacity .3s,transform .3s cubic-bezier(.2,.8,.2,1)}
+  body.dragtask .sidebar .nav[data-view="today"],body.dragtask .sidebar .nav[data-view="upcoming"],body.dragtask .sidebar .nav[data-view="someday"]{outline:1px dashed var(--line-strong);outline-offset:-2px}
+  .leaving{opacity:0!important;transform:translateX(26px)!important;pointer-events:none}
   .bn{display:inline}
   .reclist{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:5px;text-align:left}
   .bkcov,.nlsub,.pwho{display:none}
@@ -3135,6 +3156,26 @@
   html[data-skin="lime"] .caltray{border-radius:26px;background:var(--well);padding:12px}
   html[data-skin="lime"] .calcard{border-radius:16px}
 
+  /* ---- repeating, When…, the finish ---- */
+  html[data-skin="lime"] .reppill{font-size:13.5px;font-weight:680;color:var(--ink);background:var(--lilac);color:var(--lilac-ink);border-radius:99px;padding:3px 10px}
+  html[data-skin="lime"] .tbmeta .reppill{padding:1px 8px;font-size:12.5px}
+  html[data-skin="lime"] .whenbtn{font-size:13.5px;font-weight:680;color:var(--ink);border:0;background:var(--surface);padding:3px 11px}
+  html[data-skin="lime"] .tbwhen{background:none;font-size:18px}
+  html[data-skin="lime"] .whenmenu{border:0;border-radius:18px;box-shadow:0 16px 40px rgba(20,22,15,.18),0 0 0 1px rgba(0,0,0,.05);padding:6px}
+  html[data-skin="lime"] .whenmenu button{font-size:15px;font-weight:620;border-radius:12px;padding:10px 12px}
+  html[data-skin="lime"] .whenmenu button:hover{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .whenmenu button:hover small{color:var(--on-lime)}
+  html[data-skin="lime"] .whenmenu small{font-size:13.5px}
+  html[data-skin="lime"] .replab{font-size:13px;color:var(--muted)}
+  /* inside a grey panel, its buttons and fields sit on white */
+  html[data-skin="lime"] #sheet:not(.focus) .panel .btn.sec,html[data-skin="lime"] #sheet:not(.focus) .panel .field{background:var(--surface)!important}
+  html[data-skin="lime"] #sheet:not(.focus) .panel .btn.sec:hover{background:var(--lime)!important;color:var(--on-lime)}
+  html[data-skin="lime"] .repmode{border:0;background:var(--surface);border-radius:99px;padding:3px}
+  html[data-skin="lime"] .repmode button{border-radius:99px;font-size:14px;font-weight:650;padding:6px 12px;color:var(--ink)}
+  html[data-skin="lime"] .repmode button.on{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .nav.dropon{box-shadow:inset 0 0 0 2px var(--lime-ring);background:var(--lime-soft)}
+  html[data-skin="lime"] .finishing .box,html[data-skin="lime"] .finishing .tbbox,html[data-skin="lime"] .finishing .calchk,html[data-skin="lime"] .finishing.calchk{background:var(--lime)!important;box-shadow:none!important;color:var(--on-lime)!important}
+
   /* ---- the new pages ---- */
   html[data-skin="lime"] .sgrp,html[data-skin="lime"] .hsec,html[data-skin="lime"] .trashpage,html[data-skin="lime"] .nlcard,html[data-skin="lime"] .bookt{background:var(--well);border:0;border-radius:24px}
   html[data-skin="lime"] .hsec.wide{background:none}
@@ -3932,6 +3973,7 @@ function quickJot(i,text){
   }
   (p.tags||[]).forEach(function(t){ if(i.tags.indexOf(t)<0) i.tags.push(t) });
   if(act){ i.actionable=true; i.due=p.due; i.timed=!!p.timed }
+  if(p.rep) i.rep=p.rep;
 }
 
 /* =========================================================================
@@ -4570,6 +4612,199 @@ function moveToToday(i){
   save(); render();
   toast("Moved to today");
 }
+/* =========================================================================
+   REPEATING TASKS
+   A task can come back: every day, on weekdays, every week or every few
+   weeks, every month, every year — counted from its date ("on schedule")
+   or from the day it was done ("after done"). Ticking it files a done copy
+   (so the day's work and the writing record see it) and moves the task
+   itself on to its next date. It can skip a time, pause, or stop.
+   item.rep = { f:"d"|"w"|"m"|"y", n:1, wd:[1..5]?, after:bool, paused:bool }
+   ========================================================================= */
+var REP_PRESETS=[
+  ["none","Never"],["d1","Every day"],["wd","Weekdays"],["w1","Every week"],["w2","Every 2 weeks"],
+  ["m1","Every month"],["y1","Every year"]];
+function repFromPreset(k,after){
+  if(!k||k==="none") return null;
+  var r=k==="wd"?{f:"w",n:1,wd:[1,2,3,4,5]}:{f:k.charAt(0),n:+k.slice(1)||1};
+  if(after) r.after=true;
+  return r;
+}
+function repPreset(r){
+  if(!r) return "none";
+  if(r.f==="w"&&r.wd&&r.wd.join()==="1,2,3,4,5") return "wd";
+  return r.f+(r.n||1);
+}
+function normRep(o){
+  if(!o||typeof o!=="object"||!/^[dwmy]$/.test(o.f)) return null;
+  var n=parseInt(o.n,10), r={ f:o.f, n:(n>0&&n<100)?n:1 };
+  if(Array.isArray(o.wd)){ var wd=o.wd.map(Number).filter(function(x){ return x>=0&&x<=6 }); if(wd.length) r.wd=wd.filter(function(x,ix,a){ return a.indexOf(x)===ix }).sort() }
+  if(o.after===true) r.after=true;
+  if(o.paused===true) r.paused=true;
+  return r;
+}
+var DAY_NAMES_EN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function repLabel(r){
+  if(!r) return "";
+  var s;
+  if(r.f==="w"&&r.wd&&r.wd.join()==="1,2,3,4,5") s="weekdays";
+  else if(r.f==="w"&&r.wd&&r.wd.length===1&&r.n===1) s="every "+DAY_NAMES_EN[r.wd[0]];
+  else s={d:["daily","every %n days"],w:["weekly","every %n weeks"],m:["monthly","every %n months"],y:["yearly","every %n years"]}[r.f][r.n>1?1:0].replace("%n",r.n);
+  return s+(r.after?" after done":"")+(r.paused?" · paused":"");
+}
+/* The date after `from` that the rule lands on, at the same time of day. */
+function repStep(r,from){
+  var d=new Date(from);
+  if(r.f==="d") d.setDate(d.getDate()+r.n);
+  else if(r.f==="w"&&r.wd&&r.wd.length&&r.n===1){ for(var k=0;k<8;k++){ d.setDate(d.getDate()+1); if(r.wd.indexOf(d.getDay())>=0) break } }
+  else if(r.f==="w") d.setDate(d.getDate()+7*r.n);
+  else if(r.f==="m"){ var day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+r.n); var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)) }
+  else if(r.f==="y"){ var dy=d.getDate(); d.setDate(1); d.setFullYear(d.getFullYear()+r.n); var l2=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(dy,l2)) }
+  return d.getTime();
+}
+/* The task's next date: on schedule, from its own date and always after
+   today (a late tick does not leave a trail of past dates); after done,
+   from today. */
+function repNext(i){
+  var r=i.rep, now=new Date(), timeOf=function(t){ var x=new Date(t); return [x.getHours(),x.getMinutes()] };
+  var base;
+  if(r.after||i.due==null){ base=startOfDay(now).getTime(); if(i.timed&&i.due!=null){ var hm=timeOf(i.due), b=new Date(base); b.setHours(hm[0],hm[1],0,0); base=b.getTime() } }
+  else base=i.due;
+  var next=repStep(r,base), guard=0;
+  if(!r.after) while(dayOf(next)<=todayKey()&&guard++<1000) next=repStep(r,next);
+  return next;
+}
+/* Every tick goes through here. Returns how to take it back. */
+function completeTask(i){
+  if(!i) return function(){};
+  if(i.done){ setDone(i,false); save(); return function(){ setDone(i,true); save() } }
+  if(i.rep&&!i.rep.paused&&i.due!=null){
+    var was={ due:i.due, modified:i.modified };
+    var copy=JSON.parse(JSON.stringify(i));
+    copy.id=uid(); delete copy.rep; delete copy.no; delete copy.pins; copy.pin=false; delete copy.gcal;
+    copy.created=Date.now(); setDone(copy,true);
+    var nc=normalizeItem(copy); try{ primeOwn(nc) }catch(e){}
+    S.items.splice(Math.max(0,S.items.indexOf(i)),0,nc);
+    remember(i,"before it moved to its next date");
+    i.due=repNext(i); i.modified=Date.now();
+    save();
+    return function(){
+      S.items=S.items.filter(function(x){ return x.id!==nc.id });
+      i.due=was.due; i.modified=Date.now(); save();
+    };
+  }
+  setDone(i,true); save();
+  return function(){ setDone(i,false); save() };
+}
+function repSkip(i){
+  if(!i||!i.rep) return;
+  remember(i,"before skipping this time");
+  var keep=i.rep.after; i.rep.after=false; i.due=repNext(i); if(keep) i.rep.after=true;
+  i.modified=Date.now(); save(); render();
+  toast("Skipped — next: "+fmtDue(i.due,i.timed));
+}
+
+/* =========================================================================
+   THE FINISH — a tick fills, holds a moment, and the task slides away;
+   Undo is offered for ten seconds.
+   ========================================================================= */
+function finishTask(id,el){
+  var i=byId(id); if(!i) return;
+  if(i.done){ completeTask(i); render(); toast("Back on the list"); return }
+  /* The task is done at once — saved, synced, undoable. Only the drawing
+     waits: the box fills, holds, and the row slides away. Without motion
+     (a setting on the computer, or no screen at all) it is drawn at once. */
+  var undo=completeTask(i);
+  var msg=i.rep&&!i.done?"Done — next: "+fmtDue(i.due,i.timed):"Done";
+  var again=function(){ undo(); render(); toast("Back on the list") };
+  var still=/jsdom/i.test(navigator.userAgent||"")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var row=el&&(el.closest(".card,.row-item,.tbrow,.hdrow,.calev,.calrow")||el);
+  if(still||!row||!row.classList){ render(); toast(msg,again); return }
+  row.classList.add("finishing");
+  setTimeout(function(){ row.classList.add("leaving") },520);
+  setTimeout(function(){ render() },820);
+  toast(msg,again);
+}
+
+/* =========================================================================
+   WHEN — a task's date in two clicks: Today, Tomorrow, This weekend, Next
+   week, Someday, or a date of your choosing. From a small menu on any task,
+   or by dragging the task onto Today, Upcoming or Someday in the sidebar.
+   ========================================================================= */
+function whenDay(k){
+  var d=startOfDay(new Date());
+  if(k==="tomorrow") d.setDate(d.getDate()+1);
+  else if(k==="weekend"){ var g=d.getDay(); if(g!==6&&g!==0) d.setDate(d.getDate()+(6-g)) }
+  else if(k==="nextweek"){ var g2=d.getDay(); d.setDate(d.getDate()+((8-g2)%7||7)) }
+  return d.getTime();
+}
+function setWhen(i,k){
+  if(!i) return;
+  remember(i,"before changing its date");
+  if(k==="someday"){ i.due=null; i.timed=false }
+  else {
+    var day=new Date(whenDay(k));
+    if(i.timed&&i.due!=null){ var o=new Date(i.due); day.setHours(o.getHours(),o.getMinutes(),0,0) }
+    i.due=day.getTime();
+  }
+  if(!hasAction(i)) i.actionable=true;
+  if(i.done) setDone(i,false);
+  i.modified=Date.now(); save(); render();
+  toast(k==="someday"?"Moved to Someday":"Moved to "+fmtDue(i.due,i.timed));
+}
+var WHEN_OPTS=[["today","Today"],["tomorrow","Tomorrow"],["weekend","This weekend"],["nextweek","Next week"],["someday","Someday"],["pick","Pick a date…"]];
+function openWhenMenu(id,anchor){
+  closeWhenMenu();
+  var m=document.createElement("div"); m.className="whenmenu"; m.id="whenmenu";
+  m.innerHTML=WHEN_OPTS.map(function(o){
+    var hint=o[0]==="someday"||o[0]==="pick"?"":'<small>'+esc(new Date(whenDay(o[0])).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}))+'</small>';
+    return '<button data-whenset="'+o[0]+'" data-whenid="'+esc(id)+'">'+o[1]+hint+'</button>' }).join("");
+  document.body.appendChild(m);
+  var r=anchor.getBoundingClientRect();
+  var top=r.bottom+6, left=Math.min(r.left,window.innerWidth-240);
+  if(top+300>window.innerHeight) top=Math.max(8,r.top-6-m.offsetHeight);
+  m.style.top=top+"px"; m.style.left=Math.max(8,left)+"px";
+}
+function closeWhenMenu(){ var m=document.getElementById("whenmenu"); if(m) m.remove() }
+document.addEventListener("click",function(e){
+  var s=e.target.closest&&e.target.closest("[data-whenset]");
+  if(s){ e.preventDefault(); e.stopPropagation();
+    var i=byId(s.dataset.whenid); closeWhenMenu();
+    if(s.dataset.whenset==="pick") openEditor(s.dataset.whenid); else setWhen(i,s.dataset.whenset);
+    return }
+  var w=e.target.closest&&e.target.closest("[data-when]");
+  if(w){ e.preventDefault(); e.stopPropagation(); openWhenMenu(w.dataset.when,w); return }
+  if(!(e.target.closest&&e.target.closest("#whenmenu"))) closeWhenMenu();
+},true);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeWhenMenu() });
+/* drag a task onto Today, Upcoming or Someday */
+var DRAGTASK=null;
+document.addEventListener("dragstart",function(e){
+  var el=e.target&&e.target.closest&&e.target.closest("[data-tbopen],.card[data-id],.row-item[data-id],[data-calid]");
+  var id=el&&(el.dataset.tbopen||el.dataset.id||el.dataset.calid), i=id&&byId(id);
+  DRAGTASK=i&&hasAction(i)?id:null;
+  if(DRAGTASK) document.body.classList.add("dragtask");
+},true);
+document.addEventListener("dragend",function(){ DRAGTASK=null; document.body.classList.remove("dragtask");
+  document.querySelectorAll(".nav.dropon").forEach(function(n){ n.classList.remove("dropon") }) },true);
+var WHEN_NAV={ today:"today", upcoming:"tomorrow", someday:"someday" };
+document.addEventListener("dragover",function(e){
+  if(!DRAGTASK) return;
+  var n=e.target.closest&&e.target.closest('.sidebar .nav[data-view]');
+  if(n&&WHEN_NAV[n.dataset.view]){ e.preventDefault(); n.classList.add("dropon") }
+});
+document.addEventListener("dragleave",function(e){
+  var n=e.target.closest&&e.target.closest(".nav.dropon"); if(n&&!n.contains(e.relatedTarget)) n.classList.remove("dropon");
+});
+document.addEventListener("drop",function(e){
+  if(!DRAGTASK) return;
+  var n=e.target.closest&&e.target.closest('.sidebar .nav[data-view]');
+  if(!n||!WHEN_NAV[n.dataset.view]) return;
+  e.preventDefault(); e.stopPropagation();
+  var id=DRAGTASK; DRAGTASK=null; n.classList.remove("dropon"); document.body.classList.remove("dragtask");
+  setWhen(byId(id),WHEN_NAV[n.dataset.view]);
+},true);
+
 function setDone(i,on){
   i.done=!!on; i.completedAt=on?Date.now():null; if(!on) delete i.completedAt;
   i.modified=Date.now();
@@ -4603,6 +4838,25 @@ function parse(raw){
   if(/^[-*]\s+|^\[\s*\]\s*/.test(text)){ text=text.replace(/^[-*]\s+|^\[\s*\]\s*/,""); out.actionable=true }
   if(/^(read|watch|call|email|buy|book|send|finish|review|pay|fix)\b/i.test(text)) out.actionable=true;
 
+  /* "every friday", "every 2 weeks", "daily", "weekdays", "κάθε Παρασκευή":
+     a task that comes back, starting on its first day */
+  var GRD={"κυριακή":0,"δευτέρα":1,"τρίτη":2,"τετάρτη":3,"πέμπτη":4,"παρασκευή":5,"σάββατο":6};
+  var rm=text.match(/(?:^|\s)(every\s+(?:(\d+)\s+)?(day|days|weekday|weekdays|week|weeks|month|months|year|years|sunday|monday|tuesday|wednesday|thursday|friday|saturday)|daily|weekly|monthly|yearly|weekdays|κάθε\s+(μέρα|ημέρα|εβδομάδα|μήνα|χρόνο|κυριακή|δευτέρα|τρίτη|τετάρτη|πέμπτη|παρασκευή|σάββατο))(?=\s|$|[.,;])/i);
+  var firstDue=null;
+  /* Only at the end of the line (a time may follow): "notes on every week of
+     the war" stays a note; "call mum every sunday" comes back on Sundays. */
+  if(rm){ var tail=text.slice(rm.index+rm[0].length).trim(); if(tail&&!/^(at\s+)?\d{1,2}([:.]\d{2})?\s*(am|pm)?[.!]?$/i.test(tail)) rm=null }
+  if(rm){
+    var word=(rm[3]||rm[4]||rm[1]).toLowerCase(), nn=+(rm[2]||1)||1, rr=null, t0=startOfDay(new Date());
+    var dayIx=DAYS.indexOf(word); if(dayIx<0&&GRD.hasOwnProperty(word)) dayIx=GRD[word];
+    if(dayIx>=0){ rr={f:"w",n:1,wd:[dayIx]}; var dd0=new Date(t0); dd0.setDate(dd0.getDate()+((dayIx-dd0.getDay()+7)%7)); firstDue=dd0 }
+    else if(/^(weekday|weekdays)$/.test(word)){ rr={f:"w",n:1,wd:[1,2,3,4,5]}; var dw=new Date(t0); while(dw.getDay()===0||dw.getDay()===6) dw.setDate(dw.getDate()+1); firstDue=dw }
+    else if(/^(day|days|daily|μέρα|ημέρα)$/.test(word)){ rr={f:"d",n:nn}; firstDue=t0 }
+    else if(/^(week|weeks|weekly|εβδομάδα)$/.test(word)){ rr={f:"w",n:nn}; firstDue=t0 }
+    else if(/^(month|months|monthly|μήνα)$/.test(word)){ rr={f:"m",n:nn}; firstDue=t0 }
+    else if(/^(year|years|yearly|χρόνο)$/.test(word)){ rr={f:"y",n:nn}; firstDue=t0 }
+    if(rr){ out.rep=rr; out.actionable=true; text=(text.slice(0,rm.index)+" "+text.slice(rm.index+rm[0].length)).replace(/\s{2,}/g," ").trim() }
+  }
   var now=new Date(), due=null, hit=null, m, low=text.toLowerCase();
 
   // A bare day word is only a deadline if it's introduced by a preposition ("by friday")
@@ -4637,11 +4891,12 @@ function parse(raw){
   if(tm){
     var h=+tm[1], mi=+(tm[2]||0), ap=(tm[3]||"").toLowerCase();
     if(ap==="pm"&&h<12) h+=12; if(ap==="am"&&h===12) h=0;
-    if(!due) due=startOfDay(now);
+    if(!due) due=firstDue?new Date(firstDue):startOfDay(now);
     due=new Date(due); due.setHours(h,mi,0,0);
     if(due.getTime()<Date.now()-6e4 && !hit) due.setDate(due.getDate()+1);
     text=text.replace(tm[0],"").trim();
   }
+  if(!due&&firstDue) due=firstDue;
   if(due){ out.due=due.getTime(); out.actionable=true; out.timed=!!tm }
 
   text=text.replace(/\s{2,}/g," ").replace(/^[-–—\s]+/,"")
@@ -5913,6 +6168,8 @@ function cardHTML(i){
   if(A&&i.due!=null) foot.push('<span class="due '+dueClass(i.due)+(i.timed?" appt":"")+'">'+(i.timed?"◷ ":"◔ ")+fmtDue(i.due,i.timed)+'</span>');
   if(isOverdue(i)) foot.push('<button class="totoday" data-totoday="'+i.id+'" title="Move it to today">→ Today</button>');
   if(A&&i.due==null&&!i.done) foot.push('<span class="due later">◇ Someday</span>');
+  if(A&&i.rep) foot.push('<span class="reppill" title="Comes back '+esc(repLabel(i.rep))+'">↻ '+esc(repLabel(i.rep))+'</span>');
+  if(A&&!i.done) foot.push('<button class="whenbtn" data-when="'+i.id+'" title="Move it: today, tomorrow, the weekend, next week, someday">When…</button>');
   (i.tags||[]).forEach(function(t){ foot.push('<span class="tag"><i class="tgd" style="background:'+tagHue(t)+'"></i><span class="th">#</span>'+esc(t)+'</span>') });
   /* when it was made: shown by Lime ahead of the tags, hidden in Classic */
   if(i.created) foot.unshift('<span class="fdate">'+esc(cardDay(i.created))+'</span>');
@@ -6311,7 +6568,7 @@ function homeTaskRow(i,todo){
     +(todo?"":'<span class="htime">'+(i.timed?calHHMM(i.due):late?esc(fmtDue(i.due)):"")+'</span>')
     +'<button class="calchk sm'+(i.done?" on":"")+'" data-hdone="'+i.id+'" aria-label="Done">'
       +'<svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
-    +'<span class="hname">'+esc(label)+'</span>'+(todo&&late?'<span class="hlate">'+esc(fmtDue(i.due))+'</span>':todo&&i.timed?'<span class="hlate t">'+calHHMM(i.due)+'</span>':"")+'</div>';
+    +'<span class="hname">'+esc(label)+(i.rep?' <span class="reppill">↻</span>':"")+'</span>'+(!i.done?'<button class="whenbtn tbwhen" data-when="'+i.id+'" aria-label="When" title="Move it">⋯</button>':"")+(todo&&late?'<span class="hlate">'+esc(fmtDue(i.due))+'</span>':todo&&i.timed?'<span class="hlate t">'+calHHMM(i.due)+'</span>':"")+'</div>';
 }
 function homeEventRow(e){
   return '<div class="hdrow hev" style="--evc:'+esc(e.color||"#4a72c4")+'">'
@@ -6407,7 +6664,7 @@ function renderHome(){
 board.addEventListener("click",function(e){
   if(S.view!=="home"||S.q||S.tag) return;
   var b;
-  if((b=e.target.closest("[data-hdone]"))){ e.stopPropagation(); var t=byId(b.dataset.hdone); if(t){ setDone(t,!t.done); save(); render() } return }
+  if((b=e.target.closest("[data-hdone]"))){ e.stopPropagation(); finishTask(b.dataset.hdone,b); return }
   if((b=e.target.closest("[data-gtask]"))){ e.stopPropagation(); calEventToTask(b.dataset.gtask); render(); return }
   if((b=e.target.closest("[data-act=cals]"))){ calFeedsDialog(); return }
   if((b=e.target.closest("[data-hlate]"))){ if(!taskbarOpen()) setTaskbar(true); setTaskFilter("overdue"); return }
@@ -6818,16 +7075,18 @@ function taskRowHTML(i){
     time='<span class="tbtime">'+(dd.getHours()<10?"0":"")+dd.getHours()+":"+(dd.getMinutes()<10?"0":"")+dd.getMinutes()+'</span>';
     if(dayOf(i.due)!==todayKey()) meta.push('<span class="'+dueClass(i.due)+'">'+fmtDue(i.due,false)+'</span>');
   } else if(i.due!=null) meta.push('<span class="'+dueClass(i.due)+'">'+fmtDue(i.due,i.timed)+'</span>');
+  if(i.rep) meta.push('<span class="reppill">↻ '+esc(repLabel(i.rep))+'</span>');
   if(hasLink(i)) meta.push(esc(i.site||host(i.url)));
   (i.tags||[]).slice(0,2).forEach(function(t){ meta.push("#"+esc(t)) });
   var label=i.title||richToText(i.body).replace(/\s+/g," ").trim()||"Untitled";
-  return '<div class="tbrow'+(i.done?" gone":"")+(timed?" timed":"")+(i.tint?" tint-"+i.tint:"")+'" data-tbopen="'+i.id+'">'
+  return '<div class="tbrow'+(i.done?" gone":"")+(timed?" timed":"")+(i.tint?" tint-"+i.tint:"")+'" data-tbopen="'+i.id+'" draggable="true">'
     +'<span class="tbbox'+(i.done?" on":"")+'" data-tbdone="'+i.id+'" title="'
       +(i.done?"Not done after all":"Done")+'">✓</span>'
     +'<span class="tbtx"><span class="tbttl">'+time+esc(label)+'</span>'
     +(meta.length?'<span class="tbmeta">'+meta.join("")+'</span>':"")
     +'</span>'
     +(isOverdue(i)?'<button class="totoday" data-totoday="'+i.id+'" title="Move it to today">→ Today</button>':"")
+    +(!i.done?'<button class="whenbtn tbwhen" data-when="'+i.id+'" title="Move it: today, tomorrow, the weekend, next week, someday" aria-label="When">⋯</button>':"")
     +'</div>';
 }
 
@@ -7078,7 +7337,7 @@ function calAdd(key,text,min){
     image:"", desc:"", logo:"", site:"", metaState:null, titleAuto:p.titleAuto,
     actionable:true, due:d.getTime(), timed:!!p.timed, done:false, tint:"",
     tags:p.tags, photos:[], checks:sh.checks, archived:false, pin:false,
-    postId:"", created:now, modified:now });
+    postId:"", rep:p.rep||undefined, created:now, modified:now });
   primeOwn(S.items[0]);
   save();
   if(p.url) fetchMeta(S.items[0]);
@@ -7341,8 +7600,7 @@ function calFeedAdd(){
     }
     if((b=e.target.closest("[data-caldone]"))){
       e.stopPropagation();
-      var t=byId(b.dataset.caldone);
-      if(t){ setDone(t,!t.done); save(); render() }
+      finishTask(b.dataset.caldone,b);
       return;
     }
     if((b=e.target.closest("[data-caladd]"))){ CAL.adding={key:+b.dataset.caladd,min:null}; render(); return }
@@ -7438,11 +7696,7 @@ function calFeedAdd(){
     var d=e.target.closest("[data-tbdone]");
     if(d){
       e.stopPropagation();
-      var t=byId(d.dataset.tbdone);
-      if(t){
-        setDone(t,!t.done);
-        save(); render(); toast(t.done?"Done — it stays here, crossed out, until tonight":"Back on the list");
-      }
+      finishTask(d.dataset.tbdone,d);
       return;
     }
     var o=e.target.closest("[data-tbopen]");
@@ -7482,7 +7736,7 @@ function calFeedAdd(){
       image:"", desc:"", logo:"", site:"", metaState:null, titleAuto:p.titleAuto,
       actionable:true, due:p.due, timed:!!p.timed, done:false, tint:"",
       tags:p.tags, photos:[], checks:sh.checks, archived:false, pin:false,
-      postId:"", created:now, modified:now });
+      postId:"", rep:p.rep||undefined, created:now, modified:now });
     input.value="";
     save(); render();
     if(p.url) fetchMeta(S.items[0]);
@@ -8748,6 +9002,8 @@ function normalizeItem(o){
     out.quote={ who:String(o.quote.who||"").slice(0,200), where:String(o.quote.where||"").slice(0,300),
                 page:String(o.quote.page||"").slice(0,20) };
   }
+  /* How a task comes back, if it does */
+  var rp=normRep(o.rep); if(rp) out.rep=rp;
   /* The note's number, given once, never reused. */
   var no=parseInt(o.no,10); if(no>0&&no<10000000) out.no=no;
   /* Two kinds of record that are not notes and are never listed as notes:
@@ -8833,7 +9089,7 @@ function normalizeItem(o){
   });
   return out;
 }
-var KNOWN_FIELDS={type:1,issue:1,book:1,stats:1,facts:1,ed:1,edm:1,gcal:1,finished:1,completedAt:1,pins:1,quote:1,no:1,
+var KNOWN_FIELDS={rep:1,type:1,issue:1,book:1,stats:1,facts:1,ed:1,edm:1,gcal:1,finished:1,completedAt:1,pins:1,quote:1,no:1,
   id:1,title:1,body:1,url:1,image:1,desc:1,logo:1,site:1,metaState:1,titleAuto:1,actionable:1,due:1,timed:1,done:1,tint:1,
   compiled:1,tags:1,photos:1,checks:1,archived:1,pin:1,postId:1,created:1,modified:1};
 
@@ -11186,7 +11442,7 @@ function commit(asTask){
   var shape=shapeCapture(p,act);
   var item={id:uid(),title:shape.title,body:shape.body,url:p.url,image:"",desc:"",logo:"",site:"",
     metaState:null,titleAuto:p.titleAuto,actionable:act,due:p.due,timed:!!p.timed,done:false,
-    tint:"",tags:p.tags,photos:[],checks:shape.checks,archived:false,pin:false,created:now,modified:now};
+    tint:"",tags:p.tags,photos:[],checks:shape.checks,archived:false,pin:false,rep:p.rep||undefined,created:now,modified:now};
   tagFromPage(item);
   S.items.unshift(item);
   if(CAP_PASTED){ PASTED[item.id]=CAP_PASTED; CAP_PASTED=0 }
@@ -11776,7 +12032,7 @@ function openEditor(id){
      every conflict we have had; bring that window forward instead. */
   var out=poppedOut(id);
   if(out){ out.focus(); toast("That note is open in its own window"); return }
-  var d={url:i.url||"",actionable:hasAction(i),due:i.due,timed:!!i.timed,tint:i.tint||"",pin:pinnedHere(i)};
+  var d={url:i.url||"",actionable:hasAction(i),due:i.due,timed:!!i.timed,tint:i.tint||"",pin:pinnedHere(i),rep:i.rep?JSON.parse(JSON.stringify(i.rep)):null};
 
   FOCUS=false;      // fresh every time: every note opens in the ordinary editor
   S.editing=id;
@@ -11880,6 +12136,12 @@ function openEditor(id){
         +'<button class="field dbtn" id="e-duebtn"></button>'
         +'<button class="btn sec" id="e-nodate">Someday</button>'
         +'<span class="hint">No date means no deadline</span></div>'
+      +'<div class="reprow"><label class="replab">Repeat</label>'
+        +'<select class="field repsel" id="e-rep">'+REP_PRESETS.map(function(o){ return '<option value="'+o[0]+'"'+(repPreset(i.rep)===o[0]?" selected":"")+'>'+o[1]+'</option>' }).join("")+'</select>'
+        +'<span class="repmode" id="e-repmode"><button type="button" data-repmode="0">On schedule</button><button type="button" data-repmode="1">After done</button></span>'
+        +'<button type="button" class="btn sec" id="e-repskip">Skip this time</button>'
+        +'<button type="button" class="btn sec" id="e-reppause"></button>'
+        +'<span class="hint" id="e-rephint"></span></div>'
       +'<div class="dpop" id="e-dpop">'
         +'<div class="dquick">'
           +'<button data-q="today">Today</button><button data-q="tomorrow">Tomorrow</button>'
@@ -12424,6 +12686,35 @@ function openEditor(id){
   paintDue(); paintGrid();
 
   q("#e-duebtn").addEventListener("click",function(){ q("#e-dpop").classList.toggle("on") });
+  /* Repeat: which rule, counted how, and skipping or pausing it */
+  function paintRep(){
+    var on=!!d.rep;
+    q("#e-repmode").style.display=on?"":"none";
+    q("#e-repskip").style.display=on&&d.due!=null?"":"none";
+    q("#e-reppause").style.display=on?"":"none";
+    if(on){
+      q("#e-repmode").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",(b.dataset.repmode==="1")===!!d.rep.after) });
+      q("#e-reppause").textContent=d.rep.paused?"Resume":"Pause";
+      q("#e-rephint").textContent=d.rep.paused?"Paused: ticking it finishes it":(d.due!=null?"Next after this: "+fmtDue(repNext({rep:d.rep,due:d.due,timed:d.timed}),d.timed):"");
+    } else q("#e-rephint").textContent="";
+  }
+  q("#e-rep").addEventListener("change",function(){
+    var keep=d.rep||{};
+    d.rep=repFromPreset(this.value,keep.after);
+    if(d.rep&&keep.paused) d.rep.paused=true;
+    if(d.rep&&d.due==null){ d.due=startOfDay(new Date()).getTime(); paintDue(); paintGrid() }
+    if(d.rep&&!d.actionable){ d.actionable=true; q("#p-act").classList.add("on"); q("#f-act").classList.add("on") }
+    paintRep();
+  });
+  q("#e-repmode").addEventListener("click",function(e){ var b=e.target.closest("[data-repmode]"); if(!b||!d.rep) return; d.rep.after=b.dataset.repmode==="1"; if(!d.rep.after) delete d.rep.after; paintRep() });
+  q("#e-reppause").addEventListener("click",function(){ if(!d.rep) return; if(d.rep.paused) delete d.rep.paused; else d.rep.paused=true; paintRep() });
+  q("#e-repskip").addEventListener("click",function(){
+    if(!d.rep||d.due==null) return;
+    var r=JSON.parse(JSON.stringify(d.rep)); delete r.after;
+    d.due=repNext({rep:r,due:d.due,timed:d.timed}); paintDue(); paintGrid(); paintRep();
+    toast("Skipped — now "+fmtDue(d.due,d.timed));
+  });
+  paintRep();
   q("#e-ddone").addEventListener("click",function(){ q("#e-dpop").classList.remove("on") });
   q("#e-nodate").addEventListener("click",function(){
     d.due=null; d.timed=false;
@@ -12512,6 +12803,7 @@ function openEditor(id){
       i.quote={ who:q("#e-qwho").value.trim().slice(0,200), where:q("#e-qwhere").value.trim().slice(0,300), page:q("#e-qpage").value.trim().slice(0,20) };
     else delete i.quote;
     i.actionable=d.actionable;
+    if(d.actionable&&d.rep) i.rep=d.rep; else delete i.rep;
     i.due=d.actionable?d.due:null;
     i.timed=d.actionable?!!d.timed:false;
     readChecks();
@@ -13364,7 +13656,7 @@ capin.addEventListener("paste",function(e){
       var p=parse(capin.value), now=Date.now(), act=capActionable(p), sh=shapeCapture(p,act);
       S.items.unshift({id:uid(),title:sh.title,body:sh.body,url:p.url,image:"",desc:"",logo:"",site:"",
         metaState:null,titleAuto:p.titleAuto,actionable:act,due:p.due,timed:!!p.timed,done:false,
-        tint:"",tags:p.tags,photos:photos,checks:sh.checks,archived:false,pin:false,created:now,modified:now});
+        tint:"",tags:p.tags,photos:photos,checks:sh.checks,archived:false,pin:false,rep:p.rep||undefined,created:now,modified:now});
       tagFromPage(S.items[0]);
       capin.value=""; capForce=null; refreshCap(); followItem(S.items[0]); save(); render();
       toast("Saved with "+photos.length+" image"+(photos.length>1?"s":""));
@@ -13487,8 +13779,7 @@ board.addEventListener("click",function(e){
   var chk=e.target.closest("[data-check]");
   if(chk){
     e.stopPropagation();
-    var c=byId(chk.dataset.check);
-    if(c){ setDone(c,!c.done); save(); render(); if(c.done) toast("Nice.") }
+    finishTask(chk.dataset.check,chk);
     return;
   }
 
@@ -16540,7 +16831,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="149";
+var BUILD="150";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
