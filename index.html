@@ -2699,6 +2699,11 @@
   html[data-skin="lime"] .cin{display:block;position:relative;background:var(--surface);border-radius:19px;padding:17px 19px 18px;overflow:hidden}
   html[data-skin="lime"] .grid.mood,html[data-skin="lime"] .grid.cards,html[data-skin="lime"] .mseg,html[data-skin="lime"] .mband{gap:16px}
   html[data-skin="lime"] .mband{margin-bottom:16px}
+  /* the packed board: very short rows, each card spanning as many as it is tall */
+  html[data-skin="lime"] .grid.mood.packed{display:grid;grid-auto-rows:4px;row-gap:0;column-gap:16px;grid-auto-flow:row dense;align-items:start}
+  html[data-skin="lime"] .grid.mood.packed.strict{grid-auto-flow:row}
+  html[data-skin="lime"] .grid.mood.packed > .card{margin-bottom:0;align-self:start;min-width:0}
+  @media (max-width:820px){ html[data-skin="lime"] .grid.mood.packed{column-gap:12px} }
   html[data-skin="lime"] .grid.cards .card{display:flex;flex-direction:column}
   html[data-skin="lime"] .grid.cards .cin{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   @media (hover:hover){ html[data-skin="lime"] .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)} }
@@ -3932,7 +3937,9 @@ function endInline(){
        the note you were clicking into while the click was still on its way. */
     if(i){
       var tmp=document.createElement("div"); tmp.innerHTML=cardHTML(i);
-      if(tmp.firstChild) c.el.replaceWith(tmp.firstChild); else c.el.remove();
+      var nc=tmp.firstChild;
+      if(nc&&c.el.classList.contains("wide")) nc.classList.add("wide");
+      if(nc){ c.el.replaceWith(nc); packBoard(board) } else c.el.remove();
     } else c.el.remove();
   }
   /* Rows held back while you wrote, and any redraw that was asked for —
@@ -6303,41 +6310,75 @@ function block(list){
   if(lay==="list") return '<div class="list">'+list.map(rowHTML).join("")+'</div>';
   if(lay==="cards") return '<div class="grid cards">'+list.map(cardHTML).join("")+'</div>';
   var n=moodCols();
-  if(lay==="mood"&&n>=3&&document.documentElement.getAttribute("data-skin")==="lime"&&list.some(wideCard)) return moodBanded(list,n);
+  if(lay==="mood"&&document.documentElement.getAttribute("data-skin")==="lime") return moodPacked(list,n);
   return '<div class="grid mood'+(lay==="full"?" full":"")+'" data-cols="'+n+'">'
     +moodColumns(list.map(cardHTML),n,0).map(function(c){
       return '<div class="mcol">'+c.join("")+'</div>' }).join("")
     +'</div>';
 }
 /* Lime: a link with a picture is laid out on its side, two columns wide —
-   the picture on the left, its words on the right. Masonry columns cannot
-   hold something two columns wide, so the board becomes stretches of
-   columns with a band across the width wherever one of these comes, the
-   band filled out with the cards that follow it. */
+   the picture on the left, its words on the right. */
 function wideCard(i){ return hasLink(i)&&!!i.image&&!hasPhotos(i)&&!i.done&&!i.issue }
-function moodBanded(list,n){
-  var out="", seg=[], k=0;
-  function flush(){
-    if(!seg.length) return;
-    out+='<div class="mseg">'+moodColumns(seg.map(cardHTML),n,0).map(function(c){
-      return '<div class="mcol">'+c.join("")+'</div>' }).join("")+'</div>';
-    seg=[];
-  }
-  while(k<list.length){
-    var it=list[k];
-    if(!wideCard(it)){ seg.push(it); k++; continue }
-    flush();
-    var row=[], used=0;
-    while(k<list.length&&used<n){
-      var x=list[k], w=wideCard(x)?2:1;
-      if(used+w>n) break;
-      row.push(w===2?cardHTML(x).replace('<article class="card','<article class="card wide'):cardHTML(x));
-      used+=w; k++;
-    }
-    out+='<div class="mband" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+row.join("")+'</div>';
-  }
-  flush();
-  return '<div class="grid mood banded" data-cols="'+n+'">'+out+'</div>';
+
+/* ---- the packed board (Lime's Moodboard) ------------------------------
+
+   Columns cannot hold a card two columns wide, so the board used to be cut
+   into stretches of columns with a band across it for each wide link —
+   and every cut left the columns above it at different heights: the empty
+   spaces. Now the board is one grid of very short rows. Each card is
+   measured once it is drawn and told how many rows it covers; a wide link
+   covers two columns. The browser then puts every card in the highest
+   place it fits, going back to fill any hole left above — so a short note
+   slips in beside a tall one instead of leaving a gap.
+
+   In your own order (Mine) nothing goes back to fill holes: a card stays
+   exactly where you dragged it. */
+var PACK_ROW=4;
+function packCard(i,wide){
+  var c=cardHTML(i);
+  return wide&&wideCard(i)?c.replace('<article class="card','<article class="card wide'):c;
+}
+function moodPacked(list,n){
+  var wide=n>=3;
+  return '<div class="grid mood packed'+(canReorder()?' strict':'')+'" data-cols="'+n+'"'
+    +' style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'
+    +list.map(function(i){ return packCard(i,wide) }).join("")+'</div>';
+}
+function packSpan(card,gap){
+  var h=card.getBoundingClientRect().height;
+  if(!h) return;
+  var span="span "+Math.max(1,Math.ceil((h+gap)/PACK_ROW));
+  if(card.style.gridRowEnd!==span) card.style.gridRowEnd=span;
+}
+function packGap(g){
+  var v=0; try{ v=parseFloat(getComputedStyle(g).columnGap) }catch(e){}
+  return isFinite(v)&&v>0?v:16;
+}
+var packObs=window.ResizeObserver?new ResizeObserver(function(es){
+  /* read every height first, then write: one layout, not one per card */
+  var todo=es.map(function(e){ var c=e.target, g=c.parentNode;
+    return g&&g.classList&&g.classList.contains("packed")?[c,g]:null }).filter(Boolean);
+  var gaps=new Map();
+  todo.forEach(function(t){ if(!gaps.has(t[1])) gaps.set(t[1],packGap(t[1])) });
+  var hs=todo.map(function(t){ return t[0].getBoundingClientRect().height });
+  todo.forEach(function(t,ix){
+    if(!hs[ix]) return;
+    var span="span "+Math.max(1,Math.ceil((hs[ix]+gaps.get(t[1]))/PACK_ROW));
+    if(t[0].style.gridRowEnd!==span) t[0].style.gridRowEnd=span;
+  });
+}):null;
+/* Watch every card on a packed board: a picture arriving, the text size
+   changing or the window narrowing changes a card's height, and its span
+   follows. */
+function packBoard(root){
+  /* cards from an earlier drawing are let go, so nothing is watched twice */
+  if(packObs) packObs.disconnect();
+  [].forEach.call((root||board).querySelectorAll(".grid.mood.packed"),function(g){
+    var gap=packGap(g);
+    [].forEach.call(g.children,function(c){
+      if(packObs) packObs.observe(c); else packSpan(c,gap);
+    });
+  });
 }
 
 /* Pinned items get their own block rather than merely sorting first.
@@ -6397,8 +6438,12 @@ function showMore(){
   var last=groups[groups.length-1];
   if((pins&&pins>=from)||!last){ render(); return }
   var lay=layoutFor();
-  if(last.classList.contains("banded")){ render(); return }   // Lime's bands: drawn whole
-  if(lay==="mood"||lay==="full"){
+  if(last.classList.contains("packed")){
+    /* the grid keeps the order: the next page simply goes on the end */
+    var wide=(+last.dataset.cols)>=3;
+    last.insertAdjacentHTML("beforeend",list.slice(from,to).map(function(i){ return packCard(i,wide) }).join(""));
+    packBoard(board);
+  } else if(lay==="mood"||lay==="full"){
     /* Into the columns, carrying on the count from where the last page
        stopped. Within the unpinned group, its first card was index 0. */
     var cols=last.querySelectorAll(".mcol"), n=cols.length;
@@ -6521,7 +6566,7 @@ function renderSettings(){
     +'</section>';
   h+='<section class="sgrp"><h3>Writing</h3>'
     +setRow("Margin notes","Small notes beside a paragraph. Never sent or published",setSeg("margins",pref("margins","on"),[["on","On"],["off","Off"]]))
-    +setRow("Name of this device","Shown in a note's history",'<button class="btn sec" data-act="devname">'+esc(dev||"Name it…")+'</button>')
+    +setRow("Name of this device","Shown in a note's history and in the writing record",'<button class="btn sec" data-act="devname">'+esc(dev||"Name it…")+'</button>')
     +'</section>';
   h+='<section class="sgrp"><h3>Sources</h3>'
     +setRow("Google calendars","Read-only, shown in the calendar and on Today",setBtn("Calendars…",'data-act="cals"'))
@@ -6789,7 +6834,9 @@ board.addEventListener("click",function(e){
       [{label:"Cancel",value:false,kind:"sec"},{label:"Sign out",value:true,kind:"dan"}],
       function(go){ if(go){ signOut(); toast("Signed out"); render() } });
   else if(a==="devname") askText("Name of this device","Shown in a note's history, so you can tell where an edit came from.",pref("devname",""),"Save",function(v){
-      if(v==null) return; setPref("devname",String(v||"").trim().slice(0,40)); render() });
+      if(v==null) return; setPref("devname",String(v||"").trim().slice(0,40));
+      try{ var st=myStats(); st.stats.dev=pref("devname",""); st.modified=Date.now(); save() }catch(e){}
+      render() });
   var k=b.dataset.pref, v=b.dataset.val;
   if(k==="x-theme"){ var dk=document.documentElement.getAttribute("data-theme")==="dark"; if((v==="dark")!==dk) document.getElementById("themebtn").click() }
   else if(k==="x-font") setFont(v);
@@ -6920,6 +6967,7 @@ function render(){
   watchMore();
   paintSeq();
   decorateNoteLinks(board);
+  packBoard(board);
 
   var lay=layoutFor();
   document.querySelectorAll("#layoutseg button").forEach(function(b){
@@ -16831,7 +16879,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="150";
+var BUILD="151";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
