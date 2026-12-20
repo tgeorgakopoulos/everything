@@ -2515,6 +2515,41 @@
     html[data-skin="lime"] .scrim.fullp:not(.focus){top:calc(env(titlebar-area-height,0px) + 2px)!important}
     html[data-skin="lime"] .app.tb .taskbar{top:calc(env(titlebar-area-height,0px) + 2px)!important}
   }
+  /* the Writing page's tabs, adds, milestones and today */
+  .sttabs{display:inline-flex;gap:4px;background:var(--line);border-radius:99px;padding:3px;margin:0 0 18px}
+  .sttabs button{font-size:15px;font-weight:650;padding:7px 16px;border-radius:99px;color:var(--ui)}
+  .sttabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .stsub{font-size:15px;font-weight:650;color:var(--muted);margin:14px 0 8px}
+  .stalegend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--muted);margin-bottom:12px}
+  .stalegend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+  .stalegend b{color:var(--ink)}
+  .k-notes i,i.k-notes,.stk.k-notes{background:var(--ink)}
+  .k-links i,i.k-links,.stk.k-links{background:#7FA7D9}
+  .k-tasks i,i.k-tasks,.stk.k-tasks{background:#B9A6E8}
+  .stabars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;height:190px;align-items:end}
+  .stab{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0;text-align:center}
+  .stab b{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
+  .stastack{display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;min-height:0}
+  .stastack i{display:block;min-height:3px}
+  .stab span{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;height:16px}
+  .stab.now span{color:var(--ink);font-weight:650}
+  .stmsrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .stms{display:flex;align-items:baseline;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+  .stms b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stms span{display:flex;flex-direction:column;font-size:15px;font-weight:650;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+  .stms small{font-size:15px;font-weight:400;color:var(--muted)}
+  .stmsrow.near .stms{border-style:dashed}
+  .stparty{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+  .stparty button{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:22px;background:var(--accent);color:#fff;text-align:left}
+  .stparty b{font-size:40px;font-weight:840;letter-spacing:-.04em;line-height:1}
+  .stparty span{font-size:16px;font-weight:650}
+  .strows{display:flex;flex-direction:column}
+  .strow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .strow:hover .stt{text-decoration:underline;text-underline-offset:3px}
+  .stk{width:10px;height:10px;border-radius:4px;background:var(--line-strong)}
+  .stt{font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stw{font-size:15px;color:var(--muted);white-space:nowrap}
+  @media (max-width:820px){ .stabars{gap:4px} .stab span{font-size:11px} .strow{grid-template-columns:10px minmax(0,1fr)} .stw{grid-column:2} }
   /* =====================================================================
      LIME — the second design. Same app, same buttons in the same places;
      a different surface. Switched in Settings → Look → Design, kept per
@@ -3220,6 +3255,16 @@
   html[data-skin="lime"] .calev{border-radius:12px}
   html[data-skin="lime"] .calxev{border-radius:12px}
   html[data-skin="lime"] .calnow{background:var(--red)}
+  html[data-skin="lime"] .sttabs{background:var(--well)}
+  html[data-skin="lime"] .sttabs button.on{background:var(--ink);color:var(--surface);box-shadow:none}
+  html[data-skin="lime"] .stms{border:0;border-radius:22px;background:var(--well)}
+  html[data-skin="lime"] .stms b{font-family:var(--display)}
+  html[data-skin="lime"] .stmsrow.near .stms{background:transparent;box-shadow:inset 0 0 0 2px var(--well-2)}
+  html[data-skin="lime"] .stparty button{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .stparty b{font-family:var(--display)}
+  html[data-skin="lime"] .stastack i.k-notes,html[data-skin="lime"] .stalegend .k-notes i,html[data-skin="lime"] .stk.k-notes{background:var(--ink)}
+  html[data-skin="lime"] .stastack i.k-links,html[data-skin="lime"] .stalegend .k-links i,html[data-skin="lime"] .stk.k-links{background:var(--lime-2)}
+  html[data-skin="lime"] .stastack i.k-tasks,html[data-skin="lime"] .stalegend .k-tasks i,html[data-skin="lime"] .stk.k-tasks{background:var(--lilac)}
 </style>
 <!-- The design is chosen before anything is drawn, so the page never
      flashes in the other one. Not the app's script: the build looks for
@@ -4703,7 +4748,7 @@ function completeTask(i){
     var was={ due:i.due, modified:i.modified };
     var copy=JSON.parse(JSON.stringify(i));
     copy.id=uid(); delete copy.rep; delete copy.no; delete copy.pins; copy.pin=false; delete copy.gcal;
-    copy.created=Date.now(); setDone(copy,true);
+    copy.created=Date.now(); copy.repOf=i.id; setDone(copy,true);
     var nc=normalizeItem(copy); try{ primeOwn(nc) }catch(e){}
     S.items.splice(Math.max(0,S.items.indexOf(i)),0,nc);
     remember(i,"before it moved to its next date");
@@ -6586,6 +6631,7 @@ function renderSettings(){
     +setRow("Google calendars","Read-only, shown in the calendar and on Today",setBtn("Calendars…",'data-act="cals"'))
     +setRow("Triage sources","Where the twice-daily reading comes from",setBtn("Sources…",'data-act="trisrc"'))
     +'</section>';
+  h+=appsSection();
   h+='<section class="sgrp"><h3>Your library</h3>'
     +setRow("Export everything","One .json file you own",setBtn("Export",'data-bk2="export"'))
     +setRow("Import from a file","Merge, or replace what is here",setBtn("Import…",'data-bk2="import"'))
@@ -6842,6 +6888,8 @@ board.addEventListener("click",function(e){
   else if(a==="szup") setNoteSize(sizeIx+1);
   else if(a==="cals") calFeedsDialog();
   else if(a==="trisrc") triSources();
+  else if(a==="appnew") newAppKey();
+  else if(a==="apprev") revokeAppKey(b.dataset.id);
   else if(a==="recover") recoverLost();
   else if(a==="signin") gateShow(true);
   else if(a==="signout") askChoice("Sign out?","Your library stays on this device. It simply stops syncing.",
@@ -6862,6 +6910,7 @@ board.addEventListener("click",function(e){
 });
 
 function render(){
+  if(OPEN_WANTED) setTimeout(openWanted,0);
   /* A note being written in place is not redrawn underneath you. Whatever
      asked for the redraw — a sync, a preview arriving — waits until you
      leave the note; anything you do yourself leaves it first. */
@@ -6899,8 +6948,8 @@ function render(){
   /* Connect is the same shape: a different table, not a lens over yours. */
   if(S.view==="stats"&&!S.q&&!S.tag){
     document.getElementById("viewtitle").textContent="Writing";
-    document.getElementById("lensnote").textContent="What you have written, day by day";
-    board.innerHTML=renderStats();
+    document.getElementById("lensnote").textContent=STATTAB==="today"?"Everything that happened today":"What you have written, day by day";
+    board.innerHTML=statTabs()+(STATTAB==="today"?renderStatsToday():renderStats());
     paintSidebar(); paintTaskbar();
     return;
   }
@@ -10303,6 +10352,148 @@ function statWeekdays(days){
     +'<svg class="stchart big wk" viewBox="0 0 '+W+' '+(H+24)+'" role="img" aria-label="Average words by day of the week">'+bars
     +'<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" class="base"/></svg>';
 }
+/* =========================================================================
+   EVERYTHING ELSE THAT HAPPENS — beside the words.
+
+   Counted from the library itself rather than recorded as it happens: a
+   note's own "created", a task's "completedAt", a change's "modified". So
+   every device agrees without sending anything new, and the past is
+   already there. What is in the Trash is not counted: these are the
+   things you kept.
+   ========================================================================= */
+var STATTAB="today";
+try{ STATTAB=localStorage.getItem("trove.sttab")==="writing"?"writing":"today" }catch(e){}
+function statTabs(){
+  return '<div class="sttabs" role="tablist">'
+    +'<button role="tab" data-sttab="today" class="'+(STATTAB==="today"?"on":"")+'">Today</button>'
+    +'<button role="tab" data-sttab="writing" class="'+(STATTAB==="writing"?"on":"")+'">Writing</button></div>';
+}
+/* What a thing was when it was made: a link, a task or a note. A done copy
+   left behind by a repeating task is not a new task. */
+function repCopy(i){ return !!(i.repOf||(i.done&&i.completedAt&&i.created&&Math.abs(i.completedAt-i.created)<5000&&hasAction(i))) }
+function addKind(i){
+  if(isSys(i)||i.issue||repCopy(i)) return "";
+  return hasLink(i)?"links":(hasAction(i)||i.done)?"tasks":"notes";
+}
+var ADD_KINDS=[["notes","Notes"],["links","Links"],["tasks","Tasks"]];
+function statAdds(){
+  var N=12, cur=mondayOf(new Date()); cur.setHours(0,0,0,0);
+  var start=new Date(cur); start.setDate(cur.getDate()-7*(N-1));
+  var weeks=[]; for(var w=0;w<N;w++){ var m=new Date(start); m.setDate(start.getDate()+7*w); weeks.push({ m:m, notes:0, links:0, tasks:0 }) }
+  S.items.forEach(function(i){
+    var k=addKind(i); if(!k||!i.created||i.created<start.getTime()) return;
+    var ix=Math.floor((dayOf(i.created)-start.getTime())/(7*864e5)+1e-6);
+    if(ix>=0&&ix<N) weeks[ix][k]++;
+  });
+  var max=Math.max.apply(null,weeks.map(function(x){ return x.notes+x.links+x.tasks }).concat([1]));
+  var tot={ notes:0, links:0, tasks:0 }; weeks.forEach(function(x){ tot.notes+=x.notes; tot.links+=x.links; tot.tasks+=x.tasks });
+  var last=weeks[N-1];
+  return '<div class="stadds">'
+    +'<div class="stalegend">'+ADD_KINDS.map(function(k){ return '<span class="k-'+k[0]+'"><i></i>'+k[1]+' <b>'+fmtN(last[k[0]])+'</b> this week · '+fmtN(Math.round(tot[k[0]]/N))+' a week on average</span>' }).join("")+'</div>'
+    +'<div class="stabars">'+weeks.map(function(x,ix){
+      var sum=x.notes+x.links+x.tasks, when=x.m.getDate()+" "+GR_MONTHS[x.m.getMonth()];
+      return '<div class="stab'+(ix===N-1?" now":"")+'" title="'+(ix===N-1?"This week":"Week of "+when)+': '+x.notes+' notes, '+x.links+' links, '+x.tasks+' tasks">'
+        +'<b>'+(sum||"")+'</b><div class="stastack" style="height:'+Math.round(sum*100/max)+'%">'
+        +ADD_KINDS.map(function(k){ return x[k[0]]?'<i class="k-'+k[0]+'" style="flex:'+x[k[0]]+'"></i>':"" }).join("")+'</div>'
+        +'<span>'+(ix===N-1?"this week":(ix%2===(N-1)%2?when:""))+'</span></div>';
+    }).join("")+'</div></div>';
+}
+
+/* ---- milestones ------------------------------------------------------
+   The day a list reached a round number is the day its hundredth (or
+   thousandth) member was made — so it can be read off the library, for
+   the past as well as today. Lists: All, Notes, Links, Quotes, every task
+   you have made, everything completed, and each tag. */
+function stepsFor(big){
+  var out=big?[100,250,500,750]:[10,25,50,100,250,500,750];
+  for(var n=1000;n<=50000;n+=(n<5000?500:n<20000?1000:5000)) out.push(n);
+  return out;
+}
+function milestoneLists(){
+  var lists=[];
+  function add(key,label,go,times,big){ times.sort(function(a,b){ return a-b }); lists.push({ key:key, label:label, go:go, times:times, big:big }) }
+  var mine=S.items.filter(function(i){ return !isSys(i)&&!i.issue });
+  add("all","All","all",mine.filter(function(i){ return LENS.all.test(i) }).map(function(i){ return i.created||0 }),true);
+  add("notes","Notes","notes",mine.filter(function(i){ return LENS.notes.test(i) }).map(function(i){ return i.created||0 }),true);
+  add("links","Links","links",mine.filter(function(i){ return LENS.links.test(i) }).map(function(i){ return i.created||0 }),true);
+  add("quotes","Quotes","quotes",mine.filter(function(i){ return LENS.quotes.test(i) }).map(function(i){ return i.created||0 }),false);
+  add("tasks","Tasks made","tasks",mine.filter(function(i){ return addKind(i)==="tasks" }).map(function(i){ return i.created||0 }),true);
+  add("done","Completed","done",mine.filter(function(i){ return i.done&&i.completedAt }).map(function(i){ return i.completedAt }),true);
+  var tags={};
+  mine.forEach(function(i){ if(!i.done||writtenNote(i)) (i.tags||[]).forEach(function(t){ (tags[t]=tags[t]||[]).push(i.created||0) }) });
+  Object.keys(tags).forEach(function(t){ if(tags[t].length>=10) add("#"+t,"#"+t,"#"+t,tags[t],false) });
+  return lists;
+}
+/* Every milestone reached, newest first, and the ones close ahead. */
+function milestones(){
+  var hit=[], near=[];
+  milestoneLists().forEach(function(l){
+    var n=l.times.length;
+    stepsFor(l.big).forEach(function(st){
+      if(st<=n&&l.times[st-1]>0) hit.push({ label:l.label, go:l.go, n:st, at:l.times[st-1], big:l.big });
+    });
+    var next=stepsFor(l.big).filter(function(st){ return st>n })[0];
+    if(next&&n>=next*0.9) near.push({ label:l.label, go:l.go, n:next, have:n, left:next-n });
+  });
+  hit.sort(function(a,b){ return b.at-a.at });
+  near.sort(function(a,b){ return a.left/a.n-b.left/b.n });
+  return { hit:hit, near:near };
+}
+function msLine(m){
+  return '<button class="stms" data-stgo="'+esc(m.go)+'"><b>'+fmtN(m.n)+'</b><span>'+esc(m.label)
+    +(m.at!=null?'<small>'+esc(new Date(m.at).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))+'</small>'
+               :'<small>'+fmtN(m.have)+' now · '+fmtN(m.left)+' to go</small>')+'</span></button>';
+}
+function statMilestonesHTML(){
+  var m=milestones();
+  if(!m.hit.length&&!m.near.length) return "";
+  return '<h3 class="sth">Milestones</h3>'
+    +(m.near.length?'<p class="stsub">Coming up</p><div class="stmsrow near">'+m.near.slice(0,6).map(msLine).join("")+'</div>':"")
+    +(m.hit.length?'<p class="stsub">Reached</p><div class="stmsrow">'+m.hit.slice(0,12).map(msLine).join("")+'</div>':"");
+}
+
+/* ---- the Today tab ---------------------------------------------------- */
+function stRow(i,what){
+  var t=(i.title||"").trim()||richToText(i.body||"").trim().slice(0,90)||(i.url||"Untitled");
+  var o=i.origin&&({gmail:"Gmail",writer:"the writing machine",w:"the writing machine",key:"another device",shortcut:"the iPhone",extension:"the extension"}[i.origin]||i.origin);
+  var from=o?' · from '+esc(o):'';
+  return '<button class="strow" data-stopen="'+esc(i.id)+'"><span class="stk k-'+addKind(i)+'"></span>'
+    +'<span class="stt">'+esc(t)+'</span><span class="stw">'+esc(what)+from+'</span></button>';
+}
+function hm(ts){ return new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) }
+function renderStatsToday(){
+  var t0=todayKey(), days=allDays(), words=wordsOn(days,isoDaysBack(0));
+  var mine=S.items.filter(function(i){ return !isSys(i) });
+  var added=mine.filter(function(i){ return addKind(i)&&i.created&&dayOf(i.created)===t0 }).sort(function(a,b){ return b.created-a.created });
+  var by={ notes:0, links:0, tasks:0 }; added.forEach(function(i){ by[addKind(i)]++ });
+  var done=mine.filter(function(i){ return i.done&&i.completedAt&&dayOf(i.completedAt)===t0 }).sort(function(a,b){ return b.completedAt-a.completedAt });
+  var changed=mine.filter(function(i){ return !i.issue&&i.modified&&dayOf(i.modified)===t0&&!(i.created&&dayOf(i.created)===t0)&&!(i.done&&i.completedAt&&dayOf(i.completedAt)===t0) })
+    .sort(function(a,b){ return b.modified-a.modified });
+  var issues=mine.filter(function(i){ return i.issue&&i.modified&&dayOf(i.modified)===t0 });
+  var m=milestones(), todayMs=m.hit.filter(function(x){ return dayOf(x.at)===t0 });
+  var wk=sumDays(days,7);
+  var h='<div class="stats sttoday">';
+  if(todayMs.length) h+='<div class="stparty">'+todayMs.map(function(x){
+      return '<button data-stgo="'+esc(x.go)+'"><b>'+fmtN(x.n)+'</b><span>'+esc(x.label)+' reached '+fmtN(x.n)+' today</span></button>' }).join("")+'</div>';
+  h+='<div class="stnums">'
+    +'<div><b>'+fmtN(words)+'</b><span>words · <button class="stfix" data-dayreport="'+isoDaysBack(0)+'">what was counted</button></span></div>'
+    +'<div><b>'+fmtN(added.length)+'</b><span>added · '+by.notes+' note'+(by.notes===1?"":"s")+', '+by.links+' link'+(by.links===1?"":"s")+', '+by.tasks+' task'+(by.tasks===1?"":"s")+'</span></div>'
+    +'<div><b>'+fmtN(done.length)+'</b><span>task'+(done.length===1?"":"s")+' done</span></div>'
+    +'<div><b>'+fmtN(changed.length)+'</b><span>older thing'+(changed.length===1?"":"s")+' changed</span></div>'
+    +'</div>';
+  if(m.near.length) h+='<p class="stsub">Coming up</p><div class="stmsrow near">'+m.near.slice(0,4).map(msLine).join("")+'</div>';
+  function list(title,arr,what,empty){
+    return '<h3 class="sth">'+title+'</h3>'+(arr.length?'<div class="strows">'+arr.slice(0,40).map(function(i){ return stRow(i,what(i)) }).join("")
+      +(arr.length>40?'<p class="stnone">and '+(arr.length-40)+' more</p>':"")+'</div>':'<p class="stnone">'+empty+'</p>');
+  }
+  h+=list("Added today",added,function(i){ return ({notes:"note",links:"link",tasks:"task"})[addKind(i)]+" · "+hm(i.created) },"Nothing new yet today.");
+  h+=list("Done today",done,function(i){ return "done · "+hm(i.completedAt) },"No tasks ticked off yet.");
+  h+=list("Changed today",changed,function(i){ return "changed · "+hm(i.modified) },"Nothing older has been touched today.");
+  if(issues.length) h+=list("Newsletters",issues,function(i){ return "issue "+issueNo(i)+" · "+hm(i.modified) },"");
+  h+='<p class="stfoot">The last 7 days: <b>'+fmtN(wk)+'</b> words. The Writing tab has every day, week, book and milestone.</p>';
+  return h+'</div>';
+}
+
 function renderStats(){
   var days=allDays(), today=wordsOn(days,isoDaysBack(0)), st=streak(days);
   var bars=[], max=1;
@@ -10340,6 +10531,8 @@ function renderStats(){
     +'<h3 class="sth">The last thirty days</h3>'+svg
     +'<h3 class="sth">A year of writing</h3>'+statYear(days)
     +'<h3 class="sth">Week by week</h3>'+statWeeks(days)
+    +'<h3 class="sth">Added each week</h3>'+statAdds()
+    +statMilestonesHTML()
     +'<h3 class="sth">Weekdays and weekends</h3>'+statWeekdays(days)
     +'<h3 class="sth">The last twelve months</h3><div class="stmonths">'
       +months.map(function(x){ return '<div title="'+fmtN(x.v)+' words"><b>'+(x.v?(x.v>=1000?(x.v/1000).toFixed(x.v>=10000?0:1)+"k":fmtN(x.v)):"")+'</b><i style="height:'+Math.round(x.v*82/mmax)+'%"></i><span>'+esc(x.label)+'</span></div>' }).join("")
@@ -13772,6 +13965,12 @@ board.addEventListener("click",function(e){
   if(fx){ correctDay(fx.getAttribute("data-fixday")); return }
   var dr=e.target.closest("[data-dayreport]");
   if(dr){ showDay(dr.getAttribute("data-dayreport")); return }
+  var stt=e.target.closest("[data-sttab]");
+  if(stt){ STATTAB=stt.dataset.sttab; try{ localStorage.setItem("trove.sttab",STATTAB) }catch(x){} render(); return }
+  var sto=e.target.closest("[data-stopen]");
+  if(sto){ if(byId(sto.dataset.stopen)) openEditor(sto.dataset.stopen); return }
+  var stg=e.target.closest("[data-stgo]");
+  if(stg){ var g=stg.dataset.stgo; S.q=""; S.sel={}; if(g.charAt(0)==="#"){ S.tag=g.slice(1); S.view="all" } else { S.tag=null; S.view=g } render(); return }
   var sb=e.target.closest(".stbook");
   if(sb){ S.tag=sb.dataset.tag; S.view="all"; S.q=""; S.sel={}; render(); return }
   var mt=e.target.closest("[data-totoday]");
@@ -16192,6 +16391,116 @@ function makeKey(){
 }
 
 /* =========================================================================
+   CONNECTED APPS — another app of yours adding tasks here.
+
+   Moneys (and whatever comes after it) holds a key of its own, made here.
+   It is not one of the "Keys for other devices": it lives in its own
+   table, which the old door never reads, and the only door that accepts
+   it — the `external` function — can do three things: describe the task
+   form, add a task, and list the tasks that key added. It cannot read a
+   note, change or remove anything, or sign in.
+
+   As with the other keys: made in this browser, 32 random bytes, shown
+   once; only its SHA-256 hash goes to the server.
+   ========================================================================= */
+var APPKEYS={ list:null, err:"", busy:false };
+function appAddress(){ return String(SUPA.url||"").replace(/\/+$/,"")+"/functions/v1/external" }
+function makeAppKeyString(){
+  var b=new Uint8Array(32); crypto.getRandomValues(b);
+  var bin=""; for(var k=0;k<b.length;k++) bin+=String.fromCharCode(b[k]);
+  return "evx_"+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function loadAppKeys(){
+  if(APPKEYS.busy) return Promise.resolve();
+  APPKEYS.busy=true;
+  return rest("/app_keys?select=id,name,prefix,created_at,last_used_at&order=created_at.desc")
+    .then(function(r){ APPKEYS.list=r||[]; APPKEYS.err="" })
+    .catch(function(e){ APPKEYS.list=[]; APPKEYS.err=/app_keys|relation|schema cache|404/i.test((e&&e.msg)||"")
+      ?"Connected apps need the setup step in Supabase first (CONNECTED-APPS.html)."
+      :((e&&e.msg)||"could not reach the server") })
+    .then(function(){ APPKEYS.busy=false; if(S.view==="settings") render() });
+}
+function appsSection(){
+  var h='<section class="sgrp"><h3>Connected apps</h3>';
+  if(!SYNC.session) return h+setRow("Not signed in","An app is connected to an account: sign in first","")+'</section>';
+  if(APPKEYS.list===null){ loadAppKeys(); }
+  var rows=(APPKEYS.list||[]).map(function(k){
+    return setRow(esc(k.name||"unnamed"),
+      'Made '+esc(new Date(k.created_at).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))
+      +' · '+(k.last_used_at?'last used '+esc(agoText(new Date(k.last_used_at).getTime())):'not used yet')
+      +' · <code>'+esc(k.prefix)+'…</code>',
+      setBtn("Revoke",'data-act="apprev" data-id="'+esc(k.id)+'"',"dan"));
+  }).join("");
+  return h+(APPKEYS.list===null?setRow("Loading…","",""):"")
+    +(APPKEYS.err?setRow("Not available yet",esc(APPKEYS.err),""):"")
+    +rows
+    +setRow("Connect an app","Let another app of yours, such as Moneys, add tasks here with one button. It cannot read or change anything else",
+        setBtn("Connect…",'data-act="appnew"',""))
+    +'</section>';
+}
+function newAppKey(){
+  if(!SYNC.session){ toast("Sign in first"); return }
+  askText("Connect an app","What is the app called? You will see this name next to the tasks it adds.","Moneys","Make a key",function(v){
+    if(v==null) return;
+    var name=String(v||"").trim().slice(0,60)||"An app";
+    var key=makeAppKeyString();
+    sha256Hex(key).then(function(hash){
+      return rest("/app_keys",{ method:"POST", prefer:"return=minimal",
+        body:{ owner:myUid(), name:name, prefix:key.slice(0,10), hash:hash } });
+    }).then(function(){
+      APPKEYS.list=null; loadAppKeys();
+      showAppKeyOnce(name,key);
+    }).catch(function(e){
+      toast(/app_keys|relation|schema cache/i.test((e&&e.msg)||"")
+        ?"Run the Connected apps step in Supabase first":((e&&e.msg)||"could not make a key"));
+    });
+  });
+}
+function showAppKeyOnce(name,key){
+  askChoice("Connect "+name,
+    "In "+esc(name)+", press any <b>Everything</b> button and paste these two, then press <b>Connect</b>."
+    +"<br><br><b>Address</b>"+'<code class="keyout">'+esc(appAddress())+'</code>'
+    +"<br><b>Key</b> — <b>shown only this once.</b> The server keeps only a fingerprint of it."
+    +'<code class="keyout">'+esc(key)+'</code>',
+    [{label:"Copy address",value:"addr",kind:"sec"},{label:"Copy key",value:"key",kind:"sec"},{label:"Done",value:null}],
+    function(v){
+      if(v==="addr"){ copyText(appAddress()); toast("Address copied"); showAppKeyOnce(name,key) }
+      else if(v==="key"){ copyText(key); toast("Key copied — paste it into "+name+" now"); showAppKeyOnce(name,key) }
+      else { key=""; render() }
+    });
+}
+function revokeAppKey(id){
+  var k=(APPKEYS.list||[]).filter(function(x){ return x.id===id })[0];
+  askChoice("Revoke "+((k&&k.name)||"this app")+"?",
+    "It stops being able to add tasks at once. The tasks it already added stay, as ordinary tasks. "
+    +"To connect it again you make a new key.",
+    [{label:"Cancel",value:false,kind:"sec"},{label:"Revoke",value:true,kind:"dan"}],
+    function(yes){
+      if(!yes) return;
+      rest("/app_keys?id=eq."+encodeURIComponent(id),{ method:"DELETE", prefer:"return=minimal" })
+        .then(function(){ APPKEYS.list=null; loadAppKeys(); toast("Revoked") })
+        .catch(function(e){ toast((e&&e.msg)||"could not revoke it") });
+    });
+}
+
+/* ---- opening a task from outside: …/?open=<id> -----------------------
+   The address a connected app is given for each task. The task may not
+   have arrived yet when the page opens, so it is tried again after each
+   sync, for a while, and the address is tidied once it has opened. */
+var OPEN_WANTED=(function(){
+  try{ var v=new URLSearchParams(location.search).get("open"); return v&&/^[A-Za-z0-9_-]{1,120}$/.test(v)?v:"" }catch(e){ return "" }
+})();
+var OPEN_UNTIL=Date.now()+60000;
+function openWanted(){
+  if(!OPEN_WANTED) return;
+  if(Date.now()>OPEN_UNTIL){ OPEN_WANTED=""; return }
+  var it=byId(OPEN_WANTED); if(!it) return;
+  var id=OPEN_WANTED; OPEN_WANTED="";
+  try{ var u=new URL(location.href); u.searchParams.delete("open"); history.replaceState(null,"",u.pathname+u.search+u.hash) }catch(e){}
+  setTimeout(function(){ openEditor(id) },50);
+}
+
+/* =========================================================================
    WHAT IS ACTUALLY IN THIS BROWSER
 
    Written because a note lost changes on reload and there was no way to see
@@ -16893,7 +17202,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="152";
+var BUILD="153";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
