@@ -2526,13 +2526,27 @@
   .k-notes i,i.k-notes,.stk.k-notes{background:var(--ink)}
   .k-links i,i.k-links,.stk.k-links{background:#7FA7D9}
   .k-tasks i,i.k-tasks,.stk.k-tasks{background:#B9A6E8}
-  .stabars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;height:190px;align-items:end}
-  .stab{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0;text-align:center}
+  .stabars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;padding-top:10px}
+  .stab{position:relative;display:flex;flex-direction:column;min-width:0;text-align:center;outline:0}
+  .stacol{height:calc(var(--sth,240px) + 26px);display:flex;flex-direction:column;justify-content:flex-end}
   .stab b{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
-  .stastack{display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;min-height:0}
-  .stastack i{display:block;min-height:3px}
+  .stastack{flex:none;display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden}
+  .stastack i{display:block;flex:none}
   .stab span{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;height:16px}
   .stab.now span{color:var(--ink);font-weight:650}
+  .stab:hover .stastack,.stab:focus .stastack{filter:brightness(1.06);box-shadow:0 0 0 2px var(--ink)}
+  .sttip{display:none;position:absolute;z-index:5;bottom:calc(100% - 30px);left:50%;transform:translateX(-50%);min-width:190px;padding:12px 14px;border-radius:14px;
+    background:var(--ink);color:var(--surface);text-align:left;box-shadow:var(--shadow-lg);pointer-events:none}
+  .stab.first .sttip{left:0;transform:none} .stab.last .sttip{left:auto;right:0;transform:none}
+  .stab:hover .sttip,.stab:focus .sttip{display:block}
+  .sttip em{display:block;font-style:normal;font-size:15px;font-weight:700;margin-bottom:6px}
+  .sttip p{display:flex;align-items:center;gap:8px;font-size:15px;margin:3px 0}
+  .sttip p b{margin-left:auto;color:inherit;font-size:15px;margin-bottom:0}
+  .sttip p i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .sttip .k-notes i{background:var(--surface)!important}
+  .sttip .sttot{border-top:1px solid rgba(255,255,255,.2);margin-top:6px;padding-top:6px;font-weight:650}
+  .stact{margin-top:-10px}
+  .stmore{margin:-14px 0 8px;font-size:15px}
   .stmsrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
   .stms{display:flex;align-items:baseline;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
   .stms b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -3263,6 +3277,10 @@
   html[data-skin="lime"] .stparty button{background:var(--lime);color:var(--on-lime)}
   html[data-skin="lime"] .stparty b{font-family:var(--display)}
   html[data-skin="lime"] .stastack i.k-notes,html[data-skin="lime"] .stalegend .k-notes i,html[data-skin="lime"] .stk.k-notes{background:var(--ink)}
+  html[data-skin="lime"] .sttip .k-links i{background:var(--lime-2)} html[data-skin="lime"] .sttip .k-tasks i{background:var(--lilac)}
+  html[data-skin="lime"] .sttip{border-radius:18px}
+  html[data-skin="lime"] .stact div:first-child{background:var(--well)} html[data-skin="lime"] .stact div:first-child *{color:var(--ink)!important}
+  html[data-skin="lime"] .stact div:nth-child(4),html[data-skin="lime"] .stact div:nth-child(3){background:var(--well)}
   html[data-skin="lime"] .stastack i.k-links,html[data-skin="lime"] .stalegend .k-links i,html[data-skin="lime"] .stk.k-links{background:var(--lime-2)}
   html[data-skin="lime"] .stastack i.k-tasks,html[data-skin="lime"] .stalegend .k-tasks i,html[data-skin="lime"] .stk.k-tasks{background:var(--lilac)}
 </style>
@@ -10361,12 +10379,12 @@ function statWeekdays(days){
    already there. What is in the Trash is not counted: these are the
    things you kept.
    ========================================================================= */
-var STATTAB="today";
-try{ STATTAB=localStorage.getItem("trove.sttab")==="writing"?"writing":"today" }catch(e){}
+var STATTAB="writing";
+try{ STATTAB=localStorage.getItem("trove.sttab2")==="today"?"today":"writing" }catch(e){}
 function statTabs(){
   return '<div class="sttabs" role="tablist">'
-    +'<button role="tab" data-sttab="today" class="'+(STATTAB==="today"?"on":"")+'">Today</button>'
-    +'<button role="tab" data-sttab="writing" class="'+(STATTAB==="writing"?"on":"")+'">Writing</button></div>';
+    +'<button role="tab" data-sttab="writing" class="'+(STATTAB==="writing"?"on":"")+'">Writing</button>'
+    +'<button role="tab" data-sttab="today" class="'+(STATTAB==="today"?"on":"")+'">Today, in full</button></div>';
 }
 /* What a thing was when it was made: a link, a task or a note. A done copy
    left behind by a repeating task is not a new task. */
@@ -10382,20 +10400,29 @@ function statAdds(){
   var weeks=[]; for(var w=0;w<N;w++){ var m=new Date(start); m.setDate(start.getDate()+7*w); weeks.push({ m:m, notes:0, links:0, tasks:0 }) }
   S.items.forEach(function(i){
     var k=addKind(i); if(!k||!i.created||i.created<start.getTime()) return;
-    var ix=Math.floor((dayOf(i.created)-start.getTime())/(7*864e5)+1e-6);
+    /* counted in whole days, so a change of the clocks cannot push a
+       Monday into the week before */
+    var dd=Math.round((dayOf(i.created)-start.getTime())/864e5), ix=Math.floor(dd/7);
     if(ix>=0&&ix<N) weeks[ix][k]++;
   });
   var max=Math.max.apply(null,weeks.map(function(x){ return x.notes+x.links+x.tasks }).concat([1]));
   var tot={ notes:0, links:0, tasks:0 }; weeks.forEach(function(x){ tot.notes+=x.notes; tot.links+=x.links; tot.tasks+=x.tasks });
-  var last=weeks[N-1];
+  var last=weeks[N-1], H=240;
   return '<div class="stadds">'
     +'<div class="stalegend">'+ADD_KINDS.map(function(k){ return '<span class="k-'+k[0]+'"><i></i>'+k[1]+' <b>'+fmtN(last[k[0]])+'</b> this week · '+fmtN(Math.round(tot[k[0]]/N))+' a week on average</span>' }).join("")+'</div>'
-    +'<div class="stabars">'+weeks.map(function(x,ix){
+    +'<div class="stabars" style="--sth:'+H+'px">'+weeks.map(function(x,ix){
       var sum=x.notes+x.links+x.tasks, when=x.m.getDate()+" "+GR_MONTHS[x.m.getMonth()];
-      return '<div class="stab'+(ix===N-1?" now":"")+'" title="'+(ix===N-1?"This week":"Week of "+when)+': '+x.notes+' notes, '+x.links+' links, '+x.tasks+' tasks">'
-        +'<b>'+(sum||"")+'</b><div class="stastack" style="height:'+Math.round(sum*100/max)+'%">'
-        +ADD_KINDS.map(function(k){ return x[k[0]]?'<i class="k-'+k[0]+'" style="flex:'+x[k[0]]+'"></i>':"" }).join("")+'</div>'
-        +'<span>'+(ix===N-1?"this week":(ix%2===(N-1)%2?when:""))+'</span></div>';
+      var end=new Date(x.m); end.setDate(x.m.getDate()+6);
+      /* exact pixels, never squeezed: the bar's height is its share of the tallest */
+      var px=sum?Math.max(3,Math.round(sum*H/max)):0;
+      return '<div class="stab'+(ix===N-1?" now":"")+(ix<2?" first":ix>N-3?" last":"")+'" tabindex="0">'
+        +'<div class="stacol"><b>'+(sum||"")+'</b><div class="stastack" style="height:'+px+'px">'
+        +ADD_KINDS.map(function(k){ return x[k[0]]?'<i class="k-'+k[0]+'" style="height:'+(x[k[0]]*px/sum).toFixed(2)+'px"></i>':"" }).join("")+'</div></div>'
+        +'<span>'+(ix===N-1?"this week":(ix%2===(N-1)%2?when:""))+'</span>'
+        +'<div class="sttip"><em>'+(ix===N-1?"This week":when+" – "+end.getDate()+" "+GR_MONTHS[end.getMonth()])+'</em>'
+          +ADD_KINDS.map(function(k){ return '<p class="k-'+k[0]+'"><i></i>'+k[1]+'<b>'+fmtN(x[k[0]])+'</b></p>' }).join("")
+          +'<p class="sttot">Together<b>'+fmtN(sum)+'</b></p></div>'
+        +'</div>';
     }).join("")+'</div></div>';
 }
 
@@ -10417,8 +10444,8 @@ function milestoneLists(){
   add("notes","Notes","notes",mine.filter(function(i){ return LENS.notes.test(i) }).map(function(i){ return i.created||0 }),true);
   add("links","Links","links",mine.filter(function(i){ return LENS.links.test(i) }).map(function(i){ return i.created||0 }),true);
   add("quotes","Quotes","quotes",mine.filter(function(i){ return LENS.quotes.test(i) }).map(function(i){ return i.created||0 }),false);
-  add("tasks","Tasks made","tasks",mine.filter(function(i){ return addKind(i)==="tasks" }).map(function(i){ return i.created||0 }),true);
-  add("done","Completed","done",mine.filter(function(i){ return i.done&&i.completedAt }).map(function(i){ return i.completedAt }),true);
+  add("tasks","Tasks created","tasks",mine.filter(function(i){ return addKind(i)==="tasks" }).map(function(i){ return i.created||0 }),true);
+  add("done","Tasks completed","done",mine.filter(function(i){ return i.done&&i.completedAt }).map(function(i){ return i.completedAt }),true);
   var tags={};
   mine.forEach(function(i){ if(!i.done||writtenNote(i)) (i.tags||[]).forEach(function(t){ (tags[t]=tags[t]||[]).push(i.created||0) }) });
   Object.keys(tags).forEach(function(t){ if(tags[t].length>=10) add("#"+t,"#"+t,"#"+t,tags[t],false) });
@@ -10460,16 +10487,27 @@ function stRow(i,what){
   return '<button class="strow" data-stopen="'+esc(i.id)+'"><span class="stk k-'+addKind(i)+'"></span>'
     +'<span class="stt">'+esc(t)+'</span><span class="stw">'+esc(what)+from+'</span></button>';
 }
-function hm(ts){ return new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) }
-function renderStatsToday(){
-  var t0=todayKey(), days=allDays(), words=wordsOn(days,isoDaysBack(0));
-  var mine=S.items.filter(function(i){ return !isSys(i) });
+function todayActivity(){
+  var t0=todayKey(), mine=S.items.filter(function(i){ return !isSys(i) });
   var added=mine.filter(function(i){ return addKind(i)&&i.created&&dayOf(i.created)===t0 }).sort(function(a,b){ return b.created-a.created });
   var by={ notes:0, links:0, tasks:0 }; added.forEach(function(i){ by[addKind(i)]++ });
   var done=mine.filter(function(i){ return i.done&&i.completedAt&&dayOf(i.completedAt)===t0 }).sort(function(a,b){ return b.completedAt-a.completedAt });
   var changed=mine.filter(function(i){ return !i.issue&&i.modified&&dayOf(i.modified)===t0&&!(i.created&&dayOf(i.created)===t0)&&!(i.done&&i.completedAt&&dayOf(i.completedAt)===t0) })
     .sort(function(a,b){ return b.modified-a.modified });
   var issues=mine.filter(function(i){ return i.issue&&i.modified&&dayOf(i.modified)===t0 });
+  return { added:added, by:by, done:done, changed:changed, issues:issues };
+}
+function plural(n,w){ return n+" "+w+(n===1?"":"s") }
+/* The three numbers beside the words: what was added, done and changed today. */
+function activityNums(a){
+  return '<div><b>'+fmtN(a.added.length)+'</b><span>added today · '+plural(a.by.notes,"note")+', '+plural(a.by.links,"link")+', '+plural(a.by.tasks,"task")+'</span></div>'
+    +'<div><b>'+fmtN(a.done.length)+'</b><span>task'+(a.done.length===1?"":"s")+' done today</span></div>'
+    +'<div><b>'+fmtN(a.changed.length)+'</b><span>older thing'+(a.changed.length===1?"":"s")+' changed today</span></div>';
+}
+function hm(ts){ return new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) }
+function renderStatsToday(){
+  var t0=todayKey(), days=allDays(), words=wordsOn(days,isoDaysBack(0));
+  var a=todayActivity(), added=a.added, done=a.done, changed=a.changed, issues=a.issues;
   var m=milestones(), todayMs=m.hit.filter(function(x){ return dayOf(x.at)===t0 });
   var wk=sumDays(days,7);
   var h='<div class="stats sttoday">';
@@ -10477,9 +10515,7 @@ function renderStatsToday(){
       return '<button data-stgo="'+esc(x.go)+'"><b>'+fmtN(x.n)+'</b><span>'+esc(x.label)+' reached '+fmtN(x.n)+' today</span></button>' }).join("")+'</div>';
   h+='<div class="stnums">'
     +'<div><b>'+fmtN(words)+'</b><span>words · <button class="stfix" data-dayreport="'+isoDaysBack(0)+'">what was counted</button></span></div>'
-    +'<div><b>'+fmtN(added.length)+'</b><span>added · '+by.notes+' note'+(by.notes===1?"":"s")+', '+by.links+' link'+(by.links===1?"":"s")+', '+by.tasks+' task'+(by.tasks===1?"":"s")+'</span></div>'
-    +'<div><b>'+fmtN(done.length)+'</b><span>task'+(done.length===1?"":"s")+' done</span></div>'
-    +'<div><b>'+fmtN(changed.length)+'</b><span>older thing'+(changed.length===1?"":"s")+' changed</span></div>'
+    +activityNums(a)
     +'</div>';
   if(m.near.length) h+='<p class="stsub">Coming up</p><div class="stmsrow near">'+m.near.slice(0,4).map(msLine).join("")+'</div>';
   function list(title,arr,what,empty){
@@ -10527,6 +10563,8 @@ function renderStats(){
       +'<div><b>'+fmtN(sumDays(days,30))+'</b><span>last 30 days</span></div>'
       +'<div><b>'+st+'</b><span>day'+(st===1?"":"s")+' in a row</span></div>'
     +'</div>'
+    +'<div class="stnums stact">'+activityNums(todayActivity())+'</div>'
+    +'<p class="stmore"><button class="stfix" data-sttab="today">Today, in full — everything added, done and changed →</button></p>'
     +'<h3 class="sth">Records</h3>'+statRecordsHTML(statRecords(days))
     +'<h3 class="sth">The last thirty days</h3>'+svg
     +'<h3 class="sth">A year of writing</h3>'+statYear(days)
@@ -13966,7 +14004,7 @@ board.addEventListener("click",function(e){
   var dr=e.target.closest("[data-dayreport]");
   if(dr){ showDay(dr.getAttribute("data-dayreport")); return }
   var stt=e.target.closest("[data-sttab]");
-  if(stt){ STATTAB=stt.dataset.sttab; try{ localStorage.setItem("trove.sttab",STATTAB) }catch(x){} render(); return }
+  if(stt){ STATTAB=stt.dataset.sttab; try{ localStorage.setItem("trove.sttab2",STATTAB) }catch(x){} render(); return }
   var sto=e.target.closest("[data-stopen]");
   if(sto){ if(byId(sto.dataset.stopen)) openEditor(sto.dataset.stopen); return }
   var stg=e.target.closest("[data-stgo]");
@@ -17202,7 +17240,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="153";
+var BUILD="154";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
