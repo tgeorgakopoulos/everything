@@ -2561,12 +2561,14 @@
   .stparty b{font-size:40px;font-weight:840;letter-spacing:-.04em;line-height:1}
   .stparty span{font-size:16px;font-weight:650}
   .strows{display:flex;flex-direction:column}
-  .strow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left}
+  /* fixed columns, so every row's kind, time and source sit under each other */
+  .strow{display:grid;grid-template-columns:10px minmax(0,1fr) 70px 84px 200px;gap:14px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .stkind,.sttime,.stsrc{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sttime{font-variant-numeric:tabular-nums;text-align:right}
   .strow:hover .stt{text-decoration:underline;text-underline-offset:3px}
   .stk{width:10px;height:10px;border-radius:4px;background:var(--line-strong)}
   .stt{font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stw{font-size:15px;color:var(--muted);white-space:nowrap}
-  @media (max-width:820px){ .stabars{gap:4px} .stab span{font-size:11px} .strow{grid-template-columns:10px minmax(0,1fr)} .stw{grid-column:2} }
+  @media (max-width:820px){ .stabars{gap:4px} .stab span{font-size:11px} .strow{grid-template-columns:10px minmax(0,1fr) auto auto;row-gap:2px} .stsrc{grid-column:2;grid-row:2} .stsrc:empty{display:none} }
   /* =====================================================================
      LIME — the second design. Same app, same buttons in the same places;
      a different surface. Switched in Settings → Look → Design, kept per
@@ -10391,12 +10393,13 @@ function statTabs(){
     +'<button role="tab" data-sttab="writing" class="'+(STATTAB==="writing"?"on":"")+'">Writing</button>'
     +'<button role="tab" data-sttab="today" class="'+(STATTAB==="today"?"on":"")+'">Today, in full</button></div>';
 }
-/* What a thing was when it was made: a link, a task or a note. A done copy
+/* What a thing was when it was made: a task, a link or a note. A done copy
    left behind by a repeating task is not a new task. */
 function repCopy(i){ return !!(i.repOf||(i.done&&i.completedAt&&i.created&&Math.abs(i.completedAt-i.created)<5000&&hasAction(i))) }
 function addKind(i){
   if(isSys(i)||i.issue||repCopy(i)) return "";
-  return hasLink(i)?"links":(hasAction(i)||i.done)?"tasks":"notes";
+  /* a task first: a mail from Gmail is a link to the message, but it is there to be done */
+  return (hasAction(i)||i.done)?"tasks":hasLink(i)?"links":"notes";
 }
 var ADD_KINDS=[["notes","Notes"],["links","Links"],["tasks","Tasks"]];
 function statAdds(){
@@ -10486,12 +10489,12 @@ function statMilestonesHTML(){
 }
 
 /* ---- the Today tab ---------------------------------------------------- */
-function stRow(i,what){
+function stRow(i,what,when){
   var t=(i.title||"").trim()||richToText(i.body||"").trim().slice(0,90)||(i.url||"Untitled");
   var o=i.origin&&({gmail:"Gmail",writer:"the writing machine",w:"the writing machine",key:"another device",shortcut:"the iPhone",extension:"the extension"}[i.origin]||i.origin);
-  var from=o?' · from '+esc(o):'';
   return '<button class="strow" data-stopen="'+esc(i.id)+'"><span class="stk k-'+addKind(i)+'"></span>'
-    +'<span class="stt">'+esc(t)+'</span><span class="stw">'+esc(what)+from+'</span></button>';
+    +'<span class="stt">'+esc(t)+'</span><span class="stkind">'+esc(what)+'</span><span class="sttime">'+esc(hm(when))+'</span>'
+    +'<span class="stsrc">'+(o?'from '+esc(o):'')+'</span></button>';
 }
 function todayActivity(){
   var t0=todayKey(), mine=S.items.filter(function(i){ return !isSys(i) });
@@ -10525,13 +10528,14 @@ function renderStatsToday(){
     +'</div>';
   if(m.near.length) h+='<p class="stsub">Coming up</p><div class="stmsrow near">'+m.near.slice(0,4).map(msLine).join("")+'</div>';
   function list(title,arr,what,empty){
-    return '<h3 class="sth">'+title+'</h3>'+(arr.length?'<div class="strows">'+arr.slice(0,40).map(function(i){ return stRow(i,what(i)) }).join("")
+    return '<h3 class="sth">'+title+'</h3>'+(arr.length?'<div class="strows">'+arr.slice(0,40).map(function(i){ var w=what(i); return stRow(i,w[0],w[1]) }).join("")
       +(arr.length>40?'<p class="stnone">and '+(arr.length-40)+' more</p>':"")+'</div>':'<p class="stnone">'+empty+'</p>');
   }
-  h+=list("Added today",added,function(i){ return ({notes:"note",links:"link",tasks:"task"})[addKind(i)]+" · "+hm(i.created) },"Nothing new yet today.");
-  h+=list("Done today",done,function(i){ return "done · "+hm(i.completedAt) },"No tasks ticked off yet.");
-  h+=list("Changed today",changed,function(i){ return "changed · "+hm(i.modified) },"Nothing older has been touched today.");
-  if(issues.length) h+=list("Newsletters",issues,function(i){ return "issue "+issueNo(i)+" · "+hm(i.modified) },"");
+  function kindWord(i){ return ({notes:"note",links:"link",tasks:"task"})[addKind(i)]||"note" }
+  h+=list("Added today",added,function(i){ return [kindWord(i),i.created] },"Nothing new yet today.");
+  h+=list("Done today",done,function(i){ return ["task",i.completedAt] },"No tasks ticked off yet.");
+  h+=list("Changed today",changed,function(i){ return [kindWord(i),i.modified] },"Nothing older has been touched today.");
+  if(issues.length) h+=list("Newsletters",issues,function(i){ return ["issue "+issueNo(i),i.modified] },"");
   h+='<p class="stfoot">The last 7 days: <b>'+fmtN(wk)+'</b> words. The Writing tab has every day, week, book and milestone.</p>';
   return h+'</div>';
 }
@@ -17246,7 +17250,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="155";
+var BUILD="156";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
