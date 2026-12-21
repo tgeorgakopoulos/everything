@@ -2548,10 +2548,13 @@
   .stact{margin-top:-10px}
   .stmore{margin:-14px 0 8px;font-size:15px}
   .stmsrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-  .stms{display:flex;align-items:baseline;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
-  .stms b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
-  .stms span{display:flex;flex-direction:column;font-size:15px;font-weight:650;color:var(--ink);min-width:0;overflow-wrap:anywhere}
-  .stms small{font-size:15px;font-weight:400;color:var(--muted)}
+  /* a milestone: the number on top, what it counts under it, then when — or how far to go */
+  .stms{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;text-align:left;padding:16px 18px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+  .stms b{display:block;font-size:32px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stms span{display:block;margin-top:10px;font-size:15px;line-height:1.3;font-weight:650;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+  .stms small{display:block;margin-top:3px;font-size:15px;line-height:1.35;font-weight:400;color:var(--muted)}
+  .stms .msbar{display:block;height:6px;margin-top:12px;border-radius:99px;background:var(--line);overflow:hidden}
+  .stms .msbar i{display:block;height:100%;border-radius:99px;background:var(--ink)}
   .stmsrow.near .stms{border-style:dashed}
   .stparty{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
   .stparty button{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:22px;background:var(--accent);color:#fff;text-align:left}
@@ -2941,7 +2944,7 @@
   html[data-skin="lime"] .stats{max-width:1100px}
   html[data-skin="lime"] .stnums{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
   html[data-skin="lime"] .stnums div,html[data-skin="lime"] .strec,html[data-skin="lime"] .stcompare div{border:0;box-shadow:none;border-radius:24px;background:var(--well)}
-  html[data-skin="lime"] .stnums div{container-type:inline-size;padding:22px 22px 18px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden}
+  html[data-skin="lime"] .stnums div{container-type:inline-size;padding:22px 22px 20px;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;overflow:hidden}
   html[data-skin="lime"] .stnums b{font-family:var(--display);font-size:clamp(32px,23cqi,76px);font-weight:840;letter-spacing:-.04em;line-height:.95;color:var(--ink);white-space:nowrap;margin-left:-.04em}
   html[data-skin="lime"] .stnums span{display:block;margin-top:10px;font-size:15px;font-weight:620;color:var(--muted)}
   html[data-skin="lime"] .stnums div:first-child{background:var(--lime)}
@@ -3273,6 +3276,8 @@
   html[data-skin="lime"] .sttabs button.on{background:var(--ink);color:var(--surface);box-shadow:none}
   html[data-skin="lime"] .stms{border:0;border-radius:22px;background:var(--well)}
   html[data-skin="lime"] .stms b{font-family:var(--display)}
+  html[data-skin="lime"] .stms .msbar{background:var(--well-2)} html[data-skin="lime"] .stmsrow.near .stms .msbar i{background:var(--lime-2)}
+  html[data-skin="lime"] .stnums span .stfix{font-size:inherit;font-weight:inherit}
   html[data-skin="lime"] .stmsrow.near .stms{background:transparent;box-shadow:inset 0 0 0 2px var(--well-2)}
   html[data-skin="lime"] .stparty button{background:var(--lime);color:var(--on-lime)}
   html[data-skin="lime"] .stparty b{font-family:var(--display)}
@@ -10469,7 +10474,8 @@ function milestones(){
 function msLine(m){
   return '<button class="stms" data-stgo="'+esc(m.go)+'"><b>'+fmtN(m.n)+'</b><span>'+esc(m.label)
     +(m.at!=null?'<small>'+esc(new Date(m.at).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))+'</small>'
-               :'<small>'+fmtN(m.have)+' now · '+fmtN(m.left)+' to go</small>')+'</span></button>';
+               :'<small>'+fmtN(m.have)+' now · '+fmtN(m.left)+' to go</small>')+'</span>'
+    +(m.at==null?'<span class="msbar"><i style="width:'+Math.min(100,Math.round(m.have*100/m.n))+'%"></i></span>':'')+'</button>';
 }
 function statMilestonesHTML(){
   var m=milestones();
@@ -17240,7 +17246,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="154";
+var BUILD="155";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
