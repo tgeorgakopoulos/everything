@@ -29,7 +29,7 @@
     --sage:#E4E6DC; --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F2EE; --well:#F2F2EE;
     --ink:#141413; --muted:#686862; --faint:#8E8E86; --read:#34342F;
     --line:#E5E5DE; --line-strong:#D3D3CA;
-    --lime:#D6F25A; --lime-2:#C4E43F; --lilac:#E9C8F8; --lilac-ink:#5B3A72;
+    --qbg:#141413; --qink:#FFFFFF; --lime:#D6F25A; --lime-2:#C4E43F; --lilac:#E9C8F8; --lilac-ink:#5B3A72;
     --accent:#1F6B63; --blue:#2F5BB7;
     --r:20px;
     --sans:ui-rounded,"SF Pro Rounded","SF Pro Text",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
@@ -40,7 +40,7 @@
       --sage:#0D0E0B; --bg:#161714; --surface:#161714; --surface-2:#20211D; --well:#20211D;
       --ink:#F2F2EB; --muted:#A4A49A; --faint:#7F7F76; --read:#D6D6CE;
       --line:#2E2F29; --line-strong:#3D3E37;
-      --lilac:#5D3F72; --lilac-ink:#F0DDFB;
+      --qbg:#0D0E0B; --qink:#F2F2EB; --lilac:#5D3F72; --lilac-ink:#F0DDFB;
       --accent:#5FB3A6; --blue:#8FB0F0;
     }
   }
@@ -98,6 +98,16 @@
   .fold + .shots,.fold + .card{margin-top:22px}
   .shots + .card{margin-top:10px}
 
+  /* a title of its own, a quotation, and somebody's post inside this one */
+  .ptitle{margin:0 0 .4em;font-size:clamp(24px,1vw + 15px,32px);font-weight:820;letter-spacing:-.025em;line-height:1.12;overflow-wrap:break-word}
+  .q{margin:0;padding:clamp(20px,3vw,30px);border-radius:18px;background:var(--qbg);color:var(--qink)}
+  .q blockquote{margin:0;font-size:clamp(22px,1vw + 14px,30px);font-weight:780;letter-spacing:-.02em;line-height:1.2;white-space:pre-line;overflow-wrap:break-word}
+  .q blockquote::before{content:"\201C";display:block;height:.5em;font-size:2.3em;line-height:.86;color:var(--lime)}
+  .q figcaption{margin-top:16px;font-size:15.5px;font-weight:600;line-height:1.4;opacity:.8} .q figcaption b{font-weight:780}
+  .in > * + .q,.in > * + .inner,.q + .shots,.q + .card,.inner + .card{margin-top:18px}
+  .inner{display:block;padding:16px 18px;border-radius:18px;background:var(--well);color:inherit;text-decoration:none;font-size:15px}
+  .inner b{font-weight:760} .inner strong{display:block;margin-top:8px;font-size:18px;font-weight:790;line-height:1.2}
+  .inner span{margin-top:6px;font-family:var(--text);font-weight:300;font-size:16.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .shots{display:grid;gap:4px;border-radius:var(--r);overflow:hidden}
   .shots.n1{grid-template-columns:1fr}
   .shots.n2{grid-template-columns:1fr 1fr}
@@ -288,6 +298,32 @@ function cardHTML(l){
     +(l.desc?'<div class="d">'+esc(l.desc)+'</div>':"")
     +'<div class="s">'+esc(l.site||host(l.url))+'</div></div></a>';
 }
+function quoteHTML(q){
+  if(!q||!q.text) return "";
+  var c=[q.who?"<b>"+esc(q.who)+"</b>":"",esc(q.where),q.page?"p. "+esc(q.page):""].filter(Boolean).join(" · ");
+  return '<figure class="q"><blockquote>'+esc(q.text)+'</blockquote>'+(c?"<figcaption>"+c+"</figcaption>":"")+"</figure>";
+}
+var INNER={};
+function innerHTML_(id){
+  if(!id) return ""; var x=INNER[id];
+  if(!x) return '<div class="inner">This post is gone</div>';
+  var d=document.createElement("div"); d.innerHTML=body(String(x.p.body||"")).replace(/<br>/g," ");
+  var w=d.textContent.trim()||(x.p.quote&&x.p.quote.text?"\u201C"+x.p.quote.text+"\u201D":"");
+  return '<a class="inner" href="?u='+encodeURIComponent(x.who.handle)+'&p='+encodeURIComponent(id)+'"><b>'+esc(x.who.display_name||x.who.handle)+'</b>'
+    +(x.p.title?"<strong>"+esc(x.p.title)+"</strong>":"")+(w?"<span>"+esc(w.slice(0,400))+"</span>":"")+"</a>";
+}
+/* The posts quoted inside these, and who wrote them. */
+function loadInner(posts){
+  var ids=posts.map(function(p){ return p.quoted_post }).filter(function(id,i,a){ return /^[0-9a-f-]{36}$/i.test(id||"")&&a.indexOf(id)===i });
+  if(!ids.length) return posts;
+  return get("/posts?select=id,author,title,body,quote&id=in.("+ids.join(",")+")").then(function(r){
+    var by=r.map(function(p){ return p.author }).filter(function(id,i,a){ return a.indexOf(id)===i });
+    return !by.length?posts:get("/profiles?select=user_id,handle,display_name&user_id=in.("+by.join(",")+")").then(function(w){
+      r.forEach(function(p){ var who=w.filter(function(x){ return x.user_id===p.author })[0]; if(who) INNER[p.id]={ p:p, who:who } });
+      return posts;
+    });
+  }).catch(function(){ return posts });
+}
 function postHTML(p){
   var link=only?"":('<a href="?u='+encodeURIComponent(handle)+'&p='+encodeURIComponent(p.id)+'">'
                     +esc(when(p.created_at))+'</a>');
@@ -295,12 +331,15 @@ function postHTML(p){
     +'<time>'+(p.pinned?'<b class="pin">Pinned</b> · ':"")
       +(link||esc(when(p.created_at)))+(p.edited_at?" · edited":"")+'</time>'
     +'<div class="in">'
+    +(p.title?'<h2 class="ptitle">'+esc(p.title)+'</h2>':"")
     // only the words fold — a photograph is often the whole post
-    +'<div class="fold">'
+    +(p.body?'<div class="fold">'
       +'<div class="text">'+body(p.body)+'</div>'
       +'<button class="more" aria-label="Show the rest"></button>'
-    +'</div>'
+    +'</div>':"")
+    + quoteHTML(p.quote)
     + shotsHTML(p.photos)
+    + innerHTML_(p.quoted_post)
     + cardHTML(p.link)
     +'</div></article>';
 }
@@ -328,11 +367,12 @@ if(!handle){
            : '<div class="av">'+esc(name.slice(0,1).toUpperCase())+'</div>')
         +'<div><h1>'+esc(name)+'</h1><p class="at">@'+esc(me.handle)+'</p></div></div>'
         +(me.bio?'<p class="bio">'+esc(me.bio)+'</p>':"");
-      var q="/posts?select=id,body,photos,link,created_at,edited_at,pinned"
-            +"&author=eq."+encodeURIComponent(me.user_id)
+      var q="&author=eq."+encodeURIComponent(me.user_id)
             +(only?"&id=eq."+encodeURIComponent(only):"")
             +"&order=pinned.desc,created_at.desc&limit=100";
-      return get(q);
+      var cols="/posts?select=id,body,photos,link,created_at,edited_at,pinned";
+      /* before posts-social.sql has run, the newer columns are not there */
+      return get(cols+",title,quote,quoted_post"+q).catch(function(){ return get(cols+q) }).then(loadInner);
     })
     .then(function(posts){
       if(!posts.length){

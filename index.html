@@ -1568,6 +1568,10 @@
 
   /* ---------- posts ---------- */
   .psheet{width:min(620px,100%);padding:24px 26px 22px}
+  .pqsrc{display:grid;grid-template-columns:1fr 1.3fr 90px;gap:8px;margin:8px 0 10px}
+  @media (max-width:560px){ .pqsrc{grid-template-columns:1fr} }
+  .psheet .ptitle{margin-bottom:10px}
+  .psheet .pbody.short{min-height:70px}
   .phead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .phead h3{margin:0;font-size:16px;font-weight:640;letter-spacing:-.01em}
   .phead .where{margin-left:auto;font-size:12px;color:var(--faint)}
@@ -3095,6 +3099,9 @@
   html[data-skin="lime"] .plab{font-size:13px;font-weight:700;color:var(--muted)}
   html[data-skin="lime"] .pin{border:0!important;background:var(--well)!important;border-radius:14px;padding:12px 14px;font-size:16px}
   html[data-skin="lime"] .pin:focus{box-shadow:inset 0 0 0 2px var(--lime-ring)}
+  html[data-skin="lime"] .psheet .sttabs{margin-bottom:12px}
+  html[data-skin="lime"] .psheet .ptitle{font-family:var(--display);font-size:19px;font-weight:780;margin-bottom:8px}
+  html[data-skin="lime"] .psheet .pbody.short{min-height:84px}
   html[data-skin="lime"] .phint{font-size:14px}
   html[data-skin="lime"] .pbtn{border:0!important;border-radius:99px;font-size:15px;font-weight:720;padding:11px 20px;background:var(--well);color:var(--ink)}
   html[data-skin="lime"] .pbtn.primary{background:var(--lime);color:var(--on-lime)}
@@ -3292,6 +3299,190 @@
   html[data-skin="lime"] .stact div:nth-child(4),html[data-skin="lime"] .stact div:nth-child(3){background:var(--well)}
   html[data-skin="lime"] .stastack i.k-links,html[data-skin="lime"] .stalegend .k-links i,html[data-skin="lime"] .stk.k-links{background:var(--lime-2)}
   html[data-skin="lime"] .stastack i.k-tasks,html[data-skin="lime"] .stalegend .k-tasks i,html[data-skin="lime"] .stk.k-tasks{background:var(--lilac)}
+  /* >>> posts page: made by build-posts-css.py from the design system; change it there */
+  html[data-skin="lime"] :is(.lp,.lp-c){--accent:var(--lime);--on-accent:var(--on-lime);--accent-strong:var(--lime-ring);--accent-soft:var(--lime-soft);--accent-2:var(--lilac);--on-accent-2:var(--lilac-ink);--accent-2-strong:var(--lilac-2);--on-accent-2-strong:var(--lilac-ink);--accent-2-soft:color-mix(in srgb,var(--lilac) 35%,var(--surface));--canvas:var(--surface);--ink-2:var(--read);--mute:var(--muted);--danger:#B93319;--danger-soft:#FCE3DD;--font-display:var(--display);--font-ui:var(--sans);--font-text:var(--content);--text-weight:300;--bold-weight:600;--fs-h2:clamp(23px,.9vw + 10px,32px);--fs-body:clamp(16.5px,.28vw + 12.6px,20px);--fs-ui:clamp(15.5px,.18vw + 13.2px,18px);--measure:37em;--ctl:clamp(40px,.8vw + 29px,52px);--gap:clamp(14px,1vw,22px);--r-frame:26px;--r-panel:19px;--r-pill:999px;--float:0 16px 40px rgba(20,22,15,.18);--ease:cubic-bezier(.2,.8,.2,1)}
+  html[data-skin="lime"][data-theme="dark"] :is(.lp,.lp-c){--danger:#F07A62;--danger-soft:#4A221A;--accent-2-soft:color-mix(in srgb,var(--lilac) 22%,var(--surface))}
+  html[data-skin="lime"] .ls-btn{height:var(--ctl);line-height:1;justify-content:center;white-space:nowrap;text-decoration:none;padding:0 clamp(16px,1.1vw,24px);border-radius:var(--r-pill);font-size:var(--fs-ui);font-weight:720;display:inline-flex;align-items:center;gap:8px; background:var(--accent);color:var(--on-accent);transition:transform .16s var(--ease),box-shadow .3s}
+  html[data-skin="lime"] .ls-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--accent-strong) 35%,transparent)}
+  html[data-skin="lime"] .ls-btn.soft{background:var(--well);color:var(--ink)}
+  html[data-skin="lime"] .ls-btn.soft:hover{background:var(--well-2);box-shadow:none;transform:none}
+  html[data-skin="lime"] .ls-btn.ink{background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .ls-btn.ghost{background:transparent;color:var(--ink)}
+  html[data-skin="lime"] .ls-btn.ghost:hover{background:var(--well);box-shadow:none;transform:none}
+  html[data-skin="lime"] .ls-btn.danger{background:transparent;color:var(--danger)}
+  html[data-skin="lime"] .ls-btn.danger:hover{background:var(--danger-soft);box-shadow:none;transform:none}
+  html[data-skin="lime"] .ls-btn.sm{height:calc(var(--ctl) - 8px);font-size:15px;padding:0 14px}
+  html[data-skin="lime"] .ls-pill{display:inline-flex;align-items:center;gap:7px;height:32px;line-height:1;padding:0 12px;border-radius:var(--r-pill);font-size:15px;font-weight:680;background:var(--canvas);color:var(--ink);white-space:nowrap}
+  html[data-skin="lime"] .ls-pill i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent-strong))}
+  html[data-skin="lime"] .ls-pill.accent{background:var(--accent);color:var(--on-accent)}
+  html[data-skin="lime"] .ls-pill.alt{background:var(--accent-2);color:var(--on-accent-2)}
+  html[data-skin="lime"] .ls-pill.ink{background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .ls-pill.late{background:var(--danger-soft);color:var(--danger)}
+  html[data-skin="lime"] .ls-tool{position:relative;width:40px;height:40px;border-radius:50%;background:var(--well);color:var(--ink);display:inline-grid;place-items:center;flex:none}
+  html[data-skin="lime"] .ls-tool:hover{background:var(--well-2)}
+  html[data-skin="lime"] .ls-tool.on{background:var(--accent);color:var(--on-accent)}
+  html[data-skin="lime"] .ls-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  html[data-skin="lime"] .ls-tool[data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:12px;background:var(--block);color:var(--on-block);font-size:15px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:5}
+  html[data-skin="lime"] .ls-remove{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(20,20,19,.72);color:#fff;display:grid;place-items:center;z-index:2}
+  html[data-skin="lime"] .ls-remove:hover{background:var(--danger)}
+  html[data-skin="lime"] .ls-remove svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+  html[data-skin="lime"] .ls-av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--accent-2-strong);color:var(--on-accent-2-strong);font-family:var(--font-display);font-size:18px;font-weight:800;line-height:1}
+  html[data-skin="lime"] .ls-av img{width:100%;height:100%;object-fit:cover}
+  html[data-skin="lime"] .ls-av.lg{width:clamp(76px,6vw,96px);height:clamp(76px,6vw,96px);font-size:32px}
+  html[data-skin="lime"] .ls-menu{display:inline-block;min-width:220px;padding:8px;border-radius:22px;background:var(--canvas);box-shadow:var(--float),inset 0 0 0 1px var(--line)}
+  html[data-skin="lime"] .ls-menu button{display:flex;width:100%;gap:14px;justify-content:space-between;padding:10px 14px;border-radius:14px;font-size:15.5px;font-weight:650;text-align:left}
+  html[data-skin="lime"] .ls-menu button:hover{background:var(--well)}
+  html[data-skin="lime"] .ls-menu button small{font-size:15px;color:var(--mute);font-weight:560}
+  html[data-skin="lime"] .ls-empty{padding:clamp(36px,5vw,72px) 24px;text-align:center;border-radius:var(--r-frame);background:var(--well)}
+  html[data-skin="lime"] .ls-empty h3{margin:0 0 8px;font-family:var(--font-display);font-size:var(--fs-h2);font-weight:820;letter-spacing:-.02em}
+  html[data-skin="lime"] .ls-empty p{margin:0 auto 18px;max-width:30em;font-family:var(--font-text);font-weight:var(--text-weight);font-size:var(--fs-body);line-height:1.5;color:var(--ink-2)}
+  html[data-skin="lime"] .lp{container:posts / inline-size}
+  html[data-skin="lime"] .lp-head{margin:0 0 clamp(18px,1.6vw,28px)}
+  html[data-skin="lime"] .lp-head p{margin:10px 0 0}
+  html[data-skin="lime"] .lp-cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26%,360px);gap:clamp(16px,1.2vw,24px);align-items:start;max-width:1240px}
+  html[data-skin="lime"] .lp-main,html[data-skin="lime"] .lp-side{display:flex;flex-direction:column;gap:clamp(14px,1vw,20px);min-width:0}
+  html[data-skin="lime"] .lp-side{position:sticky;top:var(--gap)}
+  html[data-skin="lime"] .lp-new{display:flex;gap:14px;align-items:center;width:100%;padding:12px;border-radius:var(--r-frame);background:var(--well);text-align:left}
+  html[data-skin="lime"] .lp-new .say{flex:1;min-width:0;min-height:58px;display:flex;align-items:center;padding:10px 20px;border-radius:var(--r-panel);background:var(--canvas); font-family:var(--font-text);font-weight:var(--text-weight);font-size:clamp(17px,.4vw + 12.5px,20px);line-height:1.35;color:var(--mute);transition:box-shadow .2s}
+  html[data-skin="lime"] .lp-new:hover .say{box-shadow:inset 0 0 0 2px var(--accent-strong)}
+  html[data-skin="lime"] .lp-post{background:var(--well);border-radius:var(--r-frame);padding:9px}
+  html[data-skin="lime"] .lp-post > .lp-panel{background:var(--canvas);border-radius:var(--r-panel);padding:clamp(18px,1.5vw,28px)}
+  html[data-skin="lime"] .lp-who{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  html[data-skin="lime"] .lp-who > div{flex:1;min-width:0}
+  html[data-skin="lime"] .lp-who .name{font-size:17px;font-weight:780;line-height:1.25;text-align:left;color:var(--ink)}
+  html[data-skin="lime"] .lp-who button.name:hover{text-decoration:underline;text-decoration-color:var(--accent-strong);text-decoration-thickness:2px;text-underline-offset:3px}
+  html[data-skin="lime"] .lp-who small{display:block;margin-top:2px;font-size:15px;font-weight:600;color:var(--mute)}
+  html[data-skin="lime"] .lp-text{font-family:var(--font-text);font-weight:var(--text-weight);font-size:calc(clamp(17.5px,.4vw + 12.5px,21px)*var(--tscale,1));line-height:1.58;color:var(--ink-2);max-width:var(--measure);overflow-wrap:break-word}
+  html[data-skin="lime"] .lp-text > :first-child{margin-top:0}
+  html[data-skin="lime"] .lp-text > :last-child{margin-bottom:0}
+  html[data-skin="lime"] .lp-text p{margin:0 0 .75em}
+  html[data-skin="lime"] .lp-text :is(strong,b){font-weight:var(--bold-weight);color:var(--ink)}
+  html[data-skin="lime"] .lp-text a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent-strong);text-decoration-thickness:2px;text-underline-offset:3px}
+  html[data-skin="lime"] .lp-text h3{margin:1.1em 0 .4em;font-family:var(--font-display);font-size:1.24em;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+  html[data-skin="lime"] .lp-text :is(ul,ol){margin:.4em 0 .8em;padding-left:1.35em}
+  html[data-skin="lime"] .lp-text li{margin:.2em 0}
+  html[data-skin="lime"] .lp-text hr{border:0;border-top:1px solid var(--line-strong);margin:1.2em 0}
+  html[data-skin="lime"] .lp-text center{display:block;text-align:center}
+  html[data-skin="lime"] .lp-text img{display:block;max-width:100%;height:auto;border-radius:14px;margin:.7em 0}
+  html[data-skin="lime"] .lp-text figure{display:inline-block;vertical-align:top;width:calc(50% - 8px);margin:.4em 8px .7em 0}
+  html[data-skin="lime"] .lp-text figure:nth-of-type(2n){margin-right:0}
+  html[data-skin="lime"] .lp-text figcaption{font-size:.9em;line-height:1.45}
+  html[data-skin="lime"] .lp-text blockquote{margin:.8em 0;padding:2px 0 2px 18px;border-left:4px solid var(--accent-strong);font-style:italic;color:var(--ink)}
+  html[data-skin="lime"] .lp-fold{position:relative}
+  html[data-skin="lime"] .lp-more{display:none}
+  html[data-skin="lime"] .lp-fold.long:not(.open){max-height:min(600px,72vh);overflow:hidden}
+  html[data-skin="lime"] .lp-fold.long:not(.open) .lp-more{position:absolute;inset:auto 0 0;height:130px;display:flex;justify-content:center;align-items:flex-end;background:linear-gradient(transparent,var(--canvas) 66%)}
+  html[data-skin="lime"] .lp-post .lp-panel > :is(.lp-fold,.lp-shots,.lp-quote,.lp-embed,.lp-link) + :is(.lp-shots,.lp-quote,.lp-embed,.lp-link){margin-top:18px}
+  html[data-skin="lime"] .lp-title{margin:0 0 .4em;font-family:var(--font-display);font-size:clamp(22px,.8vw + 13px,30px);font-weight:810;letter-spacing:-.025em;line-height:1.12;color:var(--ink);overflow-wrap:break-word}
+  html[data-skin="lime"] .lp-link{position:relative;display:flex;border-radius:18px;overflow:hidden;background:var(--well);color:var(--ink);text-decoration:none}
+  html[data-skin="lime"] .lp-link .pic{width:clamp(120px,30%,230px);flex:none;background:var(--well-2)}
+  html[data-skin="lime"] .lp-link .pic img{display:block;width:100%;height:100%;object-fit:cover}
+  html[data-skin="lime"] .lp-link .txt{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column;justify-content:center}
+  html[data-skin="lime"] .lp-link b{font-family:var(--font-display);font-size:clamp(18px,.4vw + 13px,23px);font-weight:790;letter-spacing:-.015em;line-height:1.18;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-skin="lime"] .lp-link small{margin-top:8px;font-size:15px;font-weight:620;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-skin="lime"] .lp-link:has(.pic){min-height:132px}
+  html[data-skin="lime"] a.lp-link:hover{background:var(--well-2)}
+  html[data-skin="lime"] .lp-shots{display:grid;gap:5px;border-radius:18px;overflow:hidden}
+  html[data-skin="lime"] .lp-shots figure{position:relative;margin:0;min-width:0;background:var(--well-2)}
+  html[data-skin="lime"] .lp-shots img{display:block;width:100%;height:100%;object-fit:cover}
+  html[data-skin="lime"] .lp-shots.n1 img{height:auto;max-height:640px}
+  html[data-skin="lime"] .lp-shots.n2{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(150px,30cqi,300px)}
+  html[data-skin="lime"] .lp-shots.n3{grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,clamp(110px,19cqi,190px))}
+  html[data-skin="lime"] .lp-shots.n3 figure:first-child{grid-row:span 2}
+  html[data-skin="lime"] .lp-shots.n4{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(120px,24cqi,230px)}
+  html[data-skin="lime"] .lp-quote{margin:0;padding:clamp(20px,1.7vw,30px);border-radius:18px;background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .lp-quote blockquote{margin:0;font-family:var(--font-display);font-size:clamp(22px,.8vw + 13px,30px);font-weight:780;letter-spacing:-.02em;line-height:1.2;white-space:pre-line;overflow-wrap:break-word}
+  html[data-skin="lime"] .lp-quote blockquote::before{content:"“";display:block;height:.5em;font-size:2.3em;line-height:.86;color:var(--accent)}
+  html[data-skin="lime"] .lp-quote figcaption{margin-top:16px;font-size:15.5px;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--on-block) 72%,transparent)}
+  html[data-skin="lime"] .lp-quote figcaption b{color:var(--on-block);font-weight:780}
+  html[data-skin="lime"] .lp-embed{display:block;width:100%;padding:16px 18px;border-radius:18px;background:var(--well);text-align:left;color:var(--ink)}
+  html[data-skin="lime"] button.lp-embed:hover{background:var(--well-2)}
+  html[data-skin="lime"] .lp-embed .by{display:flex;gap:9px;align-items:center;font-size:15px;font-weight:600;color:var(--mute)}
+  html[data-skin="lime"] .lp-embed .by b{color:var(--ink);font-weight:760}
+  html[data-skin="lime"] .lp-embed .ls-av{width:28px;height:28px;font-size:15px}
+  html[data-skin="lime"] .lp-embed strong{display:block;margin-top:10px;font-family:var(--font-display);font-size:18px;font-weight:790;letter-spacing:-.015em;line-height:1.2}
+  html[data-skin="lime"] .lp-embed .words{margin-top:8px;font-family:var(--font-text);font-weight:var(--text-weight);font-size:16.5px;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html[data-skin="lime"] .lp-post.own{background:var(--accent-2-soft)}
+  html[data-skin="lime"] .lp-by{display:flex;gap:8px;align-items:center;padding:3px 10px 9px;font-size:15px;font-weight:650;color:var(--mute)}
+  html[data-skin="lime"] .lp-by svg{width:17px;height:17px}
+  html[data-skin="lime"] .lp-by button{font-weight:740;color:var(--ink)}
+  html[data-skin="lime"] .lp-by button:hover{text-decoration:underline;text-underline-offset:3px}
+  html[data-skin="lime"] .lp-acts{display:flex;gap:6px;align-items:center;padding:9px 3px 1px}
+  html[data-skin="lime"] .lp-act{position:relative;min-width:44px;height:42px;line-height:1;padding:0 13px;border-radius:var(--r-pill);background:var(--canvas);color:var(--ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;display:inline-flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap}
+  html[data-skin="lime"] .lp-act svg,html[data-skin="lime"] .lp-by svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  html[data-skin="lime"] .lp-act svg{width:20px;height:20px}
+  html[data-skin="lime"] button.lp-act:hover{box-shadow:inset 0 0 0 2px var(--accent-strong)}
+  html[data-skin="lime"] .lp-act.on{background:var(--accent);color:var(--on-accent)}
+  html[data-skin="lime"] .lp-act.on .fill{fill:currentColor}
+  html[data-skin="lime"] .lp-act.still{background:transparent;color:var(--mute);padding:0 9px}
+  html[data-skin="lime"] .lp-acts .grow{flex:1}
+  html[data-skin="lime"] .lp-act[data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:12px;background:var(--block);color:var(--on-block);font-weight:600;pointer-events:none;z-index:5}
+  html[data-skin="lime"] .lp-act[data-tip]:first-child::after{left:0!important;transform:none!important}
+  @media (hover:none){ html[data-skin="lime"] .lp-act[data-tip]::after{display:none!important} }
+  html[data-skin="lime"] .lp-dots{position:relative;align-self:flex-start}
+  html[data-skin="lime"] .lp-dots > .ls-tool{background:transparent;color:var(--mute)}
+  html[data-skin="lime"] .lp-dots > .ls-tool svg{width:24px;height:24px;stroke-width:3}
+  html[data-skin="lime"] .lp-dots > .ls-tool:hover{background:var(--well)}
+  html[data-skin="lime"] .lp-dots .ls-menu{position:absolute;right:0;top:44px;z-index:8}
+  html[data-skin="lime"] .lp-dots .del{color:var(--danger)}
+  html[data-skin="lime"] .lp-replies{display:flex;flex-direction:column;gap:6px;padding:8px 0 0}
+  html[data-skin="lime"] .lp-reply{display:flex;gap:11px;padding:13px 15px;border-radius:16px;background:var(--canvas)}
+  html[data-skin="lime"] .lp-reply .ls-av,html[data-skin="lime"] .lp-answer .ls-av{width:36px;height:36px;font-size:15px}
+  html[data-skin="lime"] .lp-reply > div{flex:1;min-width:0}
+  html[data-skin="lime"] .lp-reply .name{font-size:15.5px;font-weight:760}
+  html[data-skin="lime"] .lp-reply small{font-size:15px;font-weight:560;color:var(--mute);margin-left:7px}
+  html[data-skin="lime"] .lp-reply p{margin:3px 0 0;font-family:var(--font-text);font-weight:var(--text-weight);font-size:16.5px;line-height:1.48;color:var(--ink-2);overflow-wrap:break-word}
+  html[data-skin="lime"] .lp-reply .undo{margin-left:9px;font-size:15px;font-weight:650;color:var(--danger)}
+  html[data-skin="lime"] .lp-reply .undo:hover{text-decoration:underline}
+  html[data-skin="lime"] .lp-reply .heart{align-self:flex-start;display:inline-flex;gap:5px;align-items:center;height:36px;padding:0 9px;border-radius:99px;font-size:15px;font-weight:680;color:var(--mute)}
+  html[data-skin="lime"] .lp-reply .heart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+  html[data-skin="lime"] .lp-reply .heart:hover{background:var(--well)}
+  html[data-skin="lime"] .lp-reply .heart.on{background:var(--accent);color:var(--on-accent)}
+  html[data-skin="lime"] .lp-reply .heart.on svg{fill:currentColor}
+  html[data-skin="lime"] .lp-all{align-self:flex-start;height:36px;padding:0 12px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent-strong);text-decoration-thickness:2px;text-underline-offset:4px}
+  html[data-skin="lime"] .lp-answer{display:flex;gap:9px;align-items:center;padding:8px 8px 8px 12px;border-radius:26px;background:var(--canvas)}
+  html[data-skin="lime"] .lp-answer textarea{flex:1;min-width:0;height:40px;padding:9px 4px;border:0;outline:0;resize:none;background:transparent;font-family:var(--font-text);font-weight:var(--text-weight);font-size:16.5px;line-height:22px;color:var(--ink)}
+  html[data-skin="lime"] .lp-answer textarea::placeholder{color:var(--mute)}
+  html[data-skin="lime"] .lp-answer:focus-within{box-shadow:inset 0 0 0 2px var(--accent-strong)}
+  html[data-skin="lime"] .lp-me{border-radius:var(--r-frame);padding:clamp(18px,1.4vw,26px);background:var(--accent-2);color:var(--on-accent-2)}
+  html[data-skin="lime"] .lp-me h2{margin:14px 0 0;font-family:var(--font-display);font-size:clamp(25px,1vw + 11px,32px);font-weight:830;letter-spacing:-.03em;line-height:1.08}
+  html[data-skin="lime"] .lp-me .place{margin:6px 0 0;font-size:15.5px;font-weight:650}
+  html[data-skin="lime"] .lp-me .bio{margin:12px 0 0;font-family:var(--font-text);font-weight:var(--text-weight);font-size:16.5px;line-height:1.5}
+  html[data-skin="lime"] .lp-me .ls-av{background:color-mix(in srgb,var(--canvas) 55%,transparent);color:inherit}
+  html[data-skin="lime"] .lp-me .ls-btn{margin-top:16px;width:100%;background:color-mix(in srgb,var(--canvas) 55%,transparent);color:inherit}
+  html[data-skin="lime"] .lp-me .ls-btn:hover{background:color-mix(in srgb,var(--canvas) 78%,transparent);transform:none;box-shadow:none}
+  html[data-skin="lime"] .lp-me.wide{display:flex;gap:clamp(16px,1.6vw,28px);align-items:center;flex-wrap:wrap}
+  html[data-skin="lime"] .lp-me.wide > div:nth-child(2){flex:1;min-width:220px}
+  html[data-skin="lime"] .lp-me.wide h2{margin:0;font-size:clamp(30px,1.7vw + 12px,46px)}
+  html[data-skin="lime"] .lp-me.wide .ls-btn{width:auto;margin:0}
+  html[data-skin="lime"] .lp-well{background:var(--well);border-radius:var(--r-frame);padding:clamp(14px,1.1vw,20px)}
+  html[data-skin="lime"] .lp-well h2{margin:2px 4px 12px;font-family:var(--font-display);font-size:clamp(20px,.6vw + 11px,25px);font-weight:820;letter-spacing:-.02em;display:flex;gap:9px;align-items:baseline}
+  html[data-skin="lime"] .lp-well h2 small{font-family:var(--font-ui);font-size:15px;font-weight:650;letter-spacing:0;color:var(--mute)}
+  html[data-skin="lime"] .lp-person{display:flex;gap:12px;align-items:center;width:100%;padding:9px 11px;margin-bottom:6px;border-radius:16px;background:var(--canvas);text-align:left}
+  html[data-skin="lime"] .lp-person:hover{box-shadow:inset 0 0 0 2px var(--accent-strong)}
+  html[data-skin="lime"] .lp-person .ls-av{width:42px;height:42px;font-size:16px}
+  html[data-skin="lime"] .lp-note{padding:14px 18px;border-radius:18px;background:var(--accent-soft);font-size:15px;font-weight:600;line-height:1.45}
+  html[data-skin="lime"] .lp-person b{font-size:16px;font-weight:720;line-height:1.25;min-width:0}
+  html[data-skin="lime"] .lp-person small{display:block;font-size:15px;font-weight:560;color:var(--mute)}
+  html[data-skin="lime"] .lp-well .ls-btn{width:100%;margin-top:6px;background:var(--well-2)}
+  html[data-skin="lime"] .lp-ghost{height:210px;border-radius:var(--r-frame);background:linear-gradient(100deg,var(--well) 40%,var(--well-2) 50%,var(--well) 60%) 0 0/220% 100%;animation:lp-ghost 1.4s linear infinite}
+  @keyframes lp-ghost{to{background-position:-120% 0}}
+  @container posts (max-width:900px){ html[data-skin="lime"] .lp-cols{grid-template-columns:minmax(0,1fr)} }
+  @container posts (max-width:900px){ html[data-skin="lime"] .lp-side{position:static} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-text figure{width:100%;margin-right:0} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-new{padding:9px;gap:10px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-new .say{padding:10px 16px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-link{flex-direction:column} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-link .pic{width:100%;aspect-ratio:1.9} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-link .txt{padding:14px 16px 16px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-act{padding:0 11px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-act .rest{display:none} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-acts{gap:5px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-reply{padding:12px} }
+  @container posts (max-width:560px){ html[data-skin="lime"] .lp-answer .ls-av{display:none} }
+  html[data-skin="lime"] .lp-none{margin:0 4px 10px;font-size:15px;line-height:1.45;color:var(--mute)}
+  html[data-skin="lime"] #board .lp-side{top:0}
+  /* <<< posts page */
 </style>
 <!-- The design is chosen before anything is drawn, so the page never
      flashes in the other one. Not the app's script: the build looks for
@@ -6951,8 +7142,9 @@ function render(){
   if(onPosts){
     document.getElementById("viewtitle").textContent="Posts";
     document.getElementById("lensnote").textContent=
-      "Public — anyone with the address can see this";
+      "Your posts are public. Replies and likes stay among people who are connected";
     board.innerHTML=renderPosts();
+    foldPosts();                 // before it is painted, so nothing jumps
     paintSidebar();
     paintTaskbar();
     return;
@@ -8382,7 +8574,7 @@ function signOut(){
   SYNC.pulledOnce=false; SYNC.pullFailed=false;
   GATE.email=SYNC.session&&SYNC.session.email||GATE.email;
   gateShow(true);
-  POSTS.list=[]; POSTS.profile=null; POSTS.loaded=false; POSTS.err="";
+  POSTS.list=[]; POSTS.profile=null; POSTS.loaded=false; POSTS.err=""; resetSocial();
   if(S.view==="posts") S.view="all";
   SYNC.lastPull="1970-01-01T00:00:00Z";
   keepSession(); paintSync(); render();
@@ -10496,7 +10688,7 @@ function statMilestonesHTML(){
 /* ---- the Today tab ---------------------------------------------------- */
 function stRow(i,what,when){
   var t=(i.title||"").trim()||richToText(i.body||"").trim().slice(0,90)||(i.url||"Untitled");
-  var o=i.origin&&({gmail:"Gmail",writer:"the writing machine",w:"the writing machine",key:"another device",shortcut:"the iPhone",extension:"the extension"}[i.origin]||i.origin);
+  var o=i.origin&&({gmail:"Gmail",posts:"Posts",writer:"the writing machine",w:"the writing machine",key:"another device",shortcut:"the iPhone",extension:"the extension"}[i.origin]||i.origin);
   return '<button class="strow" data-stopen="'+esc(i.id)+'"><span class="stk k-'+addKind(i)+'"></span>'
     +'<span class="stt">'+esc(t)+'</span><span class="stkind">'+esc(what)+'</span><span class="sttime">'+esc(hm(when))+'</span>'
     +'<span class="stsrc">'+(o?'from '+esc(o):'')+'</span></button>';
@@ -14568,8 +14760,7 @@ function loadConnections(force){
     var mates=connAccepted().map(otherSide);
     return Promise.all([
       mates.length
-        ? rest("/posts?select=id,author,body,photos,link,created_at,edited_at"
-               +"&author=in.("+mates.join(",")+")&order=created_at.desc&limit=60")
+        ? getPosts("&author=in.("+mates.join(",")+")&order=created_at.desc&limit=60")
         : [],
       rest("/shares?select=item_id,owner,created_at&viewer=eq."+me),
       rest("/shares?select=item_id,viewer&owner=eq."+me)
@@ -15097,8 +15288,7 @@ function loadPosts(force){
     if(!uid) throw { msg:"could not read your account id from the session" };
     return Promise.all([
       rest("/profiles?select=user_id,handle,display_name,bio,avatar,is_admin&user_id=eq."+uid),
-      rest("/posts?select=id,body,photos,link,created_at,edited_at,pinned&author=eq."+uid
-           +"&order=pinned.desc,created_at.desc")
+      getPosts("&author=eq."+uid+"&order=pinned.desc,created_at.desc")
     ]);
   }).then(function(r){
     POSTS.profile=(r[0]||[])[0]||null;
@@ -15161,6 +15351,13 @@ function publishDraft(d){
     return Promise.all((d.photos||[]).map(function(p,ix){ return uploadPhoto(id,p,ix) }));
   }).then(function(shots){
     var row={ body:sanitizeRich(d.body||"").replace(/<sup>[\s\S]*?<\/sup>/gi,"").replace(/<h3>\s*Χωρίς τίτλο\s*<\/h3>/gi,"<h3></h3>"), photos:shots.filter(Boolean), link:d.link||null };
+    if(SOC.on){
+      var dq=d.quote&&d.quote.text?d.quote:null;
+      row.title=String(d.title||"").trim().slice(0,300)||null;
+      row.quote=dq?{ text:String(dq.text).slice(0,5000), who:String(dq.who||"").slice(0,200), where:String(dq.where||"").slice(0,300), page:String(dq.page||"").slice(0,20) }:null;
+      row.kind=dq?"quote":"note";
+      row.quoted_post=isUuid(d.quoted)?d.quoted:null;
+    }
     if(isNew){
       row.id=id;
       row.author=myUid();
@@ -15194,13 +15391,21 @@ function draftFromItem(i){
   var link=hasLink(i)?{ url:i.url, title:i.title||"", desc:i.desc||"",
                         image:i.image||"", site:i.site||host(i.url) }:null;
   var body=i.body||"";
+  /* A post is a note: its title stays a title, and a quotation keeps who
+     said it. Before posts-social.sql has run there is nowhere to put
+     either, and they go into the words as they always did. */
+  if(SOC.on){
+    var q=i.quote?{ text:richToText(body).trim(), who:i.quote.who||"", where:i.quote.where||"", page:i.quote.page||"" }:null;
+    return { id:"", source:i.id, title:link||q?"":(i.title||""), body:q?"":body, link:link, quote:q, quoted:"",
+             photos:(i.photos||[]).map(function(p){ return {src:p.src,w:p.w,h:p.h} }) };
+  }
   // With a link the title belongs to the card, so printing it twice reads badly
   if(!link&&i.title) body='<strong>'+esc(i.title)+'</strong>'+(body?"<br>"+body:"");
   return { id:"", source:i.id, body:body, link:link,
            photos:(i.photos||[]).map(function(p){ return {src:p.src,w:p.w,h:p.h} }) };
 }
 function draftFromPost(p){
-  return { id:p.id, source:"", body:p.body||"", link:p.link||null,
+  return { id:p.id, source:"", title:p.title||"", quote:p.quote?Object.assign({},p.quote):null, quoted:p.quoted_post||"", body:p.body||"", link:p.link||null,
            photos:(p.photos||[]).map(function(x){ return {src:x.url,w:x.w,h:x.h} }) };
 }
 
@@ -15236,10 +15441,14 @@ function paintComposer(){
   var d=POSTS.draft; if(!d) return;
   var handle=(POSTS.profile&&POSTS.profile.handle)||"";
   psheet.innerHTML=
-     '<div class="phead"><h3>'+(d.id?"Edit post":"New post")+'</h3>'
+     '<div class="phead"><h3>'+(d.id?"Edit post":d.quoted?"Quote this post":"New post")+'</h3>'
     +'<span class="where">'+(handle?"@"+esc(handle):"")+'</span></div>'
-    +'<div class="pbody" id="p-body" contenteditable="true" spellcheck="true" '
-      +'data-ph="Say something."></div>'
+    +(SOC.on&&!d.id&&!d.quoted?'<div class="sttabs"><button type="button" data-pkind="note" class="'+(d.quote?"":"on")+'">Note</button><button type="button" data-pkind="quote" class="'+(d.quote?"on":"")+'">Quote</button></div>':"")
+    +(d.quote?'<textarea class="pin" id="p-qtext" rows="4" maxlength="5000" aria-label="The quote" placeholder="The words, exactly as they were said">'+xs(d.quote.text)+'</textarea>'
+        +'<div class="pqsrc"><input class="pin" id="p-qwho" maxlength="200" aria-label="Who said it" placeholder="Who said it" value="'+xs(d.quote.who)+'"><input class="pin" id="p-qwhere" maxlength="300" aria-label="Where" placeholder="A book, a talk, a page" value="'+xs(d.quote.where)+'"><input class="pin" id="p-qpage" maxlength="20" aria-label="Page" placeholder="Page" value="'+xs(d.quote.page)+'"></div>'
+      :SOC.on&&!d.quoted?'<input class="pin ptitle" id="p-title" maxlength="300" aria-label="Title" placeholder="Title, if it needs one" value="'+xs(d.title)+'">':"")
+    +'<div class="pbody'+(d.quote||d.quoted?" short":"")+'" id="p-body" contenteditable="true" spellcheck="true" '
+      +'data-ph="'+(d.quote||d.quoted?"Your own words about it, if you like":"Say something.")+'"></div>'
     +'<div class="fmtbar" style="position:static;padding:0 0 12px;border:0">'
       +fmtBtn('data-pf="bold"',"bold","Bold  ⌘B")
       +fmtBtn('data-pf="italic"',"italic","Italic  ⌘I")
@@ -15248,9 +15457,10 @@ function paintComposer(){
       +fmtBtn('data-pf="ol"',"ol","Numbered list")
       +fmtBtn('data-pf="h"',"heading","Heading")
       +'<button class="facet fmt" data-pf="img" title="Add an image" style="width:auto;padding:0 10px">⊞</button>'
-      +(d.link?"":'<button class="facet fmt" data-pf="addlink" title="Attach a link" '
+      +(d.link||d.quoted?"":'<button class="facet fmt" data-pf="addlink" title="Attach a link" '
         +'style="width:auto;padding:0 10px">＋⚭</button>')
     +'</div>'
+    + (d.quoted?'<div class="lp-c" style="margin-bottom:12px">'+lpEmbed(d.quoted,true)+'</div>':"")
     + linkCardHTML(d.link,true)
     + photoGridHTML(d.photos||[],true)
     +'<div class="pact">'
@@ -15267,6 +15477,9 @@ function paintComposer(){
 function readComposer(){
   var body=document.getElementById("p-body");
   if(body) POSTS.draft.body=sanitizeRich(body.innerHTML);
+  function v(id){ var e=document.getElementById(id); return e?e.value.trim():"" }
+  if(document.getElementById("p-title")) POSTS.draft.title=v("p-title");
+  if(document.getElementById("p-qtext")&&POSTS.draft.quote) POSTS.draft.quote={ text:v("p-qtext"), who:v("p-qwho"), where:v("p-qwhere"), page:v("p-qpage") };
 }
 function composerError(msg){
   var e=document.getElementById("p-err"); if(e) e.textContent=msg||"";
@@ -15426,6 +15639,11 @@ psheet.addEventListener("click",function(e){
   }
 
   var d=POSTS.draft; if(!d) return;
+  var pk=e.target.closest("[data-pkind]");
+  if(pk){
+    readComposer(); d.quote=pk.dataset.pkind==="quote"?(d.quote||{ text:"", who:"", where:"", page:"" }):null; paintComposer();
+    var qf=document.getElementById(d.quote?"p-qtext":"p-body"); if(qf) qf.focus(); return;
+  }
   var f=e.target.closest("[data-pf]");
   if(f){
     e.preventDefault();
@@ -15444,8 +15662,7 @@ psheet.addEventListener("click",function(e){
           v=(v||"").trim();
           if(!v) return;
           if(!SAFE_HREF.test(v)) return composerError("That doesn't look like a web address");
-          d.link={ url:v, title:host(v)||v, desc:"", image:"", site:host(v) };
-          paintComposer();
+          attachLink(d,v); paintComposer();
         });
       return;
     }
@@ -15491,7 +15708,12 @@ psheet.addEventListener("paste",function(e){
   var html=e.clipboardData.getData("text/html");
   var txt=e.clipboardData.getData("text/plain");
   if(html==null&&txt==null) return;
+  /* a quotation, a title, a name: plain fields paste as they always do */
+  if(!(e.target.closest&&e.target.closest("#p-body"))) return;
   e.preventDefault();
+  /* an address on its own becomes the post's link */
+  var one=(txt||"").trim(), dl=POSTS.draft;
+  if(/^https?:\/\/\S+$/i.test(one)&&!dl.link&&!dl.quoted&&getSelection().isCollapsed){ readComposer(); attachLink(dl,one); paintComposer(); var bb=document.getElementById("p-body"); if(bb) bb.focus(); return }
   var clean=html?sanitizeRich(html):"";
   try{
     if(clean&&richToText(clean).trim()) document.execCommand("insertHTML",false,clean);
@@ -15508,10 +15730,25 @@ psheet.addEventListener("keydown",function(e){
   }
 });
 
+/* A link on a post: its address at once, and the page's own title and
+   picture when they arrive — put into the card alone, so that nothing you
+   are typing is disturbed. */
+function attachLink(d,v){
+  d.link={ url:v, title:host(v)||v, desc:"", image:"", site:host(v) };
+  var it={ id:"", url:v, title:"", titleAuto:true, desc:"", image:"", site:"", logo:"", tags:[], photos:[], checks:[], metaState:null }, tries=0;
+  try{ fetchMeta(it,true) }catch(e){ return }
+  (function look(){
+    if(it.metaState==="loading"||it.metaState===null){ if(tries++<40) setTimeout(look,400); return }
+    if(it.metaState!=="ok"||!d.link||d.link.url!==v) return;
+    d.link.title=it.title||d.link.title; d.link.desc=(it.desc||"").slice(0,300); if(/^https?:/i.test(it.image||"")) d.link.image=it.image; d.link.site=it.site||d.link.site;
+    var card=POSTS.draft===d&&psheet.querySelector(".plink"); if(card) card.outerHTML=linkCardHTML(d.link,true);
+  })();
+}
 function submitComposer(){
   var d=POSTS.draft; if(!d) return;
   readComposer();
-  if(!richToText(d.body).trim()&&!d.link&&!(d.photos||[]).length)
+  if(d.quote&&!d.quote.text) return composerError("The quote itself is missing");
+  if(!richToText(d.body).trim()&&!d.link&&!(d.photos||[]).length&&!d.title&&!d.quote&&!d.quoted)
     return composerError("Nothing to post yet");
   var go=document.getElementById("p-go");
   go.disabled=true; go.textContent=d.id?"Updating…":"Publishing…";
@@ -15555,7 +15792,7 @@ function postCardHTML(p){
       +'<small>'+esc(when.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+(p.edited_at?' · edited':"")+' · anyone with the link</small></div></div>'
     +(p.pinned?'<div class="ppinned" title="Pinned to the top">◆ Pinned</div>':"")
     +'<div class="pfold" data-fold="'+esc(p.id)+'">'
-      +'<div class="ptext">'+sanitizeRich(p.body||"")+'</div>'
+      +'<div class="ptext">'+postLead(p)+sanitizeRich(p.body||"")+'</div>'
       +'<button class="pmore" data-more="'+esc(p.id)+'" aria-label="Show the rest"></button>'
     +'</div>'
     + photoGridHTML(p.photos||[],false)
@@ -15662,7 +15899,7 @@ function renderConnect(){
           +'<b>'+esc(connName(who))+'</b>'
           +'<span class="chandle">'+esc(agoText(new Date(p.created_at).getTime()))+'</span>'
         +'</div>'
-        +'<div class="ptext">'+sanitizeRich(p.body||"")+'</div>'
+        +'<div class="ptext">'+postLead(p)+sanitizeRich(p.body||"")+'</div>'
         +(p.link&&p.link.url
           ? '<a class="clink" href="'+esc(p.link.url)+'" target="_blank" rel="noopener">'
             +esc(p.link.title||p.link.url)+' ↗︎</a>' : "")
@@ -15745,41 +15982,389 @@ function renderPosts(){
     return '<div class="empty"><div class="big">◌</div>Sign in to publish.</div>';
   if(POSTS.err)
     return bar+'<div class="empty"><div class="big">◌</div>'+esc(POSTS.err)+'</div>';
-  if(POSTS.busy&&!POSTS.loaded)
+  if(POSTS.busy&&!POSTS.loaded&&document.documentElement.getAttribute("data-skin")!=="lime")
     return bar+'<div class="empty"><div class="big">◌</div>Loading your posts…</div>';
+  if(document.documentElement.getAttribute("data-skin")==="lime") return renderPostsLime();
   if(!POSTS.list.length)
     return bar+'<div class="empty"><div class="big">◌</div>'
       +'Nothing published yet. Write one here, or press '+POST_ICO+' on any note.</div>';
   setTimeout(unfoldShortPosts,0);
-  if(document.documentElement.getAttribute("data-skin")==="lime") return renderPostsLime(url,p);
   return bar+POSTS.list.map(postCardHTML).join("");
 }
-/* Lime: your page as v2 drew it — who you are, a place to write, your
-   posts as panels — with the people you share with beside it. */
-function renderPostsLime(url,p){
-  var name=(p&&(p.display_name||p.handle))||"You";
-  if(SYNC.session&&!CONN.loaded&&!CONN.busy) loadConnections();
-  var mates=connAccepted(), asking=connIncoming();
-  var side='<aside class="clubside">'
-    +(asking.length?'<div class="cwell"><h2>Asking to connect <small>'+asking.length+'</small></h2>'
-      +asking.slice(0,4).map(function(c){ var w=c.who; return '<div class="cperson">'+avatarOf(w)+'<b>'+esc(connName(w))+'</b></div>' }).join("")
-      +'<button class="btn" data-cgo="connect">Answer →</button></div>':"")
-    +'<div class="cwell"><h2>People <small>'+mates.length+'</small></h2>'
-      +(mates.length?mates.slice(0,8).map(function(c){ var w=c.who; return '<div class="cperson">'+avatarOf(w)+'<b>'+esc(connName(w))+(w&&w.handle?'<small>@'+esc(w.handle)+'</small>':"")+'</b></div>' }).join("")
-        :'<p class="cnone">Nobody yet. Connect with someone to see what they post.</p>')
-      +'<button class="btn sec" data-cgo="connect">Connect →</button></div>'
-    +'</aside>';
-  var main='<div class="clubmain">'
-    +'<div class="cwell cprof"><div class="pav big">'+(p&&p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(name.slice(0,1).toUpperCase()))+'</div>'
-      +'<div class="cpt"><h2>'+esc(name)+'</h2>'
-        +'<p>'+(p&&p.handle?'@'+esc(p.handle):"")+(url?' · <a href="'+esc(url)+'" target="_blank" rel="noopener">your page ↗︎</a>':"")+'</p>'
-        +(p&&p.bio?'<p class="cbio">'+esc(p.bio)+'</p>':"")+'</div>'
-      +'<div class="cpbtns"><button class="btn sec" id="editprof">Profile</button>'+(url?'<button class="btn sec" id="copypub">Copy the address</button>':"")+'</div></div>'
-    +'<div class="cwell cnew"><h2>New post</h2><button class="cnewbox" id="newpost">Say something. Paste a link, add pictures…</button></div>'
-    +POSTS.list.map(postCardHTML).join("")
-    +'</div>';
-  return '<div class="club">'+main+side+'</div>';
+/* =========================================================================
+   POSTS AS A TIMELINE — yours and your connections', in one place.
+
+   A post is a note: a title if it has one, the words, pictures, a link, or
+   a quotation with who said it. Under each: like, reply, repost, quote,
+   save to Everything; and Edit on your own.
+
+   Needs posts-social.sql. Until that has run, SOC.on is false, the page
+   shows posts as before and offers only what works without it. As with
+   Connect, nothing here decides who may do what: the database does.
+   ========================================================================= */
+var SOC={ on:null };
+function resetSocial(){
+  Object.assign(SOC,{ loaded:false, busy:false, at:0, extra:{}, people:{}, passed:[], likes:{}, reposts:{}, replies:{}, rlikes:{},
+    who:"", page:{}, talk:{}, all:{}, open:{}, menu:"", shown:20, words:{}, typing:"", sending:false });
 }
+resetSocial();
+var POST_COLS="id,author,body,photos,link,created_at,edited_at,pinned", POST_MORE=",title,kind,quote,quoted_post";
+function getPosts(tail){
+  if(SOC.on===false) return rest("/posts?select="+POST_COLS+tail);
+  return rest("/posts?select="+POST_COLS+POST_MORE+tail).then(function(r){ SOC.on=true; return r },function(e){
+    if(!/title|kind|quote|column|schema/i.test((e&&e.msg)||"")) throw e;
+    SOC.on=false; return rest("/posts?select="+POST_COLS+tail);
+  });
+}
+function isUuid(x){ return /^[0-9a-f-]{36}$/i.test(String(x||"")) }
+function anyPost(id){
+  function hit(l){ return (l||[]).filter(function(p){ return p.id===id })[0] }
+  return hit(POSTS.list)||hit(CONN.feed)||SOC.extra[id]||hit(SOC.page[SOC.who])||null;
+}
+function profOf(uid){
+  if(uid===myUid()) return POSTS.profile;
+  return connProfile(uid)||SOC.people[uid]||null;
+}
+function getPeople(ids){
+  var want=ids.filter(function(u,ix,a){ return isUuid(u)&&a.indexOf(u)===ix&&!profOf(u) });
+  if(!want.length) return Promise.resolve();
+  return rest("/profiles?select=user_id,handle,display_name,bio,avatar&user_id=in.("+want.slice(0,100).join(",")+")")
+    .then(function(r){ (r||[]).forEach(function(p){ SOC.people[p.user_id]=p }) });
+}
+/* What people have done with these posts. */
+function getSocial(ids){
+  ids=ids.filter(isUuid); if(!SOC.on||!ids.length) return Promise.resolve();
+  var jobs=[]; for(var k=0;k<ids.length;k+=150) jobs.push(ids.slice(k,k+150));
+  return Promise.all(jobs.map(function(j){
+    return rest("/rpc/posts_social",{ method:"POST", body:{ ids:j } }).then(function(d){
+      d=d||{};
+      j.forEach(function(id){ SOC.likes[id]=[]; SOC.reposts[id]=[]; SOC.replies[id]=[] });
+      (d.likes||[]).forEach(function(x){ if(SOC.likes[x[0]]) SOC.likes[x[0]].push(x[1]) });
+      (d.reposts||[]).forEach(function(x){ if(SOC.reposts[x[0]]) SOC.reposts[x[0]].push(x[1]) });
+      (d.replies||[]).forEach(function(x){ if(SOC.replies[x.post_id]){ SOC.replies[x.post_id].push(x); SOC.rlikes[x.id]=[] } });
+      (d.reply_likes||[]).forEach(function(x){ (SOC.rlikes[x[0]]=SOC.rlikes[x[0]]||[]).push(x[1]) });
+      return getPeople((d.replies||[]).map(function(x){ return x.author }));
+    });
+  }));
+}
+/* Posts quoted by these ones, fetched so they can be shown inside. */
+function getQuoted(list){
+  var ids=list.map(function(p){ return p.quoted_post }).filter(function(id,ix,a){ return isUuid(id)&&a.indexOf(id)===ix&&!anyPost(id) });
+  if(!ids.length) return Promise.resolve();
+  return getPosts("&id=in.("+ids.slice(0,80).join(",")+")").then(function(r){
+    (r||[]).forEach(function(p){ SOC.extra[p.id]=p });
+    return getPeople((r||[]).map(function(p){ return p.author }));
+  });
+}
+function loadSocial(force){
+  if(!SYNC.session||SOC.busy||(SOC.loaded&&!force)) return Promise.resolve();
+  SOC.busy=true; SOC.at=Date.now(); var me=myUid();
+  return withFreshSession().then(function(){ return Promise.all([loadPosts(force),loadConnections(force)]) }).then(function(){
+    if(!SOC.on) return;
+    var mates=connAccepted().map(otherSide).filter(isUuid);
+    return (mates.length?rest("/post_reposts?select=post_id,user_id,created_at&user_id=in.("+mates.join(",")+")&order=created_at.desc&limit=60"):Promise.resolve([])).then(function(r){
+      SOC.passed=r||[];
+      var miss=SOC.passed.map(function(x){ return x.post_id }).filter(function(id,ix,a){ return a.indexOf(id)===ix&&!anyPost(id) });
+      return miss.length?getPosts("&id=in.("+miss.join(",")+")"):[];
+    }).then(function(r){
+      (r||[]).forEach(function(p){ SOC.extra[p.id]=p });
+      var all=POSTS.list.concat(CONN.feed,r||[]);
+      return getPeople(all.map(function(p){ return p.author })).then(function(){ return getQuoted(all) })
+        .then(function(){ return getSocial(all.map(function(p){ return p.id })) });
+    });
+  }).catch(function(e){ diagLog("posts: "+((e&&e.msg)||e)) }).then(function(){
+    if(myUid()!==me) return;                 // signed out, or someone else, meanwhile
+    SOC.busy=false; SOC.loaded=true; SOC.at=Date.now(); redrawPosts();
+  });
+}
+/* On opening the page: what is here now, and a fresh look every two minutes. */
+function openPosts(){ SOC.who=""; SOC.menu=""; if(SOC.loaded&&Date.now()-SOC.at>12e4) loadSocial(true) }
+
+/* ---- the timeline: yours, theirs, and what they passed on ---- */
+function timeline(){
+  var me=myUid(), seen={}, out=[];
+  function put(p,at,by){
+    if(!p) return; var o=seen[p.id];
+    if(o){ if(by&&Date.parse(at)>Date.parse(o.at)){ o.at=at; o.by=by } return }
+    out.push(seen[p.id]={ p:p, at:at, by:by||"" });
+  }
+  POSTS.list.forEach(function(p){ if(!p.author) p.author=me; put(p,p.created_at) });
+  CONN.feed.forEach(function(p){ put(p,p.created_at) });
+  SOC.passed.forEach(function(x){ var p=anyPost(x.post_id); if(p&&p.author!==me) put(p,x.created_at,x.user_id) });
+  function top(o){ return o.p.author===me&&o.p.pinned?1:0 }
+  return out.sort(function(a,b){ return top(b)-top(a)||(Date.parse(b.at)||0)-(Date.parse(a.at)||0) });
+}
+/* You take part in a post by someone you are connected to, or one that
+   someone you are connected to passed on. The database says the same. */
+function canJoin(p){
+  if(!SOC.on) return false; if(p.author===myUid()) return true;
+  var mates=connAccepted().map(otherSide);
+  return mates.indexOf(p.author)>=0||SOC.passed.some(function(x){ return x.post_id===p.id&&mates.indexOf(x.user_id)>=0 });
+}
+function personUrl(who){
+  if(!who||!who.handle||location.protocol==="file:") return "";
+  return location.origin+location.pathname.replace(/[^/]*$/,"")+"p/?u="+encodeURIComponent(who.handle);
+}
+function postUrl(p){ var u=personUrl(profOf(p.author||myUid())); return u?u+"&p="+encodeURIComponent(p.id):"" }
+function savedNote(p){ return S.items.filter(function(i){ return i.fromPost===p.id||i.postId===p.id })[0]||null }
+
+/* ---- pieces ---- */
+function xs(v){ return esc(String(v==null?"":v)) }
+function lsvg(d,cls){ return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(cls?' class="'+cls+'"':"")+'>'+d+'</svg>' }
+var LPI={like:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.500 15.4 12 20 12 20z"/>',
+ reply:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.500 19.5l1.4-4.2A7.5 7.5 0 1 1 20 11.500z"/>',
+ repost:'<path d="M4.500 11V9.5a3 3 0 0 1 3-3h11M15.500 3.5l3 3-3 3M19.500 13v1.5a3 3 0 0 1-3 3h-11M8.500 14.5l-3 3 3 3"/>',
+ quote:'<path d="M10 7.500c-2.800.8-4.500 2.800-4.500 5.800v3.200H10v-4.600H7.600M18.500 7.500c-2.800.8-4.500 2.800-4.500 5.800v3.200h4.500v-4.600h-2.400"/>',
+ save:'<path d="M7 4.500h10v15l-5-3.800-5 3.800z"/>',edit:'<path d="M15.600 4.900a2.100 2.100 0 0 1 3 3L9.400 17.100l-4 1 1-4z"/>',dots:'<path d="M6 12h.01M12 12h.01M18 12h.01"/>'};
+function lav(p,cls){ return '<span class="ls-av'+(cls?" "+cls:"")+'" aria-hidden="true">'+(p&&p.avatar?'<img src="'+xs(p.avatar)+'" alt="">':xs(connName(p).slice(0,1).toUpperCase()))+'</span>' }
+function lpWhen(iso){
+  var t=Date.parse(iso); if(!isFinite(t)) return "";
+  if(Date.now()-t<6e4) return "just now";
+  var d=new Date(t), hm=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}), day=Math.round((todayKey()-dayOf(t))/864e5);
+  return day<=0?"today, "+hm:day===1?"yesterday, "+hm:d.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"});
+}
+function lpQuote(q){
+  if(!q||!q.text) return "";
+  var c=[q.who?"<b>"+xs(q.who)+"</b>":"",xs(q.where),q.page?"p. "+xs(q.page):""].filter(Boolean).join(" · ");
+  return '<figure class="lp-quote"><blockquote>'+xs(q.text)+'</blockquote>'+(c?'<figcaption>'+c+'</figcaption>':"")+'</figure>';
+}
+function lpShots(a){
+  a=(a||[]).filter(function(p){ return p&&/^https?:/i.test(p.url||"") }); if(!a.length) return "";
+  return '<div class="lp-shots n'+Math.min(a.length,4)+'">'+a.slice(0,4).map(function(p){
+    return '<figure'+(a.length===1&&+p.w&&+p.h?' style="aspect-ratio:'+Math.min(2.4,Math.max(.5,p.w/p.h)).toFixed(3)+'"':"")+'><img src="'+xs(p.url)+'" alt="" loading="lazy"></figure>' }).join("")+'</div>';
+}
+function lpLink(l){
+  if(!l||!SAFE_HREF.test(l.url||"")) return "";
+  return '<a class="lp-link" href="'+xs(l.url)+'" target="_blank" rel="noopener noreferrer">'+(/^https?:/i.test(l.image||"")?'<span class="pic"><img src="'+xs(l.image)+'" alt="" loading="lazy"></span>':"")
+    +'<span class="txt"><b>'+xs(l.title||l.url)+'</b><small>'+xs(l.site||host(l.url))+'</small></span></a>';
+}
+function lpEmbed(id,still){
+  var p=anyPost(id), t=still?"div":"button";
+  if(!p) return '<div class="lp-embed"><span class="by">'+(SOC.loaded?"This post is gone":"Loading…")+'</span></div>';
+  var w=richToText(sanitizeRich(p.body||"").replace(/<\/(li|h3|blockquote)>/gi,"$& ")).trim()||(p.quote&&p.quote.text?"“"+p.quote.text+"”":""), h=p.title||(p.link&&!w?p.link.title:"");
+  return '<'+t+' class="lp-embed"'+(still?"":' data-lp="goto" data-id="'+xs(p.id)+'"')+'><span class="by">'+lav(profOf(p.author))+'<b>'+xs(connName(profOf(p.author)))+'</b>'+xs(lpWhen(p.created_at))+'</span>'
+    +(h?'<strong>'+xs(h)+'</strong>':"")+(w?'<span class="words">'+xs(w.slice(0,400))+'</span>':"")+'</'+t+'>';
+}
+function lpAct(k,p,label,n,on,rest_){
+  return '<button class="lp-act'+(on?" on":"")+'" data-lp="'+k+'" data-id="'+xs(p.id)+'" aria-label="'+label+(n?", "+n:"")+'"'+(k==="like"||k==="repost"?' aria-pressed="'+!!on+'"':"")+(rest_?"":' data-tip="'+label+'"')+'>'
+    +lsvg(LPI[k],k==="like"||k==="save"?"fill":"")+(n?'<span>'+n+'</span>':"")+(rest_?'<span class="rest">'+rest_+'</span>':"")+'</button>';
+}
+function lpCount(k,label,n){ return n?'<span class="lp-act still" role="img" aria-label="'+label+": "+n+'">'+lsvg(LPI[k])+n+'</span>':"" }
+function lpReplies(p){
+  if(!SOC.talk[p.id]) return "";
+  var me=myUid(), r=SOC.replies[p.id]||[], cut=!SOC.all[p.id]&&r.length>2, id=xs(p.id);
+  return '<div class="lp-replies">'+(cut?'<button class="lp-all" data-lp="all" data-id="'+id+'">See all '+r.length+' replies</button>':"")
+    +(cut?r.slice(-2):r).map(function(x){
+      var l=SOC.rlikes[x.id]||[], on=l.indexOf(me)>=0, w=profOf(x.author);
+      return '<div class="lp-reply">'+lav(w)+'<div><button class="name" data-lp="who" data-id="'+xs(x.author)+'">'+xs(connName(w))+'</button><small>'+xs(lpWhen(x.created_at))+'</small>'
+        +(x.author===me||p.author===me?'<button class="undo" data-lp="unreply" data-id="'+id+'" data-r="'+xs(x.id)+'">Delete</button>':"")
+        +'<p>'+xs(x.body).replace(/\n/g,"<br>")+'</p></div>'
+        +'<button class="heart'+(on?" on":"")+'" data-lp="rlike" data-id="'+id+'" data-r="'+xs(x.id)+'" aria-pressed="'+on+'" aria-label="Like this reply, '+l.length+'">'+lsvg(LPI.like)+(l.length||"")+'</button></div>';
+    }).join("")
+    +(canJoin(p)?'<div class="lp-answer">'+lav(POSTS.profile)+'<textarea rows="1" maxlength="2000" data-answer="'+id+'" aria-label="Your reply" placeholder="Write a reply…">'+xs(SOC.words[p.id]||"")+'</textarea><button class="ls-btn sm" data-lp="send" data-id="'+id+'">Reply</button></div>':"")+'</div>';
+}
+function lpPost(p,by){
+  var me=myUid(), own=p.author===me, join=canJoin(p), who=profOf(p.author), id=xs(p.id), saved=savedNote(p), url=postUrl(p),
+      likes=SOC.likes[p.id]||[], rep=SOC.reposts[p.id]||[], talk=(SOC.replies[p.id]||[]).length, text=sanitizeRich(p.body||"");
+  var menu=(url?'<button data-lp="copy" data-id="'+id+'">Copy link</button>':"")
+    +(own?'<button data-lp="pin" data-id="'+id+'">'+(p.pinned?"Unpin":"Pin to the top")+'</button><button class="del" data-lp="del" data-id="'+id+'">Unpublish</button>':"");
+  return '<article class="lp-post'+(own?" own":"")+'" data-pid="'+id+'">'
+    +(by?'<div class="lp-by">'+lsvg(LPI.repost)+'<span>Reposted by <button data-lp="who" data-id="'+xs(by)+'">'+xs(connName(profOf(by)))+'</button></span></div>':"")
+    +'<div class="lp-panel"><div class="lp-who">'+lav(who)+'<div><button class="name" data-lp="who" data-id="'+xs(p.author)+'">'+xs(connName(who))+'</button><small>'+xs(lpWhen(p.created_at))+(p.edited_at?" · edited":"")+'</small></div>'
+      +(p.pinned&&(own||SOC.who)?'<span class="ls-pill accent">Pinned</span>':"")
+      +(menu?'<span class="lp-dots"><button class="ls-tool" data-lp="menu" data-id="'+id+'" aria-label="More" aria-expanded="'+(SOC.menu===p.id)+'">'+lsvg(LPI.dots)+'</button>'+(SOC.menu===p.id?'<span class="ls-menu">'+menu+'</span>':"")+'</span>':"")+'</div>'
+    +(p.title?'<h2 class="lp-title">'+xs(p.title)+'</h2>':"")
+    +(text?'<div class="lp-fold'+(SOC.open[p.id]?" open":"")+'"><div class="lp-text">'+text+'</div><div class="lp-more"><button class="ls-btn sm" data-lp="more" data-id="'+id+'">More</button></div></div>':"")
+    +lpQuote(p.quote)+lpShots(p.photos)+(p.quoted_post?lpEmbed(p.quoted_post):"")+lpLink(p.link)+'</div>'
+    +'<div class="lp-acts">'
+      +(own?lpCount("like","Likes",likes.length):join?lpAct("like",p,"Like",likes.length,likes.indexOf(me)>=0):"")
+      +(join?lpAct("reply",p,"Reply",talk):"")
+      +(own?lpCount("repost","Reposts",rep.length):join?lpAct("repost",p,"Repost",rep.length,rep.indexOf(me)>=0):"")
+      +(SOC.on?lpAct("quote",p,"Quote"):"")+'<span class="grow"></span>'
+      +lpAct("save",p,saved?"Open it in Everything":"Save to Everything",0,!!saved,saved?"In Everything":"Save to Everything")
+      +(own?lpAct("edit",p,"Edit",0,0,"Edit"):"")
+    +'</div>'+lpReplies(p)+'</article>';
+}
+
+/* ---- the page ---- */
+function lpProfile(p,wide){
+  var me=!p||p.user_id===myUid(), url=personUrl(p);
+  return '<section class="lp-me'+(wide?" wide":"")+'">'+lav(p,"lg")+'<div><h2>'+xs(connName(p))+'</h2><p class="place">'+(p&&p.handle?"@"+xs(p.handle):"")
+      +(url?' · <a href="'+xs(url)+'" target="_blank" rel="noopener" style="color:inherit;text-underline-offset:3px">public page</a>':"")+'</p>'+(p&&p.bio?'<p class="bio">'+xs(p.bio)+'</p>':"")+'</div>'
+    +(me?'<button class="ls-btn" id="editprof">Edit profile</button>':"")+'</section>';
+}
+function renderPostsLime(){
+  if(!SOC.loaded&&!SOC.busy) setTimeout(loadSocial,0);
+  var mates=connAccepted(), asking=connIncoming(), person=SOC.who, list, main;
+  function row(c){ var w=c.who; return '<button class="lp-person" data-lp="who" data-id="'+xs(otherSide(c))+'">'+lav(w)+'<b>'+xs(connName(w))+(w&&w.handle?'<small>@'+xs(w.handle)+'</small>':"")+'</b></button>' }
+  var side='<aside class="lp-side">'+(person?"":lpProfile(POSTS.profile))
+    +(asking.length?'<section class="lp-well"><h2>Asking to connect <small>'+asking.length+'</small></h2>'+asking.slice(0,4).map(row).join("")+'<button class="ls-btn soft" data-cgo="connect">Answer</button></section>':"")
+    +'<section class="lp-well"><h2>People <small>'+(mates.length||"")+'</small></h2>'+(mates.length?mates.slice(0,8).map(row).join(""):'<p class="lp-none">Nobody yet. Connect with someone and their posts appear here.</p>')
+      +'<button class="ls-btn soft" data-cgo="connect">'+(mates.length?"All connections":"Connect with someone")+'</button></section></aside>';
+  if(person){
+    var own=person===myUid(); list=(own?POSTS.list:SOC.page[person]||[]).map(function(p){ return { p:p, by:"" } });
+    main='<div><button class="ls-btn soft" data-lp="feed">← All posts</button></div>'+lpProfile(own?POSTS.profile:profOf(person)||{},true)
+      +(!own&&!SOC.page[person]?'<div class="lp-ghost"></div>':!list.length?'<div class="ls-empty"><h3>No posts yet</h3></div>':"");
+  } else {
+    list=timeline();
+    main='<button class="lp-new" id="newpost">'+lav(POSTS.profile)+'<span class="say">Write something, or paste a link…</span></button>'
+      +(SOC.on===false&&isAdmin()?'<div class="lp-note">Likes, replies, reposts and quotes need one step in Supabase: open POSTS-SOCIAL.html and follow it.</div>':"")
+      +(list.length?"":!SOC.loaded?'<div class="lp-ghost"></div><div class="lp-ghost"></div>':'<div class="ls-empty"><h3>Nothing here yet</h3><p>Write something here, or press Post on any note. Posts from the people you connect with appear here too.</p></div>');
+  }
+  main+=list.slice(0,SOC.shown).map(function(o){ return lpPost(o.p,o.by) }).join("")
+    +(list.length>SOC.shown?'<div style="text-align:center"><button class="ls-btn soft" data-lp="older">Show older posts</button></div>':"");
+  return '<div class="lp"><div class="lp-cols"><div class="lp-main">'+main+'</div>'+side+'</div></div>';
+}
+/* A post folds only if it is taller than the fold. And a reply you were in
+   the middle of keeps the cursor when something redraws the page. */
+function foldPosts(){
+  var max=Math.min(600,window.innerHeight*.72);
+  [].forEach.call(board.querySelectorAll(".lp-fold"),function(f){ f.classList.toggle("long",f.firstChild.scrollHeight>max+4) });
+  if(SOC.typing&&(!document.activeElement||document.activeElement===document.body)){
+    var t=board.querySelector('[data-answer="'+SOC.typing+'"]'); if(t){ t.focus({preventScroll:true}); t.setSelectionRange(t.value.length,t.value.length) }
+  }
+}
+window.addEventListener("resize",function(){ if(S.view==="posts") foldPosts() });
+/* a picture inside a post's words, or the typeface, arriving late */
+board.addEventListener("load",function(e){ if(S.view==="posts"&&e.target.closest&&e.target.closest(".lp-text")) foldPosts() },true);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ if(S.view==="posts") foldPosts() });
+function redrawPosts(){
+  if(S.view!=="posts"||S.q||S.tag) return;
+  var sc=board; while(sc&&sc!==document.body&&!(sc.scrollTop>0)) sc=sc.parentNode;
+  var y=sc&&sc!==document.body?sc.scrollTop:0;
+  board.innerHTML=renderPosts(); foldPosts(); if(y) sc.scrollTop=y;
+}
+function showPerson(uid){
+  if(!isUuid(uid)) return redrawPosts();
+  SOC.who=uid; SOC.menu=""; SOC.shown=20; redrawPosts();
+  var m=board.querySelector(".lp-main"); if(m&&m.scrollIntoView) m.scrollIntoView({block:"start"});
+  if(uid===myUid()) return;
+  withFreshSession().then(function(){ return Promise.all([getPeople([uid]),getPosts("&author=eq."+uid+"&order=pinned.desc,created_at.desc&limit=60")]) }).then(function(r){
+    var l=r[1]||[]; SOC.page[uid]=l;
+    return getQuoted(l).then(function(){ return getSocial(l.map(function(p){ return p.id })) });
+  }).then(redrawPosts,function(e){ SOC.page[uid]=SOC.page[uid]||[]; redrawPosts(); toast((e&&e.msg)||"could not load their posts") });
+}
+
+/* ---- doing things. Shown at once, taken back if the server refuses. ---- */
+function refusal(e,words){ return e&&e.msg&&!/row-level|violates/i.test(e.msg)?e.msg:words }
+function flip(store,key,path,col,after){
+  var me=myUid(), l=store[key]=store[key]||[], on=l.indexOf(me)<0;
+  function set(v){ var at=l.indexOf(me); if(v&&at<0) l.push(me); if(!v&&at>=0) l.splice(at,1) }
+  set(on); redrawPosts();
+  var body={}; body[col]=key;
+  return withFreshSession().then(function(){
+    return on?rest(path,{ method:"POST", prefer:"return=minimal", body:body })
+             :rest(path+"?"+col+"=eq."+key+"&user_id=eq."+me,{ method:"DELETE", prefer:"return=minimal" });
+  }).then(function(){ if(after) after(on) },function(e){
+    if(on&&/duplicate|unique/i.test((e&&e.msg)||"")) return;        // it was already there: nothing to take back
+    set(!on); redrawPosts(); toast(refusal(e,"That did not go through"));
+  });
+}
+function doRepost(id){
+  return flip(SOC.reposts,id,"/post_reposts","post_id",function(on){
+    if(on) toast("Reposted to your connections",function(){ doRepost(id) });
+  });
+}
+function sendReply(id){
+  var v=(SOC.words[id]||"").trim(); if(!v||SOC.sending) return Promise.resolve();
+  SOC.sending=true;
+  return withFreshSession().then(function(){
+    return rest("/post_replies",{ method:"POST", prefer:"return=representation", body:{ post_id:id, body:v.slice(0,2000) } });
+  }).then(function(r){
+    SOC.sending=false; var x=(r||[])[0];
+    if(x){ (SOC.replies[id]=SOC.replies[id]||[]).push(x); SOC.rlikes[x.id]=[] }
+    if((SOC.words[id]||"").trim()===v) SOC.words[id]="";
+    redrawPosts();
+  },function(e){ SOC.sending=false; toast(refusal(e,"Your reply did not go through. It is still in the box")) });
+}
+function dropReply(id,r){
+  askChoice("Delete this reply?","It goes for everyone.",[{label:"Keep it",value:0,kind:"sec"},{label:"Delete",value:1,kind:"dan"}],function(v){
+    if(!v) return;
+    withFreshSession().then(function(){ return rest("/post_replies?id=eq."+r,{ method:"DELETE", prefer:"return=minimal" }) }).then(function(){
+      SOC.replies[id]=(SOC.replies[id]||[]).filter(function(x){ return x.id!==r }); redrawPosts();
+    },function(e){ toast(refusal(e,"could not delete it")) });
+  });
+}
+/* A copy of the post as a note of yours. The words are somebody else's, so
+   none are counted as written by you, and the note says whose they are. */
+function saveFromPost(p){
+  var had=savedNote(p); if(had){ openEditor(had.id); return Promise.resolve() }
+  var who=connName(profOf(p.author)), url=postUrl(p), q=p.quote&&p.quote.text?p.quote:null, l=p.link||{}, now=Date.now();
+  var body=q?xs(q.text).replace(/\n/g,"<br>"):sanitizeRich(p.body||"");
+  if(!q){
+    var inner=p.quoted_post&&anyPost(p.quoted_post);
+    if(inner&&postUrl(inner)) body+=(body?"<br><br>":"")+'About <a href="'+xs(postUrl(inner))+'">a post by '+xs(connName(profOf(inner.author)))+'</a>';
+    if(p.author!==myUid()) body+=(body?"<br><br>":"")+(url?'From <a href="'+xs(url)+'">'+xs(who)+'’s post</a>':'From '+xs(who));
+  }
+  var raw={ id:uid(), title:p.title||l.title||"", body:body, url:SAFE_HREF.test(l.url||"")?l.url:"", desc:l.desc||"", image:l.image||"", site:l.site||"", metaState:l.url?"ok":null,
+    tags:[], origin:"posts", fromPost:p.id, postBy:who.slice(0,80), created:now, modified:now };
+  if(q) raw.quote={ who:q.who||"", where:q.where||"", page:q.page||"" };
+  var it=normalizeItem(raw), shots=(p.photos||[]).slice(0,12);
+  toast("Saving…");
+  return Promise.all(shots.map(function(ph){
+    if(!/^https?:/i.test((ph&&ph.url)||"")) return null;
+    return fetch(ph.url).then(function(r){ if(!r.ok) throw 0; return r.blob() }).then(function(b){ return new File([b],"photo",{type:b.type||"image/jpeg"}) }).catch(function(){ return null });
+  })).then(function(files){ files=files.filter(Boolean); return files.length?readImages(files):[] }).catch(function(){ return [] }).then(function(got){
+    if(savedNote(p)) return;
+    it.photos=got; S.items.unshift(it); try{ primeOwn(it) }catch(e){}
+    save(); paintSidebar(); redrawPosts();
+    var lost=shots.length-got.length;
+    toast("Saved to Everything"+(lost>0?" · "+lost+" picture"+(lost===1?"":"s")+" could not be copied":""));
+  });
+}
+function pinPost(p){
+  var want=!p.pinned;
+  return withFreshSession().then(function(){ return rest("/posts?id=eq."+p.id,{ method:"PATCH", prefer:"return=representation", body:{ pinned:want } }) }).then(function(){
+    p.pinned=want;
+    POSTS.list.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0)||String(b.created_at).localeCompare(String(a.created_at)) });
+    redrawPosts(); toast(want?"Pinned to the top":"Unpinned");
+  }).catch(function(e){ toast((e&&e.msg)||"could not pin that") });
+}
+document.addEventListener("click",function(e){
+  if(S.view!=="posts") return;
+  var b=e.target.closest&&e.target.closest("[data-lp]");
+  if(!b||!board.contains(b)){ if(SOC.menu){ SOC.menu=""; setTimeout(redrawPosts,0) } return }
+  e.preventDefault(); e.stopPropagation();
+  var k=b.dataset.lp, id=b.dataset.id, p=id?anyPost(id):null;
+  if(k!=="menu"&&SOC.menu){ SOC.menu=""; redrawPosts() }
+  if(k==="who") showPerson(id);
+  else if(k==="feed"){ SOC.who=""; SOC.shown=20; redrawPosts() }
+  else if(k==="older"){ SOC.shown+=20; redrawPosts() }
+  else if(k==="menu"){ SOC.menu=SOC.menu===id?"":id; redrawPosts() }
+  else if(k==="more"){ SOC.open[id]=1; b.closest(".lp-fold").classList.add("open") }
+  else if(k==="all"){ SOC.all[id]=1; redrawPosts() }
+  else if(k==="reply"){
+    SOC.talk[id]=!SOC.talk[id]; SOC.typing=""; redrawPosts();
+    var t=SOC.talk[id]&&board.querySelector('[data-answer="'+id+'"]'); if(t) t.focus();
+  }
+  else if(k==="send") sendReply(id);
+  else if(k==="like") flip(SOC.likes,id,"/post_likes","post_id");
+  else if(k==="rlike") flip(SOC.rlikes,b.dataset.r,"/reply_likes","reply_id");
+  else if(k==="repost") doRepost(id);
+  else if(k==="unreply") dropReply(id,b.dataset.r);
+  else if(!p) redrawPosts();
+  else if(k==="quote"){ var d=blankDraft(); d.quoted=p.id; openComposer(d) }
+  else if(k==="save") saveFromPost(p);
+  else if(k==="edit") openComposer(draftFromPost(p));
+  else if(k==="copy"){ copyText(postUrl(p)); toast("Link copied") }
+  else if(k==="pin") pinPost(p);
+  else if(k==="del") askChoice("Unpublish this post?","It disappears for everyone, with its replies. The note it came from is untouched.",[{label:"Keep it",value:0,kind:"sec"},{label:"Unpublish",value:1,kind:"dan"}],function(v){
+    if(v) unpublish(id).then(function(){ redrawPosts(); paintSidebar(); toast("Unpublished") }).catch(function(err){ toast((err&&err.msg)||"could not unpublish") });
+  });
+  else if(k==="goto"){ var el=board.querySelector('[data-pid="'+id+'"]'); if(el) el.scrollIntoView({block:"start",behavior:"smooth"}); else showPerson(p.author) }
+},true);
+board.addEventListener("input",function(e){
+  var t=e.target; if(!t.dataset||!t.dataset.answer) return;
+  SOC.words[t.dataset.answer]=t.value; t.style.height="40px"; t.style.height=Math.min(160,t.scrollHeight)+"px";
+});
+board.addEventListener("focusin",function(e){ if(e.target.dataset&&e.target.dataset.answer) SOC.typing=e.target.dataset.answer });
+document.addEventListener("pointerdown",function(e){ if(SOC.typing&&!(e.target.closest&&e.target.closest("[data-answer]"))) SOC.typing="" },true);
+board.addEventListener("keydown",function(e){
+  var t=e.target; if(!t.dataset||!t.dataset.answer) return;
+  if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){ e.preventDefault(); sendReply(t.dataset.answer) }
+  else if(e.key==="Escape"){ e.stopPropagation(); SOC.typing=""; t.blur() }
+});
+
 /* Measured rather than guessed: a post only keeps its fold if it is actually
    taller than the fold. Otherwise a three-line post would carry a "More"
    button that does nothing. */
@@ -15788,7 +16373,14 @@ function unfoldShortPosts(){
     if(f.scrollHeight<=f.clientHeight+4) f.classList.add("short");
   });
 }
-function blankDraft(){ return { id:"", source:"", body:"", link:null, photos:[] } }
+function blankDraft(){ return { id:"", source:"", title:"", body:"", link:null, photos:[], quote:null, quoted:"" } }
+/* Title and quotation, for the places that show a post plainly: the Classic
+   design and the Connect page. */
+function postLead(p){
+  var q=p.quote;
+  return (p.title?'<h3>'+xs(p.title)+'</h3>':"")
+    +(q&&q.text?'<blockquote>'+xs(q.text).replace(/\n/g,"<br>")+(q.who?"<br>— "+xs([q.who,q.where,q.page?"p. "+q.page:""].filter(Boolean).join(", ")):"")+'</blockquote>':"");
+}
 
 board.addEventListener("click",function(e){
   var cg=e.target.closest("[data-cgo]");
@@ -16969,7 +17561,7 @@ document.querySelector(".sidebar").addEventListener("click",function(e){
     document.getElementById("q").value="";
     /* the shelf shows the books; their names in the sidebar fold away */
     if(S.view==="books"){ var gb=document.getElementById("grp-books"); if(gb){ gb.classList.add("closed"); var cb2=document.querySelector("#nav-books .caret"); if(cb2) cb2.classList.add("closed") } }
-    if(S.view==="posts") loadPosts();
+    if(S.view==="posts"){ loadPosts(); openPosts() }
     if(S.view==="connect") loadConnections();
     if(S.view==="triage") loadTriage();
     render();
@@ -17259,7 +17851,7 @@ document.querySelector(".mobtabs").addEventListener("click",function(e){
     return;
   }
   S.view=v.dataset.view; S.tag=null; S.sel={};
-  if(S.view==="posts") loadPosts();
+  if(S.view==="posts"){ loadPosts(); openPosts() }
   render();
 });
 document.getElementById("q").addEventListener("input",function(e){ S.q=e.target.value; S.sel={}; render() });
@@ -17425,7 +18017,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="158";
+var BUILD="159";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
