@@ -952,9 +952,11 @@
   .egal .photos.n2{height:230px}
   .egal .photos.n3,.egal .photos.nx{height:280px}
   .egal .ph{cursor:zoom-in}
-  .egal .rm{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;
-    background:rgba(26,25,23,.62);color:#fff;font-size:11px;display:grid;place-items:center;
-    line-height:1;opacity:0;transition:opacity .12s;z-index:2}
+  /* Remove: always shown, not only on hover — an iPad has no hover, and a
+     button nobody can see is not a way to do something */
+  .egal .rm{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+    background:rgba(26,25,23,.66);color:#fff;font-size:15px;font-weight:700;display:grid;place-items:center;
+    line-height:1;opacity:.85;transition:opacity .12s,background .12s;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .egal .ph:hover .rm{opacity:1}
   .egal .rm:hover{background:var(--red)}
   .egalbar{display:flex;gap:8px;align-items:center;margin:20px 0 6px;
@@ -6155,7 +6157,7 @@ function photoGrid(item,editable){
     return cell+(p.src
         ? '<img draggable="false" src="'+esc(photoUrl(p))+'" alt="" loading="lazy" decoding="async">'
         : '<div class="phwait" aria-label="loading"></div>')
-      +(editable?'<button class="rm" data-rmimg="'+ix+'" title="Remove">✕</button>':"")+'</div>';
+      +(editable?'<button class="rm" data-rmimg="'+ix+'" title="Remove this picture" aria-label="Remove this picture">✕</button>':"")+'</div>';
   }).join("")+'</div>';
 }
 
@@ -10621,23 +10623,28 @@ function bookParts(tag){
 }
 function partTitle(i,ix){ return (i.title||"").trim()||("Μέρος "+(ix+1)) }
 /* A part's text as blocks: {k:"p"|"h"|"q"|"li"|"oli"|"hr", r:[{t,b,i,u,s}]} */
-function textBlocks(html){
+/* rich: also keep links (h), text colours (c), pictures and centred lines —
+   what Word can show. The book exports leave it off and read as before. */
+function textBlocks(html,rich){
   var root=inertDiv(); root.innerHTML=sanitizeRich(html||"");
   var out=[], cur=[];
   function flush(){
     while(cur.length&&cur[cur.length-1].br) cur.pop();
-    if(cur.some(function(r){ return !r.br&&r.t.trim() })) out.push({k:"p",r:cur});
+    if(cur.some(function(r){ return !r.br&&(r.img||r.t.trim()) })) out.push({k:"p",r:cur});
     cur=[];
   }
+  function href(n){ var h=n.getAttribute("href")||""; if(/^#n:/.test(h)) return noteHref(h.slice(3)); return SAFE_HREF.test(h)?h:"" }
   function runs(node,st,into){
     [].forEach.call(node.childNodes,function(n){
-      if(n.nodeType===3){ if(n.data) into.push({t:n.data.replace(/\s+/g," "),b:st.b,i:st.i,u:st.u,s:st.s}); return }
+      if(n.nodeType===3){ if(n.data) into.push({t:n.data.replace(/\s+/g," "),b:st.b,i:st.i,u:st.u,s:st.s,h:st.h,c:st.c}); return }
       if(n.nodeType!==1) return;
       var t=n.nodeName;
       if(t==="BR"){ into.push({br:true,t:""}); return }
-      if(t==="IMG"||t==="FIGURE") return;
+      if(t==="IMG"){ if(rich&&n.getAttribute("src")) into.push({img:n.getAttribute("src"),t:"",h:st.h}); return }
+      if(t==="FIGURE"||t==="SUP") return;
       runs(n,{ b:st.b||t==="B"||t==="STRONG", i:st.i||t==="I"||t==="EM", u:st.u||t==="U",
-               s:st.s||t==="S"||t==="STRIKE"||t==="DEL" },into);
+               s:st.s||t==="S"||t==="STRIKE"||t==="DEL",
+               h:st.h||(rich&&t==="A"?href(n):""), c:st.c||(rich&&t==="FONT"?textColorOk(n.getAttribute("color")):"") },into);
     });
   }
   var lastBr=false;
@@ -10648,17 +10655,29 @@ function textBlocks(html){
     if(t==="BLOCKQUOTE"){ flush(); var q=[]; runs(n,{},q); out.push({k:"q",r:q}); return }
     if(t==="UL"||t==="OL"){ flush(); [].forEach.call(n.children,function(li,ix){ var r=[]; runs(li,{},r);
       out.push({k:t==="OL"?"oli":"li",n:ix+1,r:r}) }); return }
-    if(t==="FIGURE"||t==="IMG") return;
+    if(t==="FIGURE"||t==="IMG"){
+      if(!rich) return;
+      var im=t==="IMG"?n:n.querySelector("img"); if(!im||!im.getAttribute("src")) return;
+      var a=im.parentNode&&im.parentNode.nodeName==="A"?href(im.parentNode):"";
+      var cap=t==="FIGURE"&&n.querySelector("figcaption")?(n.querySelector("figcaption").textContent||"").trim():"";
+      flush(); out.push({k:"img",r:[{img:im.getAttribute("src"),t:"",h:a}],cap:cap}); return;
+    }
+    if(rich&&t==="CENTER"){ flush(); var cr=[]; runs(n,{},cr); out.push({k:"p",r:cr,center:true}); return }
     if(t==="BR"){
       if(lastBr){ flush(); lastBr=false; return }     // a blank line ends a paragraph
       lastBr=true; cur.push({br:true,t:""}); return;
     }
     lastBr=false;
-    runs(n.nodeType===1?n:{childNodes:[n]},{b:t==="B"||t==="STRONG",i:t==="I"||t==="EM",u:t==="U",s:t==="S"||t==="STRIKE"||t==="DEL"},cur);
+    runs({childNodes:[n]},{},cur);
   });
   flush();
   out.forEach(function(b){ b.r=b.r.filter(function(r,ix,a){ return !(r.br&&(ix===0||ix===a.length-1)) }) });
   return out;
+}
+/* A link to another note, as an address that opens it in Everything. */
+function noteHref(id){
+  var base=location.protocol==="file:"?"https://thisiseverything.eu/":location.origin+location.pathname.replace(/[^/]*$/,"");
+  return id?base+"?open="+encodeURIComponent(id):"";
 }
 function xmlEsc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;") }
 function fileSafe(s){ return String(s).replace(/[\/\\:*?"<>|]+/g,"-").slice(0,80)||"book" }
@@ -10702,35 +10721,71 @@ function download(name,chunks,type){
 }
 
 /* ---- Word ---- */
-function bookDocx(tag,one){
+function bookDocx(tag,one,assets){
   /* one: a single note as an article — its title on top, its text under it,
-     no cover page and no chapter break */
+     no cover page and no chapter break. assets (from noteDocxAssets): its
+     pictures, ready to be packed in. */
+  assets=assets||{ img:{} };
   var parts=one?[one]:bookParts(tag), author=bookAuthor();
-  function runsX(rs){
-    return rs.map(function(r){
-      if(r.br) return '<w:r><w:br/></w:r>';
-      var pr=(r.b?'<w:b/>':'')+(r.i?'<w:i/>':'')+(r.u?'<w:u w:val="single"/>':'')+(r.s?'<w:strike/>':'');
-      return '<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+xmlEsc(r.t)+'</w:t></w:r>';
-    }).join("");
+  var rels=[], media=[], nid=0;
+  function rel(type,target,ext){ var id="rIdX"+(++nid); rels.push('<Relationship Id="'+id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'+type+'" Target="'+xmlEsc(target)+'"'+(ext?' TargetMode="External"':'')+'/>'); return id }
+  function picture(src){
+    var a=assets.img[src]; if(!a) return "";
+    if(!a.rid){ a.name="media/image"+(media.length+1)+"."+a.ext; media.push(a); a.rid=rel("image",a.name) }
+    var maxW=5731510, w=a.w*9525, h=a.h*9525;                  // pixels to EMU; at most the text width
+    if(w>maxW){ h=Math.round(h*maxW/w); w=maxW }
+    var n=media.indexOf(a)+1;
+    return '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+w+'" cy="'+h+'"/><wp:docPr id="'+n+'" name="Picture '+n+'"/>'
+      +'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+      +'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+n+'" name="image'+n+'"/><pic:cNvPicPr/></pic:nvPicPr>'
+      +'<pic:blipFill><a:blip r:embed="'+a.rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+      +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>';
   }
-  function para(style,inner){ return '<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+inner+'</w:p>' }
+  function runsX(rs){
+    var out="", k=0;
+    while(k<rs.length){
+      var r=rs[k];
+      /* consecutive runs under one address become one hyperlink */
+      if(r.h){
+        var h=r.h, inner="";
+        while(k<rs.length&&rs[k].h===h){ inner+=runX(rs[k],true); k++ }
+        out+='<w:hyperlink r:id="'+rel("hyperlink",h,true)+'" w:history="1">'+inner+'</w:hyperlink>';
+        continue;
+      }
+      out+=runX(r,false); k++;
+    }
+    return out;
+  }
+  function runX(r,link){
+    if(r.br) return '<w:r><w:br/></w:r>';
+    if(r.img){ var pic=picture(r.img); return pic?'<w:r>'+pic+'</w:r>':"" }
+    var pr=(link?'<w:rStyle w:val="Hyperlink"/>':'')+(r.b?'<w:b/>':'')+(r.i?'<w:i/>':'')+(r.s?'<w:strike/>':'')
+      +(r.c&&!link?'<w:color w:val="'+r.c.replace("#","").toUpperCase()+'"/>':'')+(r.u&&!link?'<w:u w:val="single"/>':'');
+    return '<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+xmlEsc(r.t)+'</w:t></w:r>';
+  }
+  function para(style,inner,center){ return '<w:p>'+(style||center?'<w:pPr>'+(style?'<w:pStyle w:val="'+style+'"/>':'')+(center?'<w:jc w:val="center"/>':'')+'</w:pPr>':'')+inner+'</w:p>' }
   var body=one?para("ArticleTitle",runsX([{t:(one.title||"").trim()||"Untitled"}]))
-      +(hasLink(one)?para("Source",runsX([{t:one.url}])):"")
+      +(hasLink(one)?para("Source",runsX([{t:one.url,h:SAFE_HREF.test(one.url)?one.url:""}])):"")
+      +(one.photos||[]).filter(function(ph){ return ph&&ph.src&&assets.img[ph.src] }).map(function(ph){ return para("Picture",runsX([{img:ph.src,t:""}])) }).join("")
       +(one.quote&&one.quote.who?para("Source",runsX([{t:"— "+[one.quote.who,one.quote.where,one.quote.page].filter(Boolean).join(", ")}])):"")
     :para("Title",runsX([{t:tag}]))+(author?para("Subtitle",runsX([{t:author}])):"");
   parts.forEach(function(i,ix){
     if(!one) body+=para("Heading1",runsX([{t:partTitle(i,ix)}]));
-    textBlocks(i.body).forEach(function(b){
-      if(b.k==="hr") body+=para("Break",runsX([{t:"*  *  *"}]));
+    textBlocks(i.body,!!one).forEach(function(b){
+      if(b.k==="img"){ var pr=runsX(b.r); if(pr) body+=para("Picture",pr)+(b.cap?para("Caption",runsX([{t:b.cap}])):""); }
+      else if(b.k==="hr") body+=para("Break",runsX([{t:"*  *  *"}]));
       else if(b.k==="h") body+=para("Heading2",runsX(b.r));
       else if(b.k==="q") body+=para("Quote",runsX(b.r));
       else if(b.k==="li") body+=para("ListParagraph",runsX([{t:"•  "}].concat(b.r)));
       else if(b.k==="oli") body+=para("ListParagraph",runsX([{t:b.n+".  "}].concat(b.r)));
-      else body+=para("",runsX(b.r));
+      else body+=para("",runsX(b.r),b.center);
     });
   });
   var W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-  var font='<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia" w:eastAsia="Georgia"/>';
+  var R='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  /* The article names the typeface it was written in; Word uses it where it is installed */
+  var face=one?"Geologica":"Georgia";
+  var font='<w:rFonts w:ascii="'+face+'" w:hAnsi="'+face+'" w:cs="'+face+'" w:eastAsia="'+face+'"/>';
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '+W+'>'
     +'<w:docDefaults><w:rPrDefault><w:rPr>'+font+'<w:sz w:val="24"/><w:lang w:val="el-GR"/></w:rPr></w:rPrDefault>'
     +'<w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
@@ -10743,22 +10798,35 @@ function bookDocx(tag,one){
     +'<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="ArticleTitle"><w:name w:val="Article title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:after="360"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="Source"><w:name w:val="Source"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="240"/></w:pPr><w:rPr><w:i/><w:sz w:val="20"/></w:rPr></w:style>'
+    +'<w:style w:type="paragraph" w:styleId="Picture"><w:name w:val="Picture"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/></w:pPr></w:style>'
+    +'<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:i/><w:sz w:val="20"/></w:rPr></w:style>'
+    +'<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="Break"><w:name w:val="Scene break"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="240"/></w:pPr></w:style>'
     +'</w:styles>';
-  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+' '+R
+    +' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body
     +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  /* the typeface, by name only, with what to use where it is missing */
+  var fontTable=one?'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts '+W+'><w:font w:name="Geologica"><w:altName w:val="Arial"/>'
+    +'<w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font></w:fonts>':"";
   var files=[
     {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
       +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      +'<Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/>'
       +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+      +(fontTable?'<Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>':'')
       +'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
     {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
       +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:"word/_rels/document.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      +(fontTable?'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>':'')
+      +rels.join("")+'</Relationships>'},
     {name:"word/document.xml",data:doc},
     {name:"word/styles.xml",data:styles}
   ];
+  media.forEach(function(m){ files.push({ name:"word/"+m.name, data:m.data }) });
+  if(fontTable) files.push({ name:"word/fontTable.xml", data:fontTable });
   return makeZip(files);
 }
 
@@ -11662,7 +11730,53 @@ function compileOne(i){
 }
 function noteToDocx(i){
   var name=fileSafe((i.title||"").trim()||"Note");
-  if(download(name+".docx",bookDocx(null,i),"application/vnd.openxmlformats-officedocument.wordprocessingml.document")) toast("Saved for Word — "+name+".docx");
+  toast("Making the Word file…");
+  return noteDocxAssets(i).then(function(assets){
+    if(download(name+".docx",bookDocx(null,i,assets),"application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+      toast("Saved for Word — "+name+".docx"+(assets.missed?" · "+assets.missed+" picture"+(assets.missed===1?"":"s")+" could not be included":""));
+  });
+}
+/* Everything the Word file carries besides words: the pictures, as PNG or
+   JPEG at their own size. A picture that cannot be read here (another
+   site that will not share it) is left out and counted.
+
+   The typeface is named, not carried: Geologica where it is installed,
+   and otherwise Word's own choice of a plain sans (Arial, if it asks).
+   A file with a font packed inside opens oddly on some machines and
+   programs; one that only names it opens everywhere. */
+function noteDocxAssets(i){
+  var srcs=[];
+  (i.photos||[]).forEach(function(ph){ if(ph&&ph.src) srcs.push(ph.src) });
+  var root=inertDiv(); root.innerHTML=sanitizeRich(i.body||"");
+  [].forEach.call(root.querySelectorAll("img[src]"),function(im){ srcs.push(im.getAttribute("src")) });
+  srcs=srcs.filter(function(s,ix,a){ return a.indexOf(s)===ix });
+  var assets={ img:{}, missed:0 };
+  return Promise.all(srcs.map(function(src){
+    return docxPicture(src).then(function(p){ if(p) assets.img[src]=p; else assets.missed++ });
+  })).then(function(){ return assets });
+}
+function docxPicture(src){
+  return new Promise(function(res){
+    var img=new Image(), done=false;
+    function fin(v){ if(!done){ done=true; res(v) } }
+    setTimeout(function(){ fin(null) },8000);
+    if(!/^data:/.test(src)) img.crossOrigin="anonymous";
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth, h=img.naturalHeight; if(!w||!h) return fin(null);
+        var sc=Math.min(1,2000/Math.max(w,h)), cv=document.createElement("canvas");
+        cv.width=Math.round(w*sc); cv.height=Math.round(h*sc);
+        var cx=cv.getContext("2d"); cx.drawImage(img,0,0,cv.width,cv.height);
+        var png=/^data:image\/(png|gif)/.test(src)||/\.(png|gif)(\?|$)/i.test(src);
+        cv.toBlob(function(bl){
+          if(!bl) return fin(null);
+          bl.arrayBuffer().then(function(buf){ fin({ data:new Uint8Array(buf), ext:png?"png":"jpeg", w:Math.round(w*Math.min(1,600/w)), h:Math.round(h*Math.min(1,600/w)) }) },function(){ fin(null) });
+        },png?"image/png":"image/jpeg",0.9);
+      }catch(e){ fin(null) }                 // another site's picture that will not be read here
+    };
+    img.onerror=function(){ fin(null) };
+    img.src=src;
+  });
 }
 function duplicateNote(i){
   var c=JSON.parse(JSON.stringify(i)), now=Date.now();
@@ -17311,7 +17425,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="157";
+var BUILD="158";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
