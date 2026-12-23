@@ -9455,7 +9455,9 @@ function compileEntry(i){
    Order comes from visible() either way, so the compiled document reads
    in the order the page reads, not the order things happened to be
    ticked. */
+var COMPILE_ONE=null;     // a single note, compiled from its own sheet
 function compileList(){
+  if(COMPILE_ONE) return [COMPILE_ONE];
   var sel=S.sel&&Object.keys(S.sel).length?S.sel:null;
   return visible().filter(function(i){
     if(sel&&!sel[i.id]) return false;
@@ -9472,6 +9474,7 @@ function compileBody(list){
   return list.map(function(i){ return compileEntry(i) }).join("<br><br>");
 }
 function compileTitle(){
+  if(COMPILE_ONE) return (COMPILE_ONE.title||"").trim()||"Untitled";
   var lens=(LENS[S.view]||LENS.all).title;
   var scope=S.q?'"'+S.q+'"':(S.tag?"#"+S.tag:lens);
   var when=new Date().toLocaleDateString([], {day:"numeric",month:"long",year:"numeric"});
@@ -10699,8 +10702,10 @@ function download(name,chunks,type){
 }
 
 /* ---- Word ---- */
-function bookDocx(tag){
-  var parts=bookParts(tag), author=bookAuthor();
+function bookDocx(tag,one){
+  /* one: a single note as an article — its title on top, its text under it,
+     no cover page and no chapter break */
+  var parts=one?[one]:bookParts(tag), author=bookAuthor();
   function runsX(rs){
     return rs.map(function(r){
       if(r.br) return '<w:r><w:br/></w:r>';
@@ -10709,9 +10714,12 @@ function bookDocx(tag){
     }).join("");
   }
   function para(style,inner){ return '<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+inner+'</w:p>' }
-  var body=para("Title",runsX([{t:tag}]))+(author?para("Subtitle",runsX([{t:author}])):"");
+  var body=one?para("ArticleTitle",runsX([{t:(one.title||"").trim()||"Untitled"}]))
+      +(hasLink(one)?para("Source",runsX([{t:one.url}])):"")
+      +(one.quote&&one.quote.who?para("Source",runsX([{t:"— "+[one.quote.who,one.quote.where,one.quote.page].filter(Boolean).join(", ")}])):"")
+    :para("Title",runsX([{t:tag}]))+(author?para("Subtitle",runsX([{t:author}])):"");
   parts.forEach(function(i,ix){
-    body+=para("Heading1",runsX([{t:partTitle(i,ix)}]));
+    if(!one) body+=para("Heading1",runsX([{t:partTitle(i,ix)}]));
     textBlocks(i.body).forEach(function(b){
       if(b.k==="hr") body+=para("Break",runsX([{t:"*  *  *"}]));
       else if(b.k==="h") body+=para("Heading2",runsX(b.r));
@@ -10733,6 +10741,8 @@ function bookDocx(tag){
     +'<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="720" w:right="720"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:style>'
+    +'<w:style w:type="paragraph" w:styleId="ArticleTitle"><w:name w:val="Article title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:after="360"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>'
+    +'<w:style w:type="paragraph" w:styleId="Source"><w:name w:val="Source"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="0" w:after="240"/></w:pPr><w:rPr><w:i/><w:sz w:val="20"/></w:rPr></w:style>'
     +'<w:style w:type="paragraph" w:styleId="Break"><w:name w:val="Scene break"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="240"/></w:pPr></w:style>'
     +'</w:styles>';
   var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body
@@ -11166,8 +11176,18 @@ function compileIntoIssue(){
     return toast("γράμμα "+target.issue.n+" is open — close it first");
   var add=inertDiv(); add.innerHTML=sanitizeRich(compileBody(list));
   var parts=issueSections(target.body);
-  var sec=parts.filter(function(p){ return p.head!==null&&isLinksHead(p.head) })[0];
-  if(!sec){
+  var article=COMPILE_ONE&&!hasLink(COMPILE_ONE);
+  var sec=article?null:parts.filter(function(p){ return p.head!==null&&isLinksHead(p.head) })[0];
+  if(article){
+    /* one note of your own is a piece, not a link: it goes at the end of
+       the issue, under its own title */
+    var hh=add.querySelector("h3"); if(!hh&&(COMPILE_ONE.title||"").trim()){ hh=document.createElement("h3"); hh.textContent=COMPILE_ONE.title.trim(); add.insertBefore(hh,add.firstChild) }
+    sec={ head:hh?hh.textContent:"", nodes:[] };
+    var last=parts[parts.length-1]; while(last.nodes.length>1&&last.nodes[last.nodes.length-1].nodeName==="BR") last.nodes.pop();
+    parts.push(sec);
+  }
+  if(article){}
+  else if(!sec){
     var h=document.createElement("h3"); h.textContent="τα λινξ της εβδομάδας";
     sec={head:h.textContent,nodes:[h]};
     parts.splice(1,0,sec);
@@ -11619,6 +11639,42 @@ function showIssuePreview(item){
       toast(ok?"Copied — in Mailchimp: Code your own → Paste in code":"Couldn't copy — try again") });
     else box.classList.remove("on");
   };
+}
+
+/* ---- one note, from its own sheet -------------------------------------
+   The same three ways out as Compile on a page — a Word document, the
+   newsletter, a new note — for the note in front of you. The Word file is
+   a real .docx, the note as an article: its title, then its paragraphs,
+   headings, quotations, lists, bold and italics. */
+function compileOne(i){
+  if(!i) return;
+  var li=latestIssue();
+  var ch=[{label:"Word document",value:"docx"}];
+  if(li) ch.push({label:"Into γράμμα "+issueNo(li),value:"issue",kind:"sec"});
+  ch.push({label:"Duplicate as a new note",value:"dup",kind:"sec"},{label:"Cancel",value:null,kind:"sec"});
+  askChoice("Compile “"+(((i.title||"").trim())||"this note").slice(0,60)+"”",
+    "A Word document of this note alone"+(li?", added to the end of γράμμα "+esc(issueNo(li))+(hasLink(i)?"’s links":" as a piece of its own"):"")
+    +", or a copy of it as a new note to work on.",ch,function(v){
+      if(v==="docx") noteToDocx(i);
+      else if(v==="issue"){ close(); COMPILE_ONE=i; try{ compileIntoIssue() }finally{ COMPILE_ONE=null } }
+      else if(v==="dup") duplicateNote(i);
+    });
+}
+function noteToDocx(i){
+  var name=fileSafe((i.title||"").trim()||"Note");
+  if(download(name+".docx",bookDocx(null,i),"application/vnd.openxmlformats-officedocument.wordprocessingml.document")) toast("Saved for Word — "+name+".docx");
+}
+function duplicateNote(i){
+  var c=JSON.parse(JSON.stringify(i)), now=Date.now();
+  ["no","pins","postId","gcal","ext","repOf","completedAt","ed","edm","issue","book","stats"].forEach(function(k){ delete c[k] });
+  c.id=uid(); c.created=now; c.modified=now; c.done=false; c.pin=false;
+  c.title=((i.title||"").trim()?i.title.trim()+" (copy)":"");
+  var nc=normalizeItem(c); if(!nc) return;
+  try{ primeOwn(nc) }catch(e){}           // copied, not written: no words counted
+  S.items.unshift(nc); save();
+  close(); render();
+  toast("Copied as a new note");
+  setTimeout(function(){ openEditor(nc.id) },120);
 }
 
 function compileToDoc(){
@@ -12419,6 +12475,7 @@ function openEditor(id){
         +'<span class="fi">⇱</span>Pop out</button>'
       +'<button class="facet" id="e-hist"><span class="fi">⟲</span>History</button>'
       +'<button class="facet" id="e-share"><span class="fi">⇄</span>Share</button>'
+      +(i.issue||isSys(i)?'':'<button class="facet" id="e-compile" title="This note as a Word document, into the newsletter, or as a copy"><span class="fi">⇥</span>Compile</button>')
       +'<button class="facet'+(i.postId?" on":"")+'" id="e-post"><span class="fi">'+POST_ICO+'</span>'
         +(i.postId?"Posted":"Post")+'</button>'
     +'</div>'
@@ -13274,6 +13331,10 @@ function openEditor(id){
     if(!CONN.loaded) loadConnections().then(paintShare);
   });
 
+  if(q("#e-compile")) q("#e-compile").addEventListener("click",function(){
+    applyEdits(true);
+    compileOne(byId(id));
+  });
   q("#e-hist").addEventListener("click",function(){
     shareBox.setAttribute("hidden",""); q("#e-share").classList.remove("on");
     var showing=!histBox.hasAttribute("hidden");
@@ -17250,7 +17311,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="156";
+var BUILD="157";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
