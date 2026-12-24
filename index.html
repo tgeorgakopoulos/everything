@@ -9036,6 +9036,7 @@ function pullChanges(){
     SYNC.pullFailed=false;
     if(first) releaseCatchup(false);
     if(WC_FRESH) WC_FRESH=false;           // the library has arrived; from here on, arrivals are writing
+    if(first) sendMyStats();               // words counted just before the app was last closed
     /* The boot call to hydratePhotos ran before the session was restored, so
        its server fallback could not have asked for anything. Now that we are
        signed in, give any picture this browser is missing one more chance —
@@ -9204,6 +9205,7 @@ function applyIncoming(rows){
        path had its own write and went round every one of them. Now it does
        not: the failure is reported, and the alarm below refuses to let a
        failed write become a deletion. */
+    try{ arrivalsNoted() }catch(e){}
     try{
       writeItems();          // slims the photographs out, unlike the old line
       if(SAVE_BROKEN){ SAVE_BROKEN=false; paintDanger(); toast("Saving is working again") }
@@ -9356,7 +9358,7 @@ function normalizeItem(o){
         var nn={}, cnt=0;
         Object.keys(dd.n).forEach(function(id){
           var v=dd.n[id];
-          if(cnt<500&&/^[A-Za-z0-9_-]{1,64}$/.test(id)&&Array.isArray(v)){ nn[id]=[parseInt(v[0],10)||0,parseInt(v[1],10)||0]; cnt++ }
+          if(cnt<500&&/^[A-Za-z0-9_-]{1,64}$/.test(id)&&Array.isArray(v)){ nn[id]=[parseInt(v[0],10)||0,parseInt(v[1],10)||0]; if(v[2]>=0&&v[3]>v[2]) nn[id].push(Math.round(v[2]),Math.round(v[3])); cnt++ }
         });
         if(cnt) days[k].n=nn;
       }
@@ -10006,10 +10008,12 @@ function wordsOf(i){
 }
 function kindOf(i){ return i.issue?"newsletter":hasLink(i)?"links":hasAction(i)?"tasks":"notes" }
 /* Into this device's record, on that day: the total, each tag, the kind. */
-/* And note by note: day.n[noteId] = [typed here, arrived here]. That is
-   what the day's report reads, and what lets a word that two devices both
-   counted as arriving be counted once. */
-function recordWords(dayKey,d,i,src){
+/* And note by note: day.n[noteId] = [typed here, arrived here, from, to].
+   From and to say which versions of the note the arrived words lie between
+   (its own "modified" times). Two devices that saw the same writing arrive
+   can then be told apart from two that saw different parts of it — see
+   arrivalShares. */
+function recordWords(dayKey,d,i,src,from,to){
   var st=myStats(), day=st.stats.days[dayKey]||(st.stats.days[dayKey]={w:0,b:{},c:{}});
   day.c=day.c||{};
   day.w+=d;
@@ -10019,6 +10023,7 @@ function recordWords(dayKey,d,i,src){
     day.n=day.n||{};
     var e=day.n[i.id]||(day.n[i.id]=[0,0]);
     e[src==="a"?1:0]+=d;
+    if(src==="a"&&to>from&&(e.length>2||e[1]===d)){ e[2]=e.length>2?Math.min(e[2],from):from; e[3]=e.length>3?Math.max(e[3],to):to }
   }
   st.stats.dev=deviceLabel();
   st.modified=Date.now();
@@ -10033,8 +10038,14 @@ function deviceLabel(){
 }
 /* Words that arrive already written — from the extension, the writing
    machine, the phone — are yours too, and count on the day they were
-   written. Exactly one device counts them, or every device would: the
-   one with the first name among those that have kept a record lately.
+   written. Every device writes down what it saw arrive, and they are added
+   up without counting anything twice (arrivalShares).
+
+   It used to be one device's job, chosen by a rule. If that device was
+   asleep the others showed nothing; it filed the words under its own name;
+   and it did not send its count on until something was next edited there.
+   So the M6 showed 1,114 of 2,748 words, and said the M1 had written them.
+
    A device starting from nothing counts none of what it first receives:
    that is the library arriving, not writing. */
 var WC_FRESH=null;
@@ -10136,18 +10147,20 @@ function showDay(k){
     return '<div class="dayrow'+(e.excluded?" off":"")+'">'
       +'<div class="dayw">'+fmtN(e.total)+'</div>'
       +'<div class="dayn">'+(it?'<button class="daylink" data-dayopen="'+esc(e.id)+'">'+esc(name)+'</button>':esc(name))
-        +'<span>'+esc(e.by.join(" · "))+(e.dup?' · counted twice on arrival, kept once':"")+'</span></div>'
+        +'<span>'+esc(e.by.join(" · "))+'</span></div>'
       +'<button class="btn sec daytog" data-dayx="'+esc(e.id)+'">'+(e.excluded?"Count it":"Don't count")+'</button>'
       +'</div>';
   }).join("");
-  var dev=r.devices.map(function(d){
-    return esc(d.name)+': '+fmtN(d.w)
-      +(d.arrived?' <button class="daylink devarr" data-noarr="'+esc(d.id)+'">'+(d.noarr?"count its arrivals again":"don't count what arrived on it")+'</button>':"");
-  }).join(" · ");
+  /* where the words were written: typed on a device of this app, or
+     arrived from the writing machine, the extension, the phone */
+  var dev=r.devices.filter(function(d){ return d.typed>0||d.noarr }).map(function(d){
+    return esc(d.name)+': '+fmtN(d.typed)
+      +(d.noarr?' <button class="daylink devarr" data-noarr="'+esc(d.id)+'">count its arrivals again</button>':"");
+  }).concat(Object.keys(r.places).sort(function(a,b){ return r.places[b]-r.places[a] }).map(function(p){ return esc(p)+': '+fmtN(r.places[p]) })).join(" · ");
   var noted=r.notes.reduce(function(a,e){ return a+(e.excluded?0:e.total) },0);
   var before=r.devices.reduce(function(a,d){ return a+d.w },0)-r.notes.reduce(function(a,e){ return a+e.typed+e.arrived+e.dup },0);
   askbox.innerHTML='<h3>'+esc(nice)+' — '+fmtN(tot)+' words</h3>'
-    +'<p class="dayhint">'+(dev?"By device: "+dev+". ":"")+'<button class="daylink" id="day-name">Name this device</button></p>'
+    +'<p class="dayhint">'+(dev?"Written on: "+dev+". ":"")+'<button class="daylink" id="day-name">Name this device</button></p>'
     +(rows?'<div class="dayrows">'+rows+'</div>':'<p class="dayhint">No notes recorded one by one for this day.</p>')
     +(before>0?'<p class="dayhint">'+fmtN(before)+' words were counted before notes were recorded one by one (version 102), so only the devices\' totals are known for them. Use “Correct the total” for those.</p>':"")
     +'<div class="askrow"><button class="btn sec" id="day-fix" style="margin-right:auto">Correct the total…</button>'
@@ -10195,16 +10208,54 @@ function toggleDayExclusion(k,id){
   }
   save(); paintWordsToday();
 }
-function countsArrivals(){
-  var me="stats-"+DEVICE_ID, now=Date.now();
-  /* Every device must reach the same answer from the same records, so this
-     device's own record is judged by the same 14-day rule as the others'.
-     It used to count itself in regardless — so a device whose record had
-     gone quiet, and had the first name, counted arrivals while the others,
-     having dropped it, picked someone else too. */
-  var ids=S.items.filter(function(i){ return i.stats&&(now-(i.modified||0))<14*864e5 }).map(function(i){ return i.id });
-  if(!ids.length) return true;
-  return ids.sort()[0]===me;
+var ARRIVED=false, ARR_TIMER=null;
+/* After words arrived: remember what each note now holds, and send this
+   device's record on. Not at once — every device has counted for itself, and
+   a record sent after each line of a long evening would be a lot of traffic. */
+function arrivalsNoted(){
+  if(!ARRIVED) return; ARRIVED=false; saveWC();
+  if(!ARR_TIMER) ARR_TIMER=setTimeout(function(){ ARR_TIMER=null; sendMyStats() },3e5);
+}
+function sendMyStats(){
+  var id="stats-"+DEVICE_ID, st=byId(id);
+  if(st&&SYNC.shadow[id]!==sig(st)){ SYNC.queue[id]="put"; schedulePush() }
+}
+/* Where words that arrived were written, as far as the note can tell. */
+var ARRIVED_FROM={writer:"Writing machine",w:"Writing machine",gmail:"Gmail",key:"iPhone Shortcut",shortcut:"iPhone Shortcut",extension:"Chrome extension"};
+function writtenOn(i,isNew){ return !i?"Outside the app":ARRIVED_FROM[i.origin]||(i.origin?String(i.origin).slice(0,40):isNew?"Chrome extension":"Outside the app") }
+/* How many of the words each device saw arrive are to be counted.
+
+   Each entry covers a stretch of a note's life, from one version to
+   another. The shortest stretches are the most exact and are taken first;
+   a longer one, from a device that was asleep and saw it all at once, adds
+   only what the shorter ones inside it do not already account for. The
+   answer comes from the records alone, so every device gets the same one:
+   { day: { note: words } }. */
+function arrivalShares(){
+  var per={}, out={};
+  S.items.forEach(function(st){
+    if(!st.stats||st.stats.noarr) return;
+    Object.keys(st.stats.days).forEach(function(k){
+      var n=st.stats.days[k].n; if(!n) return;
+      Object.keys(n).forEach(function(id){
+        var v=n[id]; if(!v[1]) return;
+        var old=!(v[3]>v[2]), a=v[2], b=v[3];
+        if(old){ a=new Date(k+"T00:00:00").getTime(); b=a+864e5 }      // written before stretches were kept: the whole day
+        (per[id]=per[id]||[]).push({ a:a, b:b, d:v[1], k:k, dev:st.id, old:old });
+      });
+    });
+  });
+  Object.keys(per).forEach(function(id){
+    var got=[];
+    per[id].sort(function(x,y){ return (x.b-x.a)-(y.b-y.a)||y.d-x.d||(x.dev<y.dev?-1:1) }).forEach(function(e){
+      var had=0; got.forEach(function(g){ if(g.dev!==e.dev&&g.a<e.b&&e.a<g.b) had+=g.d });
+      var add=Math.max(0,e.d-had); if(!add) return;
+      got.push({ a:e.a, b:e.b, d:add, dev:e.dev });
+      var o=(out[e.k]=out[e.k]||{}), x=o[id]||(o[id]={ w:0, old:0, from:0 });
+      x.w+=add; if(e.old) x.old+=add; if(!x.from||e.a<x.from) x.from=e.a;
+    });
+  });
+  return out;
 }
 function fromElsewhere(i){ return !(i.ed&&i.edm===i.modified) }
 function noteArrival(i){
@@ -10216,11 +10267,12 @@ function noteArrival(i){
      writing — counting it filed whole old notes as written today, or on
      the day they were last touched months ago. */
   var recent=(Date.now()-(i.modified||0))<2*864e5;
-  if(!WC_FRESH&&recent&&fromElsewhere(i)&&countsArrivals()){
+  if(!WC_FRESH&&recent&&fromElsewhere(i)){
     var d=n-(c?c.n:0);
     if(d>0){                       // added; what was deleted there is not subtracted
       var when=new Date(i.modified||Date.now()), pad=function(x){ return (x<10?"0":"")+x };
-      recordWords(when.getFullYear()+"-"+pad(when.getMonth()+1)+"-"+pad(when.getDate()),d,i,"a");
+      recordWords(when.getFullYear()+"-"+pad(when.getMonth()+1)+"-"+pad(when.getDate()),d,i,"a",c?c.m||0:Math.min(i.created||0,(i.modified||0)-1),i.modified||0);
+      ARRIVED=true;
     }
   }
   WC[i.id]={ n:n, m:i.modified||0 };
@@ -10304,8 +10356,9 @@ function allDays(){
   /* Then take off, day by day, what must not be in it: a note's arrival
      counted by more than one device (it counts once, the largest), and any
      note you said not to count. */
+  var shares=arrivalShares();
   Object.keys(out).forEach(function(k){
-    var r=dayNotes(k), off={};
+    var r=dayNotes(k,shares), off={};
     r.notes.forEach(function(e){
       var less=e.excluded?e.total+e.dup:e.dup;
       if(less>0) off[e.id]=less;
@@ -10323,36 +10376,36 @@ function allDays(){
 }
 /* One day, note by note, across every device: what each typed into it and
    what arrived, counted once. */
-function dayNotes(k){
-  var per={}, devices=[], excluded={};
+function dayNotes(k,shares){
+  var per={}, devices=[], excluded={}, got=(shares||arrivalShares())[k]||{}, places={};
   S.items.forEach(function(st){
     if(!st.stats) return;
     var day=st.stats.days[k]; if(!day) return;
     var me=st.id==="stats-"+DEVICE_ID, name=(st.stats.dev||"another device")+(me?" (this one)":"");
-    var noarr=!!st.stats.noarr;
-    devices.push({ id:st.id, name:name, w:day.w||0, me:me, noarr:noarr, arrived:0 });
+    var noarr=!!st.stats.noarr, dv={ id:st.id, name:name, w:day.w||0, me:me, noarr:noarr, arrived:0, typed:0 };
+    devices.push(dv);
     Object.keys(day.x||{}).forEach(function(id){ excluded[id]=1 });
     Object.keys(day.n||{}).forEach(function(id){
-      var e=per[id]||(per[id]={ id:id, typed:0, arrived:[], by:[] });
-      var v=day.n[id];
-      if(v[0]){ e.typed+=v[0]; e.by.push(name+": typed "+v[0]) }
-      if(v[1]){
-        devices[devices.length-1].arrived+=v[1];
-        /* a device whose arrivals you said not to count: they stay in its
-           record but are taken off every total */
-        if(noarr){ e.drop=(e.drop||0)+v[1]; e.by.push(name+": arrived "+v[1]+" (not counted)") }
-        else { e.arrived.push(v[1]); e.by.push(name+": arrived "+v[1]) }
-      }
+      var e=per[id]||(per[id]={ id:id, typed:0, raw:0, by:[] }), v=day.n[id];
+      if(v[0]){ e.typed+=v[0]; e.by.push(name+": typed "+fmtN(v[0])) }
+      if(v[1]){ e.raw+=v[1]; dv.arrived+=v[1] }
     });
+    dv.typed=dv.w-dv.arrived;
   });
   var notes=Object.keys(per).map(function(id){
-    var e=per[id], sumArr=e.arrived.reduce(function(a,b){ return a+b },0);
-    /* Words typed into a note on one device and "arriving" on another the
-       same day are the same words: the typing counts, the arrival does not. */
-    var arr=e.typed?0:(e.arrived.length?Math.max.apply(null,e.arrived):0);
-    return { id:id, typed:e.typed, arrived:arr, dup:sumArr-arr+(e.drop||0), total:e.typed+arr, by:e.by, excluded:!!excluded[id] };
+    var e=per[id], g=got[id], it=byId(id);
+    /* Records from before stretches were kept could not tell typing on one
+       device from the same words arriving on another: there, as then, the
+       typing counts and the arrival does not. */
+    var arr=g?Math.max(0,g.w-(e.typed?g.old:0)):0;
+    if(arr){
+      var from=writtenOn(it,!!(it&&g.from<=(it.created||0)+1000));
+      e.by.push(from+": "+fmtN(arr));
+      if(!excluded[id]) places[from]=(places[from]||0)+arr;
+    }
+    return { id:id, typed:e.typed, arrived:arr, dup:e.raw-arr, total:e.typed+arr, by:e.by, excluded:!!excluded[id] };
   }).sort(function(a,b){ return b.total-a.total });
-  return { notes:notes, devices:devices };
+  return { notes:notes, devices:devices, places:places };
 }
 function isoDaysBack(n){
   var d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n);
@@ -18017,7 +18070,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="159";
+var BUILD="160";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
