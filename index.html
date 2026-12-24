@@ -2552,7 +2552,17 @@
   .sttip .k-notes i{background:var(--surface)!important}
   .sttip .sttot{border-top:1px solid rgba(255,255,255,.2);margin-top:6px;padding-top:6px;font-weight:650}
   .stact{margin-top:-10px}
-  .stmore{margin:-14px 0 8px;font-size:15px}
+  .stmore{margin:-14px 0 8px;font-size:15px} .stmore .stfix{font-size:15px;color:var(--muted)}
+  /* the ten best days: fixed columns, so numbers, weekdays and dates line up */
+  .sttop{display:flex;flex-direction:column;gap:5px}
+  .sttopd{display:grid;grid-template-columns:28px 84px minmax(0,1fr) 110px 104px;gap:14px;align-items:center;width:100%;padding:10px 16px;border-radius:14px;background:var(--surface);text-align:left;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sttopd:hover{background:var(--line)}
+  .stt-n{color:var(--muted);font-weight:650}
+  .sttopd b{font-size:19px;font-weight:780;letter-spacing:-.02em;text-align:right}
+  .stt-b{height:10px;border-radius:99px;background:var(--line);overflow:hidden} .stt-b i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+  .stt-w{font-weight:680}
+  .stt-d{color:var(--muted);text-align:right}
+  @media (max-width:820px){ .sttopd{grid-template-columns:22px 62px minmax(0,1fr) auto;gap:10px;padding:10px 12px} .stt-b{display:none} }
   .stmsrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
   /* a milestone: the number on top, what it counts under it, then when — or how far to go */
   .stms{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;text-align:left;padding:16px 18px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
@@ -3289,6 +3299,14 @@
   html[data-skin="lime"] .stms b{font-family:var(--display)}
   html[data-skin="lime"] .stms .msbar{background:var(--well-2)} html[data-skin="lime"] .stmsrow.near .stms .msbar i{background:var(--lime-2)}
   html[data-skin="lime"] .stnums span .stfix{font-size:inherit;font-weight:inherit}
+  html[data-skin="lime"] .sttopd{background:var(--well)}
+  html[data-skin="lime"] .sttopd:hover{background:var(--well-2)}
+  html[data-skin="lime"] .stt-b{background:var(--surface)}
+  html[data-skin="lime"] .stt-b i{background:var(--lime-2)}
+  html[data-skin="lime"] .sttopd.first{background:var(--lime)}
+  html[data-skin="lime"] .sttopd.first *{color:var(--on-lime)}
+  html[data-skin="lime"] .sttopd.first .stt-b{background:rgba(20,20,19,.14)}
+  html[data-skin="lime"] .sttopd.first .stt-b i{background:var(--on-lime)}
   html[data-skin="lime"] .stmsrow.near .stms{background:transparent;box-shadow:inset 0 0 0 2px var(--well-2)}
   html[data-skin="lime"] .stparty button{background:var(--lime);color:var(--on-lime)}
   html[data-skin="lime"] .stparty b{font-family:var(--display)}
@@ -10690,9 +10708,30 @@ function statAdds(){
    the past as well as today. Lists: All, Notes, Links, Quotes, every task
    you have made, everything completed, and each tag. */
 function stepsFor(big){
-  var out=big?[100,250,500,750]:[10,25,50,100,250,500,750];
-  for(var n=1000;n<=50000;n+=(n<5000?500:n<20000?1000:5000)) out.push(n);
+  /* one even rule: every hundred up to 1,000, every 500 up to 10,000, then
+     every thousand. Tags and quotes, being smaller, begin at 10. */
+  var out=big?[]:[10,25,50,75];
+  for(var n=100;n<=100000;n+=(n<1000?100:n<10000?500:1000)) out.push(n);
   return out;
+}
+/* Where each list stands now: only its latest milestone, not every one it
+   passed on the way — at 306 tasks, 300 is news and 100 is not. */
+function latestMilestones(hit){
+  var top={}; hit.forEach(function(m){ if(!top[m.label]||m.n>top[m.label].n) top[m.label]=m });
+  return hit.filter(function(m){ return top[m.label]===m });
+}
+/* The ten days with the most words. */
+function topDays(days){
+  return Object.keys(days).map(function(k){ return { k:k, w:Math.max(0,wordsOn(days,k)) } }).filter(function(x){ return x.w>0 })
+    .sort(function(a,b){ return b.w-a.w||(a.k<b.k?1:-1) }).slice(0,10);
+}
+function topDaysHTML(days){
+  var l=topDays(days), today=isoDaysBack(0); if(!l.length) return "";
+  return '<h3 class="sth">'+(l.length<10?"Best days":"Top ten days")+'</h3><div class="sttop">'+l.map(function(x,ix){
+    var wd=DAY_NAMES_EN[new Date(x.k+"T12:00:00").getDay()], dt=x.k.split("-").reverse().join("/");
+    return '<button class="sttopd'+(ix?"":" first")+'" data-dayreport="'+x.k+'" title="See what was counted that day"><span class="stt-n">'+(ix+1)+'</span><b>'+fmtN(x.w)+'</b>'
+      +'<span class="stt-b" aria-hidden="true"><i style="width:'+Math.max(2,Math.round(x.w*100/l[0].w))+'%"></i></span><span class="stt-w">'+wd+'</span><span class="stt-d">'+(x.k===today?"today":dt)+'</span></button>';
+  }).join("")+'</div>';
 }
 function milestoneLists(){
   var lists=[];
@@ -10731,11 +10770,11 @@ function msLine(m){
     +(m.at==null?'<span class="msbar"><i style="width:'+Math.min(100,Math.round(m.have*100/m.n))+'%"></i></span>':'')+'</button>';
 }
 function statMilestonesHTML(){
-  var m=milestones();
-  if(!m.hit.length&&!m.near.length) return "";
+  var m=milestones(), hit=latestMilestones(m.hit);
+  if(!hit.length&&!m.near.length) return "";
   return '<h3 class="sth">Milestones</h3>'
     +(m.near.length?'<p class="stsub">Coming up</p><div class="stmsrow near">'+m.near.slice(0,6).map(msLine).join("")+'</div>':"")
-    +(m.hit.length?'<p class="stsub">Reached</p><div class="stmsrow">'+m.hit.slice(0,12).map(msLine).join("")+'</div>':"");
+    +(hit.length?'<p class="stsub">Reached</p><div class="stmsrow">'+hit.slice(0,12).map(msLine).join("")+'</div>':"");
 }
 
 /* ---- the Today tab ---------------------------------------------------- */
@@ -10767,7 +10806,7 @@ function hm(ts){ return new Date(ts).toLocaleTimeString([], {hour:"2-digit",minu
 function renderStatsToday(){
   var t0=todayKey(), days=allDays(), words=wordsOn(days,isoDaysBack(0));
   var a=todayActivity(), added=a.added, done=a.done, changed=a.changed, issues=a.issues;
-  var m=milestones(), todayMs=m.hit.filter(function(x){ return dayOf(x.at)===t0 });
+  var m=milestones(), todayMs=latestMilestones(m.hit).filter(function(x){ return dayOf(x.at)===t0 });
   var wk=sumDays(days,7);
   var h='<div class="stats sttoday">';
   if(todayMs.length) h+='<div class="stparty">'+todayMs.map(function(x){
@@ -10826,6 +10865,7 @@ function renderStats(){
     +'<div class="stnums stact">'+activityNums(todayActivity())+'</div>'
     +'<p class="stmore"><button class="stfix" data-sttab="today">Today, in full — everything added, done and changed →</button></p>'
     +'<h3 class="sth">Records</h3>'+statRecordsHTML(statRecords(days))
+    +topDaysHTML(days)
     +'<h3 class="sth">The last thirty days</h3>'+svg
     +'<h3 class="sth">A year of writing</h3>'+statYear(days)
     +'<h3 class="sth">Week by week</h3>'+statWeeks(days)
@@ -18070,7 +18110,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="160";
+var BUILD="161";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
