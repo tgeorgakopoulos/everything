@@ -600,6 +600,22 @@
     border:1px solid var(--line-strong);background:var(--surface);outline:none;
     transition:width .18s,border-color .15s}
   .search input:focus{width:260px;border-color:var(--accent)}
+  #qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+  #qx[hidden]{display:none} #qx:hover{color:var(--ink);background:var(--line)}
+  #qx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .search:has(#qx:not([hidden])) input{padding-right:38px}
+  /* what a search can be narrowed to, under the box while you use it */
+  .searchrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 26px 0}
+  .searchrow[hidden]{display:none}
+  @media (max-width:820px){ .searchrow{padding:10px 16px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .searchrow > *{flex:none} .sq-help{margin-left:4px} }
+  /* results: a title keeps its length, and the words beside it give way */
+  @media (min-width:821px){ body.searching .row-item .rtitle{flex:0 0 auto;max-width:56%} body.searching .row-item .rexc{flex:1 1 0} }
+  .searchrow button{height:34px;padding:0 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:15px;font-weight:620;line-height:1;color:var(--ink)}
+  .searchrow button:hover{border-color:var(--line-strong)}
+  .searchrow button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .sq-help{margin-left:auto;padding:0 6px;font-size:15px;color:var(--muted)} .sq-help b{font-weight:650;color:var(--ink)}
+  .sfind{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--content);font-size:15px;line-height:1.45;color:var(--read)}
+  ::highlight(find),::highlight(findnote){background-color:#FFE58A;color:#141413}
   .search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);
     color:var(--ui);font-size:13px}
 
@@ -2747,6 +2763,12 @@
   html[data-skin="lime"] .search input{height:44px;border:0;border-radius:99px;background:var(--well);font-size:15px;padding-left:38px;width:190px}
   html[data-skin="lime"] .search input:focus{box-shadow:inset 0 0 0 2px var(--lime-ring);width:250px}
   html[data-skin="lime"] .topright{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
+  @media (min-width:821px){ html[data-skin="lime"] .searchrow{padding:14px 30px 0} html[data-skin="lime"] body.searching .rtitle{flex:0 0 auto} }
+  html[data-skin="lime"] .searchrow button{background:var(--well);border:0}
+  html[data-skin="lime"] .searchrow button:hover{background:var(--well-2)}
+  html[data-skin="lime"] .searchrow button.on{background:var(--lime);color:var(--on-lime)}
+  html[data-skin="lime"] .sfind{font-weight:300;font-size:16px}
+  html[data-skin="lime"] ::highlight(find),html[data-skin="lime"] ::highlight(findnote){background-color:var(--lime);color:var(--on-lime)}
   html[data-skin="lime"] .search .si{left:15px;font-size:15px}
   html[data-skin="lime"] .compilebtn{font-size:15px}
   html[data-skin="lime"] .capwrap{padding:18px 30px 12px}
@@ -3651,10 +3673,12 @@
         </div>
         <div class="search">
           <span class="si">⌕</span>
-          <input id="q" placeholder="Search…" autocomplete="off">
+          <input id="q" placeholder="Search…" autocomplete="off" aria-label="Search">
+          <button type="button" id="qx" title="Clear the search" aria-label="Clear the search" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
         </div>
       </div>
     </div>
+    <div class="searchrow" id="searchrow" hidden></div>
 
     <div class="capwrap">
       <div class="cap">
@@ -5665,8 +5689,154 @@ var TASKLENS={tasks:1,today:1,overdue:1,upcoming:1,someday:1};
 // Where a newly saved item most naturally lives.
 function homeLens(i){ return hasLink(i)?"links" : hasAction(i)?"tasks" : "notes" }
 
+/* =========================================================================
+   SEARCH
+
+   Accents, capitals and the final sigma do not matter, and neither does
+   the order of the words: "αναγνωση αργη" finds «Για την αργή ανάγνωση».
+   Everything typed must be there. Also:
+
+     "exact words"     -word     #tag     -#tag
+     has photo · link · quote · task · checklist · date      no tags
+     last 30 days      in:2025   in:12/2026   after:1/11/2026   before:…
+
+   The row under the box offers the commonest of these as buttons, so none
+   of it has to be remembered.
+   ========================================================================= */
+function fold(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ς/g,"σ").replace(/[’ʼ‘]/g,"'") }
+var HASWORD={ photo:"photo",photos:"photo",picture:"photo",pictures:"photo",image:"photo",images:"photo",link:"link",links:"link",quote:"quote",quotes:"quote",
+  task:"task",tasks:"task",checklist:"list",checklists:"list",list:"list",tag:"tag",tags:"tag",date:"due" };
+var HASTEST={
+  photo:function(i){ return hasPhotos(i)||(!!i.image&&hasLink(i))||/<img\b/i.test(i.body||"") }, link:function(i){ return hasLink(i)||/<a\s[^>]*href="(?!#n:)/i.test(i.body||"") },
+  quote:function(i){ return !!i.quote }, task:function(i){ return hasAction(i)||!!i.done }, list:function(i){ return hasChecks(i) },
+  tag:function(i){ return !!(i.tags||[]).length }, due:function(i){ return i.due!=null } };
+/* 2025, 12/2026, 24/12/2026 or 2026-12-24, as the stretch of time it names */
+function searchSpan(t){
+  var m, a, b;
+  if((m=/^(\d{4})$/.exec(t))){ a=new Date(+m[1],0,1); b=new Date(+m[1]+1,0,1) }
+  else if((m=/^(\d{1,2})\/(\d{4})$/.exec(t))&&+m[1]>=1&&+m[1]<=12){ a=new Date(+m[2],m[1]-1,1); b=new Date(+m[2],+m[1],1) }
+  else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t))){ a=new Date(+m[3],m[2]-1,+m[1]); b=new Date(+m[3],m[2]-1,+m[1]+1) }
+  else if((m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t))){ a=new Date(+m[1],m[2]-1,+m[3]); b=new Date(+m[1],m[2]-1,+m[3]+1) }
+  return a&&isFinite(a)?{ a:a.getTime(), b:b.getTime() }:null;
+}
+var SEARCHED={ q:null, p:null };
+function parseSearch(q){
+  if(SEARCHED.q===q&&SEARCHED.day===todayKey()) return SEARCHED.p;
+  var p={ terms:[], not:[], tags:[], notTags:[], tests:[], from:0, to:Infinity, any:false };
+  function has(k,no){ p.tests.push({ f:HASTEST[k], no:no }) }
+  /* what is in quotation marks is only ever words */
+  var rest=String(q||"").replace(/(^|\s)(-?)["“”«]([^"“”»]+)(?:["“”»]|$)/g,function(m,sp,no,w){ w=fold(w).replace(/\s+/g," ").trim(); if(w) (no?p.not:p.terms).push(w); return " " });
+  rest=rest.replace(/(^|\s)last\s+(\d{1,4}\s+)?(day|week|month|year)s?(?=\s|$)/gi,function(m,sp,n,u){
+    var d=new Date(todayKey()); n=parseInt(n,10)||1; u=u.toLowerCase();
+    if(u==="month") d.setMonth(d.getMonth()-n); else if(u==="year") d.setFullYear(d.getFullYear()-n); else d.setDate(d.getDate()-n*(u==="week"?7:1)+1);
+    p.from=Math.max(p.from,d.getTime()); return " ";
+  }).replace(/(^|\s)(-?)has[: ]([a-z]+)(?=\s|$)/gi,function(m,sp,no,w){ var k=HASWORD[w.toLowerCase()]; if(!k) return m; has(k,!!no); return " " })
+    .replace(/(^|\s)no(?::([a-z]+)|\s+(tags))(?=\s|$)/gi,function(m,sp,w,t){ var k=HASWORD[(w||t).toLowerCase()]; if(!k) return m; has(k,true); return " " })
+    .replace(/(^|\s)(in|after|before):(\S+)/gi,function(m,sp,op,t){
+      var x=searchSpan(t); if(!x) return m; op=op.toLowerCase();
+      if(op!=="before") p.from=Math.max(p.from,op==="after"?x.b:x.a); if(op!=="after") p.to=Math.min(p.to,op==="before"?x.a:x.b); return " " });
+  rest.split(/\s+/).forEach(function(w){
+    var no=w.length>1&&w.charAt(0)==="-"; if(no) w=w.slice(1);
+    if(w.charAt(0)==="#"){ w=fold(w.slice(1)); if(w) (no?p.notTags:p.tags).push(w); return }
+    w=fold(w);
+    /* a final ς is let go, so that «Οδυσσέας» also finds «του Οδυσσέα»,
+       and «ανάγνωσης» finds «ανάγνωση»; in quotation marks it is kept */
+    if(!no&&/^[α-ω]{4,}σ$/.test(w)) w=w.slice(0,-1);
+    if(w&&w!=="-"&&/[^"«»“”]/.test(w)) (no?p.not:p.terms).push(w);
+  });
+  p.any=!!(p.terms.length||p.not.length||p.tags.length||p.notTags.length||p.tests.length||p.from||p.to<Infinity);
+  SEARCHED={ q:q, p:p, day:todayKey() }; return p;
+}
+/* What can be found in a note, folded once and kept until it changes. */
+var FOLDED={};
+function foldedOf(i){
+  var tags=(i.tags||[]).join(" "), k=(i.modified||0)+"|"+String(i.body||"").length+"|"+(i.title||"")+"|"+tags+"|"+(i.desc||"").length+"|"+(i.checks||[]).length, c=FOLDED[i.id];
+  if(c&&c.k===k) return c;
+  var body=richToText(String(i.body||"").replace(/<\/?(h3|li|p|div|blockquote|figure|figcaption|ul|ol|hr|br)\b[^>]*>/gi," $& "));
+  c={ k:k, t:fold(i.title), g:(i.tags||[]).map(fold) };
+  c.all=(c.t+" \n "+fold([body,(i.checks||[]).map(function(x){ return x.t }).join(" \n "),i.quote?quoteLine(i.quote):"",tags,i.desc,i.site,i.url,i.issue?issueLabel(i)+" "+(i.issue.subject||""):""].join(" \n "))).replace(/[^\S\n]+/g," ");
+  return (FOLDED[i.id]=c);
+}
+var WORDCH_F=/[0-9a-z\u00df-\u024f\u0370-\u03ff\u0400-\u04ff]/;
+/* Where a word is found: at the start of a word, or (for three letters and
+   more) inside one. A search for "γη" should not bring every «αργή». */
+function foundAt(hay,w,from){
+  var at=hay.indexOf(w,from||0);
+  while(at>=0&&w.length<3&&at>0&&WORDCH_F.test(hay.charAt(at-1))&&WORDCH_F.test(w.charAt(0))) at=hay.indexOf(w,at+1);
+  return at;
+}
+function searchHit(i,p){
+  if(isSys(i)) return false;
+  if((i.created||0)<p.from||(i.created||0)>=p.to) return false;
+  if(!p.tests.every(function(t){ return !!t.f(i)!==t.no })) return false;
+  var c=foldedOf(i);
+  return p.tags.every(function(t){ return c.g.some(function(g){ return g.indexOf(t)===0 }) })
+    &&!p.notTags.some(function(t){ return c.g.indexOf(t)>=0 })
+    &&p.terms.every(function(w){ return foundAt(c.all,w)>=0 })&&!p.not.some(function(w){ return foundAt(c.all,w)>=0 });
+}
+/* In the title first, then in the tags, then anywhere. */
+function searchRank(i,p){
+  if(!p.terms.length) return 0; var c=foldedOf(i);
+  if(p.terms.every(function(w){ return foundAt(c.t,w)>=0 })) return 0;
+  return p.terms.some(function(w){ return c.g.indexOf(w)>=0||foundAt(c.t,w)>=0 })?1:2;
+}
+/* The words around the first match, for a result whose match is out of
+   sight further down. "" when there is nothing to add. */
+function foldMap(t){
+  var f="", ix=[];
+  for(var k=0;k<t.length;k++){ var c=fold(t.charAt(k)); for(var j=0;j<c.length;j++){ f+=c.charAt(j); ix.push(k) } }
+  ix.push(t.length); return { f:f, ix:ix };
+}
+function matchSnippet(text,shown){
+  if(!S.q) return ""; var p=parseSearch(S.q), m, at=-1; if(!p.terms.length||!text) return "";
+  m=foldMap(text); p.terms.forEach(function(w){ var x=foundAt(m.f,w); if(x>=0&&(at<0||x<at)) at=x });
+  if(at<0||m.ix[at]<shown) return "";
+  var a=Math.max(0,m.ix[at]-60), sp=text.indexOf(" ",a); if(a&&sp>=0&&sp<m.ix[at]) a=sp+1;
+  return "… "+text.slice(a,a+220)+(a+220<text.length?" …":"");
+}
+/* The matches, lit up. Drawn by the browser over the words, so nothing in
+   the page or in a note is changed; a browser without it shows no colour. */
+function lightMatches(root,name){
+  var H=window.CSS&&CSS.highlights, first=null; if(!H||!window.Highlight) return null;
+  H.delete(name); var p=S.q&&parseSearch(S.q), ws=p?p.terms.concat(p.tags):[]; if(!ws.length||!root) return null;
+  var hl=new Highlight(), n=0, w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nd;
+  while((nd=w.nextNode())&&n<1500){
+    if(nd.data.length<2&&!ws.some(function(x){ return x.length<2 })||nd.parentNode&&/^(BUTTON|SCRIPT|STYLE|TEXTAREA)$/.test(nd.parentNode.nodeName)) continue;
+    var q=fold(nd.data); if(!ws.some(function(x){ return q.indexOf(x)>=0 })) continue;
+    var m=foldMap(nd.data);
+    ws.forEach(function(x){ var at=foundAt(m.f,x); while(at>=0&&n<1500){ var g=document.createRange(); g.setStart(nd,m.ix[at]); g.setEnd(nd,m.ix[at+x.length-1]+1); hl.add(g); n++; if(!first) first=g; at=foundAt(m.f,x,at+x.length) } });
+  }
+  if(n) H.set(name,hl); return first;
+}
+/* A note opened from the results: the matches lit, and the first in view.
+   They go as soon as you write. */
+function findInNote(){
+  if(!S.q||!S.editing) return;
+  var b=document.getElementById("e-body"), g=lightMatches(b,"findnote"); if(!g) return;
+  try{ var el=g.startContainer.parentNode; if(el&&el.scrollIntoView) el.scrollIntoView({block:"center"}) }catch(e){}
+  b.addEventListener("input",dropNoteLights,{once:true});
+}
+function dropNoteLights(){ try{ CSS.highlights.delete("findnote") }catch(e){} }
+
+/* ---- the row under the box ---- */
+var SEARCH_CHIPS=[["has photo","Photos"],["has link","Links"],["has quote","Quotes"],["has task","Tasks"],["has checklist","Checklists"],["no tags","No tags"],["last 7 days","Last 7 days"],["last 30 days","Last 30 days"]];
+function setSearch(v){ var q=document.getElementById("q"); S.q=v; if(q.value!==v) q.value=v; S.sel={}; render() }
+function chipOn(c){ return (" "+S.q.toLowerCase().replace(/\s+/g," ")+" ").indexOf(" "+c+" ")>=0 }
+function toggleChip(c){
+  var q=S.q.replace(/\s+/g," ").trim();
+  if(chipOn(c)) q=(" "+q+" ").replace(new RegExp(" "+c+" ","i")," ");
+  else { if(/^last /.test(c)) q=(" "+q+" ").replace(/ last \d+ days /i," "); q=q.trim()+" "+c }
+  q=q.replace(/\s+/g," ").trim(); setSearch(q?q+" ":"");
+}
+function paintSearchRow(n){
+  var row=document.getElementById("searchrow"), q=document.getElementById("q"); if(!row) return;
+  var on=!!S.q||document.activeElement===q; document.body.classList.toggle("searching",!!S.q); row.hidden=!on; document.getElementById("qx").hidden=!S.q; if(!on) return;
+  row.innerHTML=SEARCH_CHIPS.map(function(c){ var o=chipOn(c[0]); return '<button type="button" data-chip="'+c[0]+'" class="'+(o?"on":"")+'" aria-pressed="'+o+'">'+c[1]+'</button>' }).join("")
+    +'<span class="sq-help">'+(S.q&&n!=null?'<b>'+fmtN(n)+' '+(n===1?"result":"results")+'</b>':'Also: <b>“exact words”</b> · <b>-word</b> to leave out · <b>#tag</b> · <b>in:2025</b>')+'</span>';
+}
+
 function visible(){
-  var q=S.q.toLowerCase().trim();
+  var q=S.q.toLowerCase().trim(), pq=q?parseSearch(S.q):null;
   var list=S.items.filter(function(i){
     // archived items stay out of every view except their own — but search
     // still reaches them, the way Keep's archive does
@@ -5674,8 +5844,7 @@ function visible(){
     if(q){
       var mno=q.match(/^(?:№|no\.?)\s*(\d+)$/);
       if(mno) return i.no===+mno[1]&&numberable(i);
-      var hay=(i.title+" "+richToText(i.body)+" "+i.url+" "+i.desc+" "+(i.tags||[]).join(" ")+(i.quote?" "+quoteLine(i.quote):"")).toLowerCase();
-      return hay.indexOf(q)>=0;
+      return pq.any?searchHit(i,pq):!isSys(i);
     }
     if(isSys(i)) return false;                          // a book's or a device's record, not a note
     if(i.issue&&S.view!=="newsletter") return false;   // issues live on their own page
@@ -5697,6 +5866,7 @@ function visible(){
     if(TASKLENS[S.view]&&!S.tag&&!q){ var dn=(a.done?1:0)-(b.done?1:0); if(dn) return dn }   // ticked today: at the bottom
     var p=layoutFor()==="ms"?0:pinnedHere(b)-pinnedHere(a);   // no pinned group inside a manuscript
     if(p) return p;
+    if(pq){ var rk=searchRank(a,pq)-searchRank(b,pq); if(rk) return rk }
     /* both newsletters together, newest first by the issue's date */
     if(S.view==="newsletter"&&a.issue&&b.issue){
       var da=a.issue.date||"", db=b.issue.date||"";
@@ -6504,6 +6674,7 @@ function cardHTML(i){
     // your own words win. The fetched excerpt is only a stand-in for them.
     +(i.body?'<div class="cbody">'+i.body+'</div>'
       : (L&&i.desc?'<div class="desc">'+esc(i.desc)+'</div>':""))
+    +(S.q?(function(){ var x=matchSnippet(richToText(i.body||"").replace(/\s+/g," ").trim(),240); return x?'<div class="sfind">'+esc(x)+'</div>':"" })():"")
     +qsrc
     +more
     +checks
@@ -6527,6 +6698,7 @@ function rowHTML(i){
   if(L) exc.push('<span class="rsrc">'+esc(i.site||h)+'</span>');
   if(L&&i.facts&&i.facts.f) exc.push('<span class="rfacts">'+esc(i.facts.t)+' · '+i.facts.f.slice(0,3).map(function(x){ return esc((x[0]?x[0]+" ":"")+x[1]) }).join(" · ")+'</span>');
   var text=richToText(i.body).replace(/\s+/g," ").trim() || (L?i.desc:"");
+  if(S.q) text=matchSnippet(text,70)||text;            // a result shows the words around what was found
   if(text) exc.push(esc(text));
 
   var due="";
@@ -6756,6 +6928,7 @@ function showMore(){
   else if(sent){ sent.textContent=(list.length-to)+" more"; board.appendChild(sent) }
   watchMore();
   paintSeq();
+  lightMatches(board,"find");
   decorateNoteLinks(board);
 }
 
@@ -7147,6 +7320,7 @@ board.addEventListener("click",function(e){
 
 function render(){
   if(OPEN_WANTED) setTimeout(openWanted,0);
+  paintSearchRow(null);
   /* A note being written in place is not redrawn underneath you. Whatever
      asked for the redraw — a sync, a preview arriving — waits until you
      leave the note; anything you do yourself leaves it first. */
@@ -7254,7 +7428,7 @@ function render(){
       +'</span></div>'+(list.length?(document.documentElement.getAttribute("data-skin")==="lime"?issueRows(shown):pinSplit(shown,"Issues")):"");
   } else if(!list.length){
     board.innerHTML='<div class="empty"><div class="big">◌</div>'
-      +(S.q?"Nothing matches that.":"Nothing here yet — capture something above.")+'</div>';
+      +(S.q?"Nothing matches that."+(parseSearch(S.q).terms.length>1?"<br><small>Every word has to be there. Try fewer.</small>":""):"Nothing here yet — capture something above.")+'</div>';
   } else if(S.view==="all"&&!S.q&&!S.tag){
     board.innerHTML=pinSplit(shown,"Recent");
   } else {
@@ -7268,6 +7442,7 @@ function render(){
   paintSeq();
   decorateNoteLinks(board);
   packBoard(board);
+  paintSearchRow(list.length); lightMatches(board,"find");
 
   var lay=layoutFor();
   document.querySelectorAll("#layoutseg button").forEach(function(b){
@@ -8269,17 +8444,17 @@ function paintSidebar(){
      above them finds one among dozens. */
   document.getElementById("fromlist").innerHTML=autoRow+srcRows;
   var pins=tagPins().filter(function(k){ return counts[k]&&!SOURCE_TAG[k]&&!isBook[k] });
-  var find=(TAGUI.q||"").toLowerCase().replace(/^#/,"");
+  var find=fold(TAGUI.q).trim().replace(/^#/,"");
   function tagRow(k,pinned){
     return '<button class="nav'+(S.tag===k?" on":"")+(pinned?" pintag":"")+'" data-tag="'+esc(k)+'"'+(pinned?' draggable="true"':'')
       +' title="'+(pinned?"Drag to arrange · ":"")+'Right-click to rename #'+esc(k)+' everywhere">'
       +(bookFor(k)?'<span class="bkdot" title="A book">'+ico("book")+'</span>':'<span class="dot" style="background:'+tcol[k]+'"></span>')
       +esc(k)+'<span class="n">'+counts[k]+'</span></button>';
   }
-  document.getElementById("pinlist").innerHTML=pins.filter(function(k){ return !find||k.toLowerCase().indexOf(find)>=0 })
+  document.getElementById("pinlist").innerHTML=pins.filter(function(k){ return !find||fold(k).indexOf(find)>=0 })
     .map(function(k){ return tagRow(k,true) }).join("");
   var rest=Object.keys(counts)
-    .filter(function(k){ return !SOURCE_TAG[k]&&!isBook[k]&&pins.indexOf(k)<0&&(!find||k.toLowerCase().indexOf(find)>=0) })
+    .filter(function(k){ return !SOURCE_TAG[k]&&!isBook[k]&&pins.indexOf(k)<0&&(!find||fold(k).indexOf(find)>=0) })
     .sort(TAGUI.sort==="used"
       ?function(a,b){ return counts[b]-counts[a]||a.localeCompare(b,undefined,{sensitivity:"base"}) }
       :function(a,b){ return a.localeCompare(b,undefined,{sensitivity:"base"}) });
@@ -12738,12 +12913,12 @@ function wireNoteLinkPicker(body,selfId){
     return { node:n, start:k, end:r.startOffset, q:q };
   }
   function matches(q){
-    q=q.toLowerCase().trim(); var mno=q.match(/^№?\s*(\d+)$/);
+    q=q.toLowerCase().trim(); var mno=q.match(/^№?\s*(\d+)$/), foldAll=fold(q).split(/\s+/).filter(Boolean);
     return S.items.filter(function(i){
       if(!numberable(i)||i.id===selfId) return false;
       if(!q) return true;
       if(mno&&i.no===+mno[1]) return true;
-      return (noteName(i)+" "+richToText(i.body||"")).toLowerCase().indexOf(q)>=0;
+      return foldAll.every(function(w){ return foundAt(foldedOf(i).all,w)>=0 });
     }).sort(function(a,b){ return (b.modified||0)-(a.modified||0) }).slice(0,8);
   }
   function paint(){
@@ -13784,6 +13959,7 @@ function openEditor(id){
   } else {
     setTimeout(function(){ q("#e-title").focus() },40);
   }
+  dropNoteLights(); if(S.q) setTimeout(findInNote,90);
 }
 function close(){
   var fid=S.editing;
@@ -17948,6 +18124,16 @@ document.querySelector(".mobtabs").addEventListener("click",function(e){
   render();
 });
 document.getElementById("q").addEventListener("input",function(e){ S.q=e.target.value; S.sel={}; render() });
+document.getElementById("q").addEventListener("focus",function(){ if(!S.q) paintSearchRow(null) });
+document.getElementById("q").addEventListener("blur",function(){ setTimeout(function(){ if(!S.q) paintSearchRow(null) },150) });
+document.getElementById("q").addEventListener("keydown",function(e){
+  if(e.key!=="Escape") return; e.stopPropagation();
+  if(S.q) setSearch(""); else e.target.blur();
+});
+document.getElementById("qx").addEventListener("click",function(){ setSearch(""); document.getElementById("q").focus() });
+/* the box keeps the cursor while its buttons are pressed */
+document.getElementById("searchrow").addEventListener("mousedown",function(e){ e.preventDefault() });
+document.getElementById("searchrow").addEventListener("click",function(e){ var b=e.target.closest("[data-chip]"); if(b) toggleChip(b.dataset.chip) });
 /* Triage by keyboard: j/k (or ↓/↑) to move, 1–5 to rate, w to send on,
    x to skip, o or Enter to open. Only on the Triage page, and never while
    a note, a dialogue or a field has the keyboard. */
@@ -18110,7 +18296,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="161";
+var BUILD="162";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
