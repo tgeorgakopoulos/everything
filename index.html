@@ -608,8 +608,6 @@
   .searchrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 26px 0}
   .searchrow[hidden]{display:none}
   @media (max-width:820px){ .searchrow{padding:10px 16px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .searchrow > *{flex:none} .sq-help{margin-left:4px} }
-  /* results: a title keeps its length, and the words beside it give way */
-  @media (min-width:821px){ body.searching .row-item .rtitle{flex:0 0 auto;max-width:56%} body.searching .row-item .rexc{flex:1 1 0} }
   .searchrow button{height:34px;padding:0 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:15px;font-weight:620;line-height:1;color:var(--ink)}
   .searchrow button:hover{border-color:var(--line-strong)}
   .searchrow button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
@@ -825,22 +823,32 @@
   .rthumb{width:40px;height:40px;border-radius:8px;overflow:hidden;flex:none;
     background:var(--line);position:relative}
   .rthumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .rtitle{flex:0 1 40%;min-width:104px;font-weight:570;font-size:calc(13.5px*var(--tscale));letter-spacing:-.005em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rexc{flex:1 1 auto;min-width:0;font-size:calc(12.5px*var(--tscale));color:var(--muted);
+  /* The title comes first and has the whole width, on two lines if it needs
+     them. Everything else is one quiet line below it. */
+  .rmain{flex:1 1 0;min-width:0}
+  .rtitle{font-weight:570;font-size:calc(13.5px*var(--tscale));letter-spacing:-.005em;line-height:1.32;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+  .rexc{margin-top:3px;line-height:1.4;font-size:calc(12.5px*var(--tscale));color:var(--muted);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rexc strong,.rexc b,.rexc em,.rexc i{font-weight:inherit;font-style:inherit;color:inherit}
   .rsrc{color:var(--muted);font-weight:560}
-  .rtags{flex:none;display:flex;gap:5px;max-width:150px;overflow:hidden}
-  .rdue{flex:none;width:104px;text-align:right;font-size:11px}
+  .rexc:empty,.rtags:empty,.rdue:empty{display:none}
+  .rtags{flex:none;display:flex;gap:5px;max-width:260px;overflow:hidden}
+  .rend{flex:none;position:relative;margin-left:-12px}
+  .rend:has(.due){margin-left:0}
+  .rend:has(.due) .quick{margin-right:8px}
+  .rdue{text-align:right;font-size:11px;white-space:nowrap}
   /* In a row the date is a column, not a badge — it needs no pill around it.
      This selector has to out-rank .due.today / .due.past, which are defined
      further down the stylesheet, hence the extra .row-item. */
   .row-item .rdue .due{background:none;border:0;padding:0;font-weight:600;
     display:inline;white-space:nowrap}
-  .row-item .quick{position:static;transform:none;flex:none;box-shadow:none;
-    background:none;border:0;padding:0;width:112px;justify-content:flex-end;z-index:4}
-  @media (hover:hover){ .row-item:hover .quick{transform:none} }
+  /* The buttons take no room of their own: on hover they lie over the tags. */
+  .row-item .quick{top:50%;right:100%;transform:translateY(-50%);z-index:4;pointer-events:none}
+  @media (hover:hover){
+    .row-item:hover .quick{opacity:1;transform:translateY(-50%);pointer-events:auto}
+    .row-item:hover .rtags{visibility:hidden}
+  }
   /* A row is only 46px tall in places — a corner ribbon would swallow it.
      Mark the whole left edge instead, which is the list idiom anyway. */
   .row-item .pinned{top:0;bottom:0;left:0;width:4px;height:auto;overflow:visible;
@@ -2345,9 +2353,13 @@
     .grid.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
     .rthumb{width:36px;height:36px}
     .row-item{padding:8px 10px;gap:10px}
-    .rtitle{flex:1 1 auto;min-width:0}
     .rexc,.rtags{display:none}
-    .rdue{width:auto}
+    /* a phone gives the title the row; a task's date goes under it */
+    .rtitle{-webkit-line-clamp:3}
+    .row-item:has(.rdue .due){flex-wrap:wrap;row-gap:4px}
+    .row-item .rend:has(.due){flex:0 0 100%;padding-left:32px}
+    .rdue{text-align:left}
+    body:not(.selecting) .row-item:not(.picked) .pick{display:none}
     .row-item .quick{display:none}
     .lay{margin-left:0!important}
     .grid.cards{--cardh:322px}
@@ -2763,7 +2775,7 @@
   html[data-skin="lime"] .search input{height:44px;border:0;border-radius:99px;background:var(--well);font-size:15px;padding-left:38px;width:190px}
   html[data-skin="lime"] .search input:focus{box-shadow:inset 0 0 0 2px var(--lime-ring);width:250px}
   html[data-skin="lime"] .topright{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:8px}
-  @media (min-width:821px){ html[data-skin="lime"] .searchrow{padding:14px 30px 0} html[data-skin="lime"] body.searching .rtitle{flex:0 0 auto} }
+  @media (min-width:821px){ html[data-skin="lime"] .searchrow{padding:14px 30px 0} }
   html[data-skin="lime"] .searchrow button{background:var(--well);border:0}
   html[data-skin="lime"] .searchrow button:hover{background:var(--well-2)}
   html[data-skin="lime"] .searchrow button.on{background:var(--lime);color:var(--on-lime)}
@@ -2869,8 +2881,10 @@
   html[data-skin="lime"] .card[class*="tint-"]{background-color:var(--well)}
   html[data-skin="lime"] .row-item{border-radius:16px;padding:12px 16px;background:var(--well);margin-bottom:6px}
   html[data-skin="lime"] .list{gap:0;max-width:none}
-  html[data-skin="lime"] .rtitle{flex:0 1 46%}
-  html[data-skin="lime"] .rtitle{font-size:calc(16.5px*var(--tscale));font-weight:700}
+  html[data-skin="lime"] .row-item .quick{top:50%;right:100%}
+  html[data-skin="lime"] .row-item .rfacts{color:var(--muted)}
+  html[data-skin="lime"] .row-item .rdue .due{background:none}
+  html[data-skin="lime"] .rtitle,html[data-skin="lime"] .row-item .rtitle.own{font-size:calc(17px*var(--tscale));font-weight:700}
   html[data-skin="lime"] .rexc{font-size:calc(15.5px*var(--tscale))}
   html[data-skin="lime"] .card.quote .cin{background:var(--block);color:var(--on-block);padding:22px 22px 22px}
   html[data-skin="lime"] .card.quote .cbody{color:var(--on-block);font-family:var(--display);font-style:normal;font-weight:780;font-size:calc(clamp(22px,.6vw + 15px,30px)*var(--tscale));line-height:1.16;letter-spacing:-.02em}
@@ -6702,11 +6716,13 @@ function rowHTML(i){
   if(text) exc.push(esc(text));
 
   var due="";
-  if(A&&i.due!=null) due='<span class="due '+dueClass(i.due)+'">'+fmtDue(i.due,i.timed)+'</span>'
-    +(isOverdue(i)?'<button class="totoday" data-totoday="'+i.id+'" title="Move it to today">→ Today</button>':"");
+  if(A&&i.due!=null) due=(isOverdue(i)?'<button class="totoday" data-totoday="'+i.id+'" title="Move it to today">→ Today</button> ':"")
+    +'<span class="due '+dueClass(i.due)+'">'+fmtDue(i.due,i.timed)+'</span>';
   else if(A&&!i.done) due='<span class="due later">Someday</span>';
 
-  var tags=(i.tags||[]).slice(0,3).map(function(t){ return '<span class="tag">#'+esc(t)+'</span>' }).join("");
+  // on a tag's own page every row has that tag, so it isn't repeated
+  var here=S.tag&&!S.q?String(S.tag).toLowerCase():"";
+  var tags=(i.tags||[]).filter(function(t){ return String(t).toLowerCase()!==here }).slice(0,3).map(function(t){ return '<span class="tag">#'+esc(t)+'</span>' }).join("");
 
   if(S.sel[i.id]) cls+=" picked";
   if(poppedOut(i.id)) cls+=" elsewhere";
@@ -6715,18 +6731,18 @@ function rowHTML(i){
     +'<button class="pick" data-pick="'+i.id+'" title="Select">✓</button>'
     +(A?'<div class="box" data-check="'+i.id+'">✓</div>':"")
     +thumb
-    +'<div class="rtitle'+(i.title&&!i.titleAuto?" own":"")+'">'
+    +'<div class="rmain"><div class="rtitle'+(i.title&&!i.titleAuto?" own":"")+'">'
       +(esc(i.title)||'<span style="color:var(--faint)">Untitled</span>')+'</div>'
-    +'<div class="rexc">'+exc.join(" · ")+'</div>'
+    +'<div class="rexc">'+exc.join(" · ")+'</div></div>'
     +'<div class="rtags">'+tags+'</div>'
-    +'<div class="rdue">'+due+'</div>'
+    +'<div class="rend"><div class="rdue">'+due+'</div>'
     +'<div class="quick">'
       +(L?'<button data-open="'+i.id+'" class="go" title="Open link in a new tab">↗︎</button>':"")
       +'<button data-pin="'+i.id+'" class="'+(pinnedHere(i)?"on":"")+'" title="'+(pinnedHere(i)?"Unpin from this page":"Pin to this page")+'">◆</button>'
       +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑︎</button>'
       +'<button data-post="'+i.id+'" class="'+(i.postId?"posted":"")+'" title="'
         +(i.postId?"Published — open the post":"Post this publicly")+'">'+POST_ICO+'</button>'
-    +'</div></div>';
+    +'</div></div></div>';
 }
 
 /* Render a set of items in whichever layout the current lens is using. */
@@ -18296,7 +18312,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="162";
+var BUILD="163";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
