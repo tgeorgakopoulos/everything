@@ -2765,7 +2765,69 @@
   .tu-person{display:flex;gap:13px;align-items:center;flex-wrap:wrap;padding:12px 2px;border-bottom:1px solid var(--line)}
   .tu-person div{flex:1 1 180px;min-width:0}
   .tu-person b,.tu-person small{display:block;overflow-wrap:anywhere}
+  /* finishing: in a list */
+  .tu-ck{transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .15s}
+  .tu-ck svg path{stroke-dasharray:30;stroke-dashoffset:0}
+  .tu-fin{position:relative;overflow:hidden;pointer-events:none;transition:height .3s cubic-bezier(.4,0,.2,1),opacity .24s,transform .3s,margin .3s,padding .3s}
+  .tu-fin::before{content:"";position:absolute;inset:0;background:var(--tsoft);transform-origin:0 50%;animation:tusweep .42s cubic-bezier(.2,.8,.2,1) both}
+  .tu-fin>*{position:relative}
+  .tu-fin .tu-ck,.tu-fin .calchk{background:var(--ta)!important;color:var(--tat)!important;border-color:transparent!important;box-shadow:none!important;animation:tupop .45s cubic-bezier(.3,1.7,.5,1)}
+  .tu-fin .tu-ck svg{opacity:1}
+  .tu-fin .tu-ck svg path{animation:tudraw .3s .08s ease-out both}
+  .tu-fin .tu-m b,.tu-fin .hname{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 2px;animation:tustrike .4s .12s ease-out forwards}
+  .tu-fin .tu-m b{display:inline}      /* so the line runs through every line of a long title */
+  .tu-gone{height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-bottom:0!important;border-width:0!important;opacity:0;transform:translateX(34px)}
+  @keyframes tusweep{from{transform:scaleX(0)}}
+  @keyframes tupop{0%{transform:scale(.6)}55%{transform:scale(1.4)}100%{transform:scale(1.12)}}
+  @keyframes tudraw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+  @keyframes tustrike{to{background-size:100% 2px}}
+  /* finishing: the open task turns */
+  .tu-head{display:flex;gap:14px;align-items:flex-start;margin:6px 0 14px}
+  .tu-head .tu-title{margin:2px 0 0;flex:1;min-width:0}
+  .tu-head.done .tu-title{text-decoration:line-through;color:var(--muted)}
+  .tu-ck.big{width:38px;height:38px}
+  .tu-ck.big svg{width:22px;height:22px}
+  .tu-ck.big:not(.on):hover{transform:scale(1.1)}
+  .tu-ck.big:not(.on):hover svg{opacity:.35}
+  .tu-isdone{display:inline-flex;gap:8px;align-items:center;height:34px;margin-bottom:14px;padding:0 14px;border-radius:99px;background:var(--ta);color:var(--tat);font-size:15px;font-weight:660}
+  .tu-sheet{position:relative}
+  .tu-sheet.tu-turned{overflow:hidden;min-height:min(430px,80vh)}
+  .tu-cheer{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;text-align:center;cursor:pointer;background:var(--ta);color:var(--tat);animation:tuturn .5s cubic-bezier(.2,.8,.2,1) both}
+  .tu-cheer>div>*{animation:turise .4s .2s cubic-bezier(.2,.8,.2,1) both}
+  .tu-cheer .tu-big{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 18px;border-radius:50%;background:var(--tat);color:var(--ta);animation:tubig .55s .1s cubic-bezier(.3,1.6,.5,1) both}
+  .tu-big svg{width:58px;height:58px}
+  .tu-big path{stroke-dasharray:1;animation:tudraw1 .36s .34s ease-out both}
+  .tu-sheet .tu-cheer h3{font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.025em}
+  .tu-cheer p{margin-top:8px;font-size:16px}
+  .tu-cheer .tu-what{font-size:19px;font-weight:640;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .tu-cheer .tu-ups{justify-content:center;margin-top:20px}
+  .tu-sheet .tu-cheer .tu-soft,.tu-sheet .tu-cheer .tu-soft:hover{background:color-mix(in srgb,var(--tat) 13%,transparent);border-color:transparent;color:var(--tat)}
+  @keyframes tuturn{from{clip-path:circle(0 at 50px 92px)}to{clip-path:circle(160% at 50px 92px)}}
+  @keyframes tubig{from{transform:scale(0)}}
+  @keyframes tudraw1{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes turise{from{opacity:0;transform:translateY(12px)}}
+  @media (prefers-reduced-motion:reduce){ .tu-fin *,.tu-fin::before,.tu-cheer,.tu-cheer *{animation:none!important} }
+  /* clients */
+  .tu-client h3 .tu-mini{margin:-6px -6px -6px 0;font-size:16px}
+  .tu-addp{display:block;width:100%;padding:9px 14px;border-radius:16px;text-align:left;font-size:15px!important;font-weight:620!important;color:var(--muted)!important}
+  .tu-addp:hover{background:var(--tw2);color:var(--ink)!important}
+  .tu-sws{display:flex!important;gap:9px!important;flex-wrap:wrap}
+  .tu-sws button{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+  .tu-sws button.on{box-shadow:0 0 0 3px var(--ink)}
+  .sidebar .nav.sub.tu-navp{padding-left:46px!important;font-size:15px;font-weight:540}
+  .tu-navp>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tunn,input#tunc{flex:1 1 240px}
+  /* about a project */
+  .tu-well h4{display:flex;align-items:center;justify-content:space-between}
+  .tu-well h4 .tu-mini{margin:-7px -6px -7px 0;font-size:17px;display:grid;place-items:center}
+  .tu-about{font-size:16px;line-height:1.55;color:var(--read);overflow-wrap:anywhere}
+  .tu-about a,.tu-cm a{color:inherit}
+  .tu-about a{text-decoration:underline;text-underline-offset:3px}
+  .tu-blank{display:block;width:100%;padding:12px 14px;border-radius:14px;background:var(--tp);text-align:left;font-size:15px!important;line-height:1.45;color:var(--muted)!important}
+  .tu-blank:hover{color:var(--ink)!important}
+  .tu-well .tu-note{background:var(--tp);display:block}
   @media (max-width:1100px){ .tu-two{grid-template-columns:1fr} }
+  @media (max-width:820px){ .tu-bar>.tu-quiet{display:none} }
   @media (max-width:820px){
     .tu-t{flex-wrap:wrap}
     .tu-m{flex:1 1 calc(100% - 40px)}
@@ -18056,7 +18118,7 @@ document.querySelector(".sidebar").addEventListener("click",function(e){
     if(S.view==="books"){ var gb=document.getElementById("grp-books"); if(gb){ gb.classList.add("closed"); var cb2=document.querySelector("#nav-books .caret"); if(cb2) cb2.classList.add("closed") } }
     if(S.view==="posts"){ loadPosts(); openPosts() }
     if(S.view==="connect") loadConnections();
-    if(S.view==="tuesday"){ TUE.proj=null; TUE.find=""; TUE.bell=false; tueLoad(true) }
+    if(S.view==="tuesday"){ TUE.proj=null; TUE.client=""; TUE.find=""; TUE.bell=false; tueLoad(true) }
     if(S.view==="triage") loadTriage();
     render();
   }
@@ -18073,7 +18135,7 @@ document.querySelector(".sidebar").addEventListener("click",function(e){
    ========================================================================= */
 var TUE={ on:null, loaded:false, busy:false, err:"", waiting:0, since:"1970-01-01T00:00:00Z", at:0,
   teams:[], members:[], projects:{}, tasks:{}, comments:{}, files:{}, events:{},
-  tab:"mine", proj:null, find:"", done:false, bell:false, sheet:null, up:"" };
+  tab:"mine", proj:null, find:"", done:false, bell:false, sheet:null, up:"", hold:0, draft:null, client:"" };
 var TUE_HUES=["#2F9E77","#E0752D","#3F7FD1","#B54FC0","#C2408B","#8A5A33","#D16D60","#F7A941","#5B7F2A","#8E8E86"];
 var TUE_FACES=["#D6F25A","#D9A9F0","#9CC6F5","#FFC9A3","#A9E3C5","#F7D774"];
 var TUE_QUOTA=1024*1024*1024;
@@ -18082,6 +18144,7 @@ function tueReset(){
   TUE.on=null; TUE.loaded=TUE.busy=TUE.bell=TUE.done=false; TUE.err=TUE.find=TUE.up=""; TUE.waiting=0; TUE.at=0;
   TUE.since="1970-01-01T00:00:00Z"; TUE.teams=[]; TUE.members=[]; TUE.proj=null; TUE.tab="mine";
   TUE.projects={}; TUE.tasks={}; TUE.comments={}; TUE.files={}; TUE.events={};
+  clearTimeout(TUE.timer); TUE.hold=0; TUE.draft=null; TUE.client="";
   if(TUE.sheet) tueSheet(null);
 }
 function tueTeam(){ return TUE.teams[0]||null }
@@ -18132,6 +18195,7 @@ setInterval(function(){
   if(Date.now()-TUE.at>gap) tueLoad(true);
 },5000);
 function tuePaint(){
+  if(TUE.hold) return;                              // a task is being finished: let it be seen
   if((S.view==="tuesday"||S.view==="home")&&!S.q&&!S.tag) render(); else paintSidebar();
   tueDrawSheet(true);
 }
@@ -18313,7 +18377,7 @@ function renderTuesday(){
 function tueFound(){
   var w=fold(TUE.find).trim().split(/\s+/);
   var l=tueList("tasks").filter(function(t){ var p=TUE.projects[t.project]||{};
-    var s=fold([t.title,t.note,t.waiting,p.client,p.name].concat(t.owners.map(tueName),tueOf("comments","task",t.id).map(function(c){ return c.body }),tueOf("files","task",t.id).map(function(f){ return f.name })).join(" "));
+    var s=fold([t.title,t.note,t.waiting,p.client,p.name,p.note||""].concat(t.owners.map(tueName),tueOf("comments","task",t.id).map(function(c){ return c.body }),tueOf("files","task",t.id).map(function(f){ return f.name })).join(" "));
     return w.every(function(x){ return s.indexOf(x)>=0 }) });
   var open=l.filter(tueOpen).sort(tueBy), done=l.filter(function(t){ return !tueOpen(t) }).sort(function(a,b){ return (b.done_at||"")<(a.done_at||"")?-1:1 });
   return l.length?tueGrp("Open",open.slice(0,150))+tueGrp("Done",done.slice(0,150)):'<p class="tu-quiet">Nothing found. Finished tasks are searched too.</p>';
@@ -18332,10 +18396,25 @@ function tueShelf(){
   function one(p){ var l=tueOf("tasks","project",p.id), o=l.filter(tueOpen), nx=o.filter(function(t){ return t.due&&t.status==="todo" }).sort(tueBy)[0];
     return '<button class="tu-pj" data-tuproj="'+p.id+'"><b>'+esc(p.name)+'</b><small><span>'+(o.length?o.length+" open":l.length?"All done":"Empty")+(nx?" · "+(tueDays(nx.due)<0?'<i class="late">overdue</i>':"next "+tueWhen(nx.due)):"")+'</span><span>'+(l.length-o.length)+" of "+l.length+'</span></small>'
       +'<span class="tu-prog"><i style="width:'+(l.length?100*(l.length-o.length)/l.length:0)+'%"></i></span></button>' }
-  return '<div class="tu-ups"><button class="tu-soft" data-tunew>＋ New project</button></div><div class="tu-shelf">'+order.map(function(c){
+  return '<div class="tu-ups"><button class="tu-soft" data-tunew>＋ New project</button><button class="tu-soft" data-tunewclient>＋ New client or category</button></div><div class="tu-shelf">'+order.map(function(c){
     var live=by[c].filter(function(p){ return !p.archived&&(tueOpenIn(p.id)||!tueOf("tasks","project",p.id).length) }), rest=by[c].filter(function(p){ return live.indexOf(p)<0 });
-    return '<div class="tu-client" data-tuclientcard="'+esc(c)+'"><h3><i class="tu-dot" style="--c:'+esc(by[c][0].hue)+'"></i>'+esc(c)+'<small>'+live.length+' active</small></h3>'+live.map(one).join("")
+    return '<div class="tu-client" data-tuclientcard="'+esc(c)+'"><h3><i class="tu-dot" style="--c:'+esc(by[c][0].hue)+'"></i>'+esc(c)+'<small>'+live.length+' active</small><button class="tu-mini" data-tucmore="'+esc(c)+'" title="Rename, or change the colour">⋯</button></h3>'+live.map(one).join("")+'<button class="tu-addp" data-tunew="'+esc(c)+'">＋ Project</button>'
       +(rest.length?'<details><summary>'+rest.length+' finished</summary>'+rest.map(one).join("")+'</details>':"")+'</div>' }).join("")+'</div>';
+}
+/* What the project is, in the team's own words. Anyone in it can write here.
+   What you are typing is kept while the page is drawn again, and if you
+   look elsewhere before saving. */
+function tueAbout(p){
+  var d=TUE.draft&&TUE.draft.id===p.id?TUE.draft:null;
+  if(p.note===undefined) return isAdmin()?'<div class="tu-well"><h4>About</h4><p class="tu-quiet">Notes about a project need one more step in Supabase: open <b>TUESDAY-2.html</b> in your Everything folder.</p></div>':"";
+  if(d) return '<div class="tu-well"><h4>About</h4><textarea id="tuabout" class="tu-note" rows="6" maxlength="20000" placeholder="What it is, who to call, what was agreed, links…">'+esc(d.text)+'</textarea><div class="tu-ups"><button class="btn" data-tuabsave>Save</button><button class="tu-soft" data-tuabcancel>Cancel</button></div></div>';
+  return '<div class="tu-well"><h4>About'+(p.note?'<button class="tu-mini" data-tuabedit title="Edit">'+ico("edit")+'</button>':"")+'</h4>'
+    +(p.note?'<div class="tu-about">'+tueWords(p.note)+'</div>':'<button class="tu-blank" data-tuabedit>Add a note: what it is, who to call, what was agreed…</button>')+'</div>';
+}
+function tueAboutSave(){
+  var d=TUE.draft, p=d&&TUE.projects[d.id]; if(!p) return; var v=d.text.trim(); TUE.draft=null;
+  if(v===p.note){ render(); return }
+  tueSave("projects",p,{ note:v }).catch(function(){ if(!TUE.draft){ TUE.draft=d; tuePaint() } });
 }
 function tueProject(){
   var p=TUE.projects[TUE.proj], l=tueOf("tasks","project",p.id), o=l.filter(tueOpen), d=l.filter(function(t){ return !tueOpen(t) }).sort(function(a,b){ return (b.done_at||"")<(a.done_at||"")?-1:1 });
@@ -18343,10 +18422,10 @@ function tueProject(){
   fs=fs.filter(function(f){ return !f.task||ids[f.task] });
   var late=tueOf("comments","project",p.id).filter(function(c){ return !c.task||ids[c.task] }).map(function(c){ return { w:c.member, x:"“"+c.body.slice(0,110)+(c.body.length>110?"…":"")+"”", at:c.created_at, t:c.task } })
     .concat(d.filter(function(t){ return t.done_at }).map(function(t){ return { w:t.owners[0], x:"Finished: "+t.title, at:t.done_at, t:t.id } })).sort(function(a,b){ return a.at<b.at?1:-1 }).slice(0,6);
-  return '<div class="tu-bar"><button class="tu-soft" data-tuback>‹ '+esc(p.client)+'</button><span class="tu-quiet">'+o.length+' open · '+d.length+' done</span><span class="tu-grow"></span><button class="tu-soft" data-tupmore>⋯</button>'+tueBell()+'</div>'
+  return '<div class="tu-bar"><button class="tu-soft" data-tuback>‹ All projects</button><span class="tu-quiet">'+o.length+' open · '+d.length+' done</span><span class="tu-grow"></span><button class="tu-soft" data-tupmore>⋯</button>'+tueBell()+'</div>'
     +'<div class="tu-two"><div>'+tueCap()+tueGroups(o,{ here:1 })+(o.length?"":'<p class="tu-quiet">No open tasks here.</p>')
     +(d.length?'<p class="tu-ups"><button class="tu-soft" data-tudone>'+(TUE.done?"Hide ":"Show ")+d.length+' done</button></p>'+(TUE.done?d.map(function(t){ return tueRow(t,{ here:1 }) }).join(""):""):"")+'</div>'
-    +'<div class="tu-side"><div class="tu-well"><h4>Files</h4>'+fs.slice(0,TUE.allf?999:6).map(function(f){ return tueFile(f,true) }).join("")+(fs.length>6&&!TUE.allf?'<button class="tu-soft" data-tuallf>All '+fs.length+'</button>':"")+tueUpBtns()+'<p class="tu-quiet">Everyone in the team can open these. Only the person who added a file can replace or remove it.</p></div>'
+    +'<div class="tu-side">'+tueAbout(p)+'<div class="tu-well"><h4>Files</h4>'+fs.slice(0,TUE.allf?999:6).map(function(f){ return tueFile(f,true) }).join("")+(fs.length>6&&!TUE.allf?'<button class="tu-soft" data-tuallf>All '+fs.length+'</button>':"")+tueUpBtns()+'<p class="tu-quiet">Everyone in the team can open these. Only the person who added a file can replace or remove it.</p></div>'
     +(late.length?'<div class="tu-well"><h4>Lately</h4>'+late.map(function(a){ return '<button class="tu-act"'+(a.t?' data-tuopen="'+a.t+'"':"")+'>'+tueFace(a.w)+'<span>'+esc(a.x)+'<small>'+tueDate(a.at)+'</small></span></button>' }).join("")+'</div>':"")+'</div></div>';
 }
 PAGEVIEWS.tuesday={
@@ -18357,7 +18436,7 @@ PAGEVIEWS.tuesday={
     return n(0,7)+" due in the next 7 days · "+n(-1e6,-1)+" overdue · "+m.filter(function(t){ return t.status==="wait" }).length+" waiting on others" },
   draw:function(){
     /* a redraw keeps what you are typing, and where */
-    var el=document.activeElement, keep=["tucap","tufind"].map(function(id){ var x=document.getElementById(id); return x?{ id:id, v:x.value, on:x===el, a:x.selectionStart, b:x.selectionEnd }:null }).filter(Boolean);
+    var el=document.activeElement, keep=["tucap","tufind","tuabout"].map(function(id){ var x=document.getElementById(id); return x?{ id:id, v:x.value, on:x===el, a:x.selectionStart, b:x.selectionEnd }:null }).filter(Boolean);
     TUE.keep=keep; return renderTuesday() },
   after:function(){
     (TUE.keep||[]).forEach(function(k){ var x=document.getElementById(k.id); if(!x) return; if(k.id==="tucap"){ x.value=k.v; document.getElementById("tuhint").innerHTML=tueHintHTML(k.v) }
@@ -18382,17 +18461,21 @@ function paintTuesday(){
   var by={}, order=[], cur=S.view==="tuesday"&&!S.q&&!S.tag&&TUE.proj&&TUE.projects[TUE.proj];
   tueProjects().forEach(function(p){ if(!by[p.client]){ by[p.client]={ hue:p.hue, n:0 }; order.push(p.client) } });
   tueList("tasks").forEach(function(t){ var p=TUE.projects[t.project]; if(p&&tueOpen(t)&&t.status!=="some") by[p.client].n++ });
-  grp.innerHTML=order.map(function(c){ return '<button class="nav sub'+(cur&&cur.client===c?" on":"")+'" data-tuclient="'+esc(c)+'"><span class="ico"><i class="tu-dot" style="--c:'+esc(by[c].hue)+'"></i></span>'+esc(c)+'<span class="n">'+(by[c].n||"")+'</span></button>' }).join("");
-  if(cur) nav.classList.remove("on");
+  var openc=cur?cur.client:TUE.client;
+  grp.innerHTML=order.map(function(c){ return '<button class="nav sub'+(TUE.client===c&&!cur&&S.view==="tuesday"?" on":"")+'" data-tuclient="'+esc(c)+'"><span class="ico"><i class="tu-dot" style="--c:'+esc(by[c].hue)+'"></i></span>'+esc(c)+'<span class="n">'+(by[c].n||"")+'</span></button>'
+    +(c!==openc?"":tueProjects().filter(function(p){ return p.client===c&&((cur&&cur.id===p.id)||(!p.archived&&(tueOpenIn(p.id)||!tueOf("tasks","project",p.id).length))) }).map(function(p){
+      return '<button class="nav sub tu-navp'+(cur&&cur.id===p.id?" on":"")+'" data-tunavp="'+p.id+'" title="'+esc(p.name)+'"><span>'+esc(p.name)+'</span><span class="n">'+(tueOpenIn(p.id)||"")+'</span></button>' }).join("")) }).join("");
+  if(cur||TUE.client&&S.view==="tuesday") nav.classList.remove("on");
 }
-function tueGo(o){ S.view="tuesday"; S.tag=null; S.q=""; S.sel={}; document.getElementById("q").value=""; TUE.bell=false; TUE.find=""; TUE.done=TUE.allf=false; TUE.proj=null; Object.keys(o||{}).forEach(function(k){ TUE[k]=o[k] }); render(); board.scrollTop=0 }
+function tueGo(o){ S.view="tuesday"; S.tag=null; S.q=""; S.sel={}; document.getElementById("q").value=""; TUE.bell=false; TUE.find=""; TUE.done=TUE.allf=false; TUE.proj=null; TUE.client=""; Object.keys(o||{}).forEach(function(k){ TUE[k]=o[k] }); render(); board.scrollTop=0 }
 
 /* ---- the open task, the people, a new project ---- */
 var tueEl=null;
 function tueSheet(what){
+  if(what&&TUE.hold) tueRelease();
   TUE.sheet=what;
   if(!tueEl){ tueEl=document.createElement("div"); tueEl.id="tusheet"; tueEl.className="tu tu-scrim"; document.body.appendChild(tueEl); tueWire(tueEl);
-    tueEl.addEventListener("mousedown",function(e){ if(e.target===tueEl){ tueCommit(); tueSheet(null) } });
+    tueEl.addEventListener("mousedown",function(e){ if(e.target===tueEl){ if(TUE.hold){ tueCheerEnd(); return } tueCommit(); tueSheet(null) } });
     tueEl.addEventListener("focusout",function(e){ if(e.target.id==="tutitle"||e.target.id==="tunote"||e.target.id==="tuwait") tueCommit() });
     tueEl.addEventListener("change",function(e){ if(e.target.id==="tudue"&&(!e.target.value||e.target.value>"2000")){ var t=TUE.tasks[TUE.sheet.task]; if(t) tueSave("tasks",t,{ due:e.target.value||null }).catch(tueQuiet) } });
   }
@@ -18407,7 +18490,7 @@ function tueCommit(){
   if(Object.keys(p).length) tueSave("tasks",t,p).catch(tueQuiet);
 }
 function tueDrawSheet(soft){
-  if(!TUE.sheet||!tueEl) return;
+  if(!TUE.sheet||!tueEl||TUE.hold) return;
   var el=document.activeElement, inside=el&&tueEl.contains(el)&&/^(INPUT|TEXTAREA)$/.test(el.tagName);
   if(soft&&inside&&el.id!=="tusay") return;       // never under your hands
   var sc=tueEl.querySelector(".tu-sheet"), top=sc?sc.scrollTop:0, say=document.getElementById("tusay"), draft=say?say.value:"", on=say&&say===el;
@@ -18421,7 +18504,8 @@ function tueTaskHTML(){
   var t=TUE.tasks[TUE.sheet.task]; if(!t||t.deleted) return '<div class="tu-top"><span class="tu-grow"></span>'+tueX()+'</div><p class="tu-quiet">This task was deleted.</p>';
   var p=TUE.projects[t.project]||{}, open=tueOpen(t);
   return '<div class="tu-top"><button class="tu-crumb" data-tuproj="'+t.project+'"><i class="tu-dot" style="--c:'+esc(p.hue||"#888")+'"></i>'+esc(p.client+" · "+p.name)+'</button><span class="tu-grow"></span><button class="tu-round" data-tutmore title="More">⋯</button>'+tueX()+'</div>'
-    +'<textarea id="tutitle" class="tu-title" rows="1" maxlength="500">'+esc(t.title)+'</textarea>'
+    +'<div class="tu-head'+(open?"":" done")+'"><button class="tu-ck big'+(open&&!(t.apart&&t.ticks.indexOf(tueMe())>=0)?"":" on")+'" data-tuck="'+t.id+'" title="'+(open?"Done":"Open it again")+'" aria-label="Done">'+tueIco("tick")+'</button><textarea id="tutitle" class="tu-title" rows="1" maxlength="500">'+esc(t.title)+'</textarea></div>'
+    +(open?"":'<p class="tu-isdone">'+tueIco("tick")+"Done"+(t.done_at?" · "+tueAgo(t.done_at):"")+'</p>')
     +'<div class="tu-fld"><span>Status</span><div><div class="tu-seg">'+[["todo","To do"],["wait","Waiting"],["done","Done"],["some","Someday"]].map(function(s){ return '<button data-tust="'+s[0]+'"'+(t.status===s[0]?' class="on"':"")+'>'+s[1]+'</button>' }).join("")+'</div>'
       +(t.status==="wait"?'<input id="tuwait" class="tu-in" placeholder="Waiting on whom?" value="'+esc(t.waiting)+'">':"")+'</div>'
     +'<span>Owner</span><div>'+tuePeople().map(function(m){ var on=t.owners.indexOf(m.id)>=0; return '<button class="tu-pick'+(on?" on":"")+'" data-tuowner="'+m.id+'" aria-pressed="'+on+'">'+tueFace(m.id)+esc(tueName(m.id))+(t.apart&&on&&t.ticks.indexOf(m.id)>=0?" ✓":"")+'</button>' }).join("")
@@ -18444,26 +18528,78 @@ function tuePeopleHTML(){
           +(!m.user_id?'<button class="tu-soft" data-tumail="'+m.id+'">'+(m.email?"Change address":"Add address")+'</button>':""):"")+'</div>' }).join("")
     +(own?'<p class="tu-ups"><button class="tu-soft" data-tuperson>＋ Add someone</button></p>':"");
 }
+function tueClients(){ var cs=[]; tueProjects().forEach(function(p){ if(cs.indexOf(p.client)<0) cs.push(p.client) }); return cs }
+function tueHueOf(c){ var p=tueProjects().filter(function(x){ return x.client===c })[0]; return p?p.hue:"" }
+function tueSwatches(on){ return '<div class="tu-sws">'+TUE_HUES.map(function(h){ return '<button data-tuhue="'+h+'"'+(h===on?' class="on"':"")+' style="--c:'+h+'" aria-label="Colour '+h+'" aria-pressed="'+(h===on)+'"></button>' }).join("")+'</div>' }
+/* A client or category exists through its projects, so a new one starts
+   with its first. */
 function tueNewHTML(){
-  var cs=[]; tueProjects().forEach(function(p){ if(cs.indexOf(p.client)<0) cs.push(p.client) });
-  return '<div class="tu-top"><h3>New project</h3><span class="tu-grow"></span>'+tueX()+'</div><div class="tu-fld"><span>Client</span><div><input id="tunc" class="tu-in" list="tuncs" maxlength="80" autocomplete="off" placeholder="Who it is for"><datalist id="tuncs">'+cs.map(function(c){ return '<option value="'+esc(c)+'">' }).join("")+'</datalist></div>'
-    +'<span>Project</span><div><input id="tunn" class="tu-in" maxlength="160" autocomplete="off" placeholder="What it is called"></div></div><button class="btn" data-tumake>Make it</button>';
+  var m=TUE.sheet, cs=tueClients(), fresh=m.fresh||!cs.length;
+  if(m.recolour) return '<div class="tu-top"><h3>Colour of '+esc(m.recolour)+'</h3><span class="tu-grow"></span>'+tueX()+'</div>'+tueSwatches(tueHueOf(m.recolour));
+  return '<div class="tu-top"><h3>'+(fresh?"New client or category":"New project")+'</h3><span class="tu-grow"></span>'+tueX()+'</div><div class="tu-fld">'
+    +(fresh?'<span>Name</span><div><input id="tunc" class="tu-in" maxlength="80" autocomplete="off" placeholder="A client, or a kind of work"></div><span>Colour</span>'+tueSwatches(m.hue)
+      :'<span>For</span><div><select id="tunc" class="tu-in">'+cs.map(function(c){ return '<option'+(c===m.client?" selected":"")+'>'+esc(c)+'</option>' }).join("")+'</select><button class="tu-soft" data-tunewclient>＋ New</button></div>')
+    +'<span>'+(fresh?"First project":"Project")+'</span><div><input id="tunn" class="tu-in" maxlength="160" autocomplete="off" placeholder="What it is called"></div></div><button class="btn" data-tumake>'+(fresh?"Add both":"Add the project")+'</button>';
+}
+function tueClientSave(c,patch){
+  return withFreshSession().then(function(){
+    return rest("/team_projects?team=eq."+tueTeam().id+"&client=eq."+encodeURIComponent(c),{ method:"PATCH", prefer:"return=representation", body:patch });
+  }).then(function(l){ if(!l||!l.length) throw { msg:"nothing changed" }; l.forEach(function(p){ TUE.projects[p.id]=p }); tuePaint() })
+  .catch(function(e){ toast("That did not go through: "+((e&&e.msg)||"no connection")) });
 }
 
 /* ---- doing things ---- */
-function tueTick(id){
-  var t=TUE.tasks[id]; if(!t) return; var me=tueMe(), open=tueOpen(t);
-  if(t.apart&&t.owners.indexOf(me)>=0){
-    var on=t.ticks.indexOf(me)<0, was=[t.ticks,t.status];
-    t.ticks=t.ticks.filter(function(x){ return x!==me }).concat(on?[me]:[]); t.status=t.owners.every(function(k){ return t.ticks.indexOf(k)>=0 })?"done":t.status==="done"?"todo":t.status;
-    t.saving=(t.saving||0)+1; tuePaint(); if(on&&t.status!=="done") toast("Your part is done");
-    tueRpc("team_tick",{ p_task:id, p_on:on }).catch(function(e){ t.ticks=was[0]; t.status=was[1]; toast("That did not go through: "+((e&&e.msg)||"no connection")) })
-      .then(function(){ t.saving--; if(!t.saving) delete t.saving; tuePaint(); return tueLoad(true) });
-    return;
-  }
-  var was0=t.status;
-  tueSave("tasks",t,{ status:open?"done":"todo" }).catch(tueQuiet);
-  if(open) toast("Done: "+t.title,function(){ tueSave("tasks",TUE.tasks[id],{ status:was0 }).catch(tueQuiet) });
+/* Finishing is said out loud. The change is sent at once; only the drawing
+   waits. In a list the circle fills, a line runs through the title, and the
+   row goes. On an open task the whole card turns, says what was finished and
+   what is left, and closes by itself unless you ask it not to. */
+function tueTick(id,all){
+  var t=TUE.tasks[id]; if(!t||TUE.hold) return; var me=tueMe(), open=tueOpen(t), mine=t.apart&&!all&&t.owners.indexOf(me)>=0;
+  var was=t.status, wasTicks=t.ticks.slice(), on=mine?t.ticks.indexOf(me)<0:open, sent;
+  function undo(){ var x=TUE.tasks[id]; if(!x) return; if(mine) tueSendTick(x,false).catch(tueQuiet); else tueSave("tasks",x,{ status:was, ticks:wasTicks }).catch(tueQuiet); toast("Back on the list") }
+  if(on) TUE.hold=1;
+  if(mine) sent=tueSendTick(t,on);
+  else { var p={ status:open?"done":"todo" }; if(t.apart) p.ticks=open?t.owners.slice():[]; sent=tueSave("tasks",t,p) }
+  if(!on){ sent.then(function(){ toast("Open again") },tueQuiet); return }
+  sent.catch(function(){ tueRelease(); if(TUE.sheet) tueDrawSheet() });      // refused: nothing to celebrate
+  if(TUE.sheet&&TUE.sheet.task===id) tueCheer(id,undo); else tueRowDone(id,undo);
+}
+function tueSendTick(t,on){
+  var me=tueMe(), was=[t.ticks,t.status];
+  t.ticks=t.ticks.filter(function(x){ return x!==me }).concat(on?[me]:[]);
+  t.status=t.owners.every(function(k){ return t.ticks.indexOf(k)>=0 })?"done":t.status==="done"?"todo":t.status;
+  t.saving=(t.saving||0)+1; tuePaint();
+  function end(){ t.saving--; if(!t.saving) delete t.saving; tuePaint() }
+  return tueRpc("team_tick",{ p_task:t.id, p_on:on }).then(function(){ end(); tueLoad(true) },
+    function(e){ t.ticks=was[0]; t.status=was[1]; end(); toast("That did not go through: "+((e&&e.msg)||"no connection")); throw e });
+}
+function tueStill(){ return /jsdom/i.test(navigator.userAgent||"")||!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) }
+function tueRelease(){ clearTimeout(TUE.timer); if(!TUE.hold) return; TUE.hold=0; tuePaint() }
+function tueDoneWord(t){ return t.status==="done"?"Done":"Your part is done · "+t.ticks.length+" of "+t.owners.length }
+function tueRowDone(id,undo){
+  var t=TUE.tasks[id], row=board.querySelector('[data-tuopen="'+id+'"].tu-t,[data-tuopen="'+id+'"].tu-home');
+  toast(tueDoneWord(t)+": "+t.title,undo);
+  if(tueStill()||!row){ tueRelease(); return }
+  row.classList.add("tu-fin");
+  /* it goes only if it will not still be there when the list is drawn again */
+  if(t.status==="done"||(TUE.tab==="mine"&&!TUE.proj&&!TUE.find)) setTimeout(function(){ row.style.height=row.offsetHeight+"px"; row.offsetHeight; row.classList.add("tu-gone") },760);
+  TUE.timer=setTimeout(tueRelease,1080);
+}
+function tueCheer(id,undo){
+  var t=TUE.tasks[id], p=TUE.projects[t.project]||{}, left=tueOpenIn(t.project), card=tueEl.querySelector(".tu-sheet"), x=document.createElement("div");
+  x.className="tu-cheer"; x.setAttribute("role","status");
+  x.innerHTML='<div><span class="tu-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.600l4.600 4.600L19 7.400"/></svg></span>'
+    +'<h3>'+esc(tueDoneWord(t))+'</h3><p class="tu-what">'+esc(t.title)+'</p><p>'+esc(p.name||"")+": "+(left?left+" open "+(left===1?"task":"tasks")+" left":"nothing left open")+'</p>'
+    +'<div class="tu-ups"><button class="tu-soft" data-tuundo>Undo</button><button class="tu-soft" data-tustay>Keep it open</button></div></div>';
+  card.appendChild(x); card.classList.add("tu-turned"); card.scrollTop=0; TUE.undo=undo;
+  TUE.timer=setTimeout(tueCheerEnd,2300);
+}
+/* the card closes, and the row behind it goes too */
+function tueCheerEnd(){
+  clearTimeout(TUE.timer); if(!TUE.hold) return; var id=TUE.sheet&&TUE.sheet.task, t=TUE.tasks[id], undo=TUE.undo; TUE.undo=null;
+  tueSheet(null); var row=board.querySelector('[data-tuopen="'+id+'"].tu-t'); if(t) toast(tueDoneWord(t)+": "+t.title,undo);
+  if(tueStill()||!row||t.status!=="done"){ tueRelease(); return }
+  row.classList.add("tu-fin"); setTimeout(function(){ row.style.height=row.offsetHeight+"px"; row.offsetHeight; row.classList.add("tu-gone") },260); TUE.timer=setTimeout(tueRelease,580);
 }
 function tueAddTyped(){
   var x=document.getElementById("tucap"); if(!x) return; var r=tueParse(x.value), typed=x.value;
@@ -18567,12 +18703,15 @@ function tueWire(root){
   root.addEventListener("click",function(e){
     var q=function(k){ var x=e.target.closest("[data-tu"+k+"]"); return x&&root.contains(x)?x:null }, b, t, f;
     if(root===board&&TUE.bell&&!e.target.closest(".tu-bell")){ TUE.bell=false; if(TUE.seenNow){ TUE.seenNow=false; tueLoad(true) } }
-    if((b=q("ck"))){ e.stopPropagation(); tueTick(b.dataset.tuck); return }
+    if(q("undo")){ var un=TUE.undo; TUE.undo=null; tueRelease(); if(un) un(); tueDrawSheet(); return }
+    if(q("stay")){ TUE.undo=null; tueRelease(); tueDrawSheet(); return }
+    if(e.target.closest(".tu-cheer")){ tueCheerEnd(); return }
+    if((b=q("ck"))){ e.stopPropagation(); if(TUE.sheet) tueCommit(); tueTick(b.dataset.tuck); return }
     if((b=q("when"))){ e.stopPropagation(); tueMove(b.dataset.tuwhen,b); return }
     if(q("go")){ tueGo({ tab:"mine" }); return }
     if((b=q("open"))){ e.stopPropagation(); if(TUE.bell){ TUE.bell=false; if(S.view==="tuesday") render() } tueSheet({ task:b.dataset.tuopen }); return }
     if((b=q("proj"))){ tueCommit(); tueSheet(null); tueGo({ proj:b.dataset.tuproj }); return }
-    if((b=q("tab"))){ TUE.tab=b.dataset.tutab; TUE.find=""; render(); return }
+    if((b=q("tab"))){ TUE.tab=b.dataset.tutab; TUE.client=""; TUE.find=""; render(); return }
     if(q("back")){ tueGo({ tab:"proj" }); return }
     if(q("done")){ TUE.done=!TUE.done; render(); return }
     if(q("allf")){ TUE.allf=true; render(); return }
@@ -18580,8 +18719,18 @@ function tueWire(root){
     if(q("retry")){ TUE.err=""; render(); return }
     if(q("bell")){ TUE.bell=!TUE.bell; render(); if(TUE.bell&&tueNews().some(function(x){ return x.fresh })) tueRpc("team_seen",{ p_team:tueTeam().id }).then(function(){ TUE.seenNow=true },tueQuiet);
       else if(!TUE.bell&&TUE.seenNow){ TUE.seenNow=false; tueLoad(true) } return }
+    if(q("abedit")){ TUE.draft={ id:TUE.proj, text:TUE.projects[TUE.proj].note||"" }; render(); var ab=document.getElementById("tuabout"); if(ab){ ab.focus(); ab.setSelectionRange(ab.value.length,ab.value.length) } return }
+    if(q("absave")){ tueAboutSave(); return }
+    if(q("abcancel")){ TUE.draft=null; render(); return }
     if(q("people")){ tueSheet({ people:1 }); return }
-    if(q("new")){ tueSheet({ make:1 }); setTimeout(function(){ var x=document.getElementById("tunc"); if(x) x.focus() },30); return }
+    if((b=q("newclient"))||(b=q("new"))){ var used0=tueProjects().map(function(x){ return x.hue });
+      tueSheet({ make:1, fresh:!!q("newclient"), client:b.dataset.tunew||"", hue:TUE_HUES.filter(function(h){ return used0.indexOf(h)<0 })[0]||TUE_HUES[0] });
+      var fx=document.getElementById(TUE.sheet.client?"tunn":"tunc"); if(fx) fx.focus(); return }
+    if((b=q("hue"))){ if(TUE.sheet.recolour){ var rc=TUE.sheet.recolour; tueSheet(null); tueClientSave(rc,{ hue:b.dataset.tuhue }) }
+      else { TUE.sheet.hue=b.dataset.tuhue; root.querySelectorAll("[data-tuhue]").forEach(function(x){ x.classList.toggle("on",x===b) }) } return }
+    if((b=q("cmore"))){ var cn=b.dataset.tucmore; tueMenu(b,[["Rename…",function(){ askText("Rename "+cn,"All its projects move with it.",cn,"Rename",function(n){ n=n.trim().slice(0,80); if(!n||n===cn) return;
+        if(tueClients().some(function(x){ return x!==cn&&fold(x)===fold(n) })){ toast("There is already one called "+n); return } tueClientSave(cn,{ client:n }) }) }],
+      ["Colour…",function(){ tueSheet({ make:1, recolour:cn }) }],["New project",function(){ tueSheet({ make:1, client:cn }); document.getElementById("tunn").focus() }]]); return }
     if(q("import")){ tueImport(); return }
     if(q("start")){ askText("Name of the team","You can start with an empty one, or import into it next.","1830 lab","Start",function(n){ n=n.trim(); if(!n) return;
       tueRpc("team_start",{ p_name:n.slice(0,80), p_me:(POSTS.profile&&POSTS.profile.display_name||"Me").slice(0,80) }).then(function(){ return tueLoad() }).catch(function(x){ toast("That did not go through: "+((x&&x.msg)||"no connection")) }) }); return }
@@ -18597,11 +18746,12 @@ function tueWire(root){
       askChoice(inn?"Let "+who.name+" in?":"Let "+who.name+" out?",inn?"They signed in with <b>"+esc(who.email||"")+"</b>. Make sure it is really them: they will see every project, task and file in Tuesday.":"They stop seeing Tuesday at once. Their tasks and comments stay.",[{ label:"Cancel", value:0, kind:"sec" },{ label:inn?"Let in":"Let out", value:1, kind:inn?"":"dan" }],function(v){ if(v) go() }); return }
     if((b=q("mail"))){ tuePersonAsk(tueWho(b.dataset.tumail)); return }
     if(q("person")){ tuePersonAsk(null); return }
-    if(q("make")){ var c=document.getElementById("tunc").value.trim(), n=document.getElementById("tunn").value.trim(); if(!c||!n){ toast("It needs a client and a name"); return }
-      var ps=tueProjects(), same=ps.filter(function(x){ return fold(x.client)===fold(c) })[0], used={}; ps.forEach(function(x){ used[x.client]=1 });
-      tueAdd("projects",{ client:same?same.client:c, name:n, hue:same?same.hue:TUE_HUES[Object.keys(used).length%TUE_HUES.length], pos:same?same.pos:ps.reduce(function(m,x){ return Math.max(m,x.pos) },0)+1 }).then(function(x){ tueSheet(null); tueGo({ proj:x.id }) }).catch(tueQuiet); return }
+    if(q("make")){ var c=document.getElementById("tunc").value.trim(), n=document.getElementById("tunn").value.trim(); if(!c||!n){ toast(c?"What is the project called?":"It needs a name"); return }
+      var ps=tueProjects(), same=ps.filter(function(x){ return fold(x.client)===fold(c) })[0];
+      tueAdd("projects",{ client:same?same.client:c, name:n, hue:same?same.hue:TUE.sheet.hue, pos:same?same.pos:ps.reduce(function(m,x){ return Math.max(m,x.pos) },0)+1 }).then(function(x){ tueSheet(null); tueGo({ proj:x.id }) }).catch(tueQuiet); return }
     t=TUE.sheet&&TUE.tasks[TUE.sheet.task]; if(!t||root===board) return;
-    if((b=q("st"))){ var st={ status:b.dataset.tust }; if(st.status==="done"&&t.apart) st.ticks=t.owners.slice(); else if(st.status!=="done"&&t.status==="done") st.ticks=[]; tueCommit(); tueSave("tasks",t,st).catch(tueQuiet); return }
+    if((b=q("st"))&&b.dataset.tust==="done"){ if(tueOpen(t)){ tueCommit(); tueTick(t.id,true) } return }
+    if((b=q("st"))){ var st={ status:b.dataset.tust }; if(t.status==="done") st.ticks=[]; tueCommit(); tueSave("tasks",t,st).catch(tueQuiet); return }
     if((b=q("owner"))){ var o=t.owners.slice(), k=o.indexOf(b.dataset.tuowner); if(k<0) o.push(b.dataset.tuowner); else o.splice(k,1);
       tueSave("tasks",t,{ owners:o, ticks:t.ticks.filter(function(x){ return o.indexOf(x)>=0 }), apart:t.apart&&o.length>1 }).catch(tueQuiet); return }
     if(q("apart")){ tueSave("tasks",t,{ apart:!t.apart, ticks:[] }).catch(tueQuiet); return }
@@ -18614,11 +18764,13 @@ function tueWire(root){
   root.addEventListener("keydown",function(e){
     if(e.key==="Enter"&&e.target.id==="tucap"){ e.preventDefault(); tueAddTyped() }
     if(e.key==="Enter"&&!e.shiftKey&&e.target.id==="tusay"){ e.preventDefault(); tueSay() }
+    if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&e.target.id==="tuabout"){ e.preventDefault(); tueAboutSave() }
     if(e.key==="Enter"&&e.target.id==="tutitle"){ e.preventDefault(); e.target.blur() }
     if(e.key==="Enter"&&(e.target.id==="tunn"||e.target.id==="tunc")){ e.preventDefault(); if(e.target.id==="tunc") document.getElementById("tunn").focus(); else root.querySelector("[data-tumake]").click() }
   });
   root.addEventListener("input",function(e){
     if(e.target.id==="tucap") document.getElementById("tuhint").innerHTML=tueHintHTML(e.target.value);
+    if(e.target.id==="tuabout"&&TUE.draft) TUE.draft.text=e.target.value;
     if(e.target.id==="tufind"){ TUE.find=e.target.value; render() }
     if(e.target.id==="tutitle"||e.target.id==="tusay"){ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px" }
   });
@@ -18628,6 +18780,7 @@ tueWire(board);
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape"||ask.classList.contains("on")) return;
   if(document.getElementById("tumenu")){ tueShut(); e.stopPropagation(); return }
+  if(TUE.sheet&&TUE.hold){ e.stopPropagation(); e.preventDefault(); tueCheerEnd(); return }
   if(TUE.sheet){ e.stopPropagation(); e.preventDefault(); tueCommit(); tueSheet(null); return }
   if(TUE.bell){ TUE.bell=false; render(); e.stopPropagation() }
 },true);
@@ -18641,7 +18794,8 @@ board.addEventListener("drop",function(e){ if(!TUEDRAG) return; var c=e.target.c
   tueSave("tasks",t,{ owners:o, ticks:t.ticks.filter(function(x){ return o.indexOf(x)>=0 }), apart:t.apart&&o.length>1 }).then(function(){ toast(to===tueMe()?"It is yours now":tueName(to)+" has it now") }).catch(tueQuiet) });
 board.addEventListener("dragend",function(){ TUEDRAG=null; board.querySelectorAll(".tu-col.over").forEach(function(x){ x.classList.remove("over") }) });
 document.querySelector(".sidebar").addEventListener("click",function(e){
-  var c=e.target.closest("[data-tuclient]"); if(!c) return; openDrawer(false); tueGo({ tab:"proj" });
+  var np=e.target.closest("[data-tunavp]"); if(np){ openDrawer(false); tueGo({ proj:np.dataset.tunavp }); return }
+  var c=e.target.closest("[data-tuclient]"); if(!c) return; if(!isPhone()) openDrawer(false); tueGo({ tab:"proj", client:c.dataset.tuclient });
   var card=board.querySelectorAll("[data-tuclientcard]"); for(var k=0;k<card.length;k++) if(card[k].dataset.tuclientcard===c.dataset.tuclient){ card[k].classList.add("lit"); if(card[k].scrollIntoView) card[k].scrollIntoView({ block:"start", behavior:"smooth" }) }
 });
 
@@ -19111,7 +19265,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="165";
+var BUILD="166";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
