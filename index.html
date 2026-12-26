@@ -1607,6 +1607,9 @@
     width:min(820px,100%);max-height:88vh;overflow:auto;padding:30px 34px 0;
     scroll-padding-bottom:120px;
     animation:pop .18s cubic-bezier(.2,.8,.3,1)}
+  /* back from its own window: the card says so for a moment */
+  .backin{animation:backin 1.6s ease-out}
+  @keyframes backin{0%,55%{box-shadow:0 0 0 4px var(--lime-ring,var(--accent))}100%{box-shadow:0 0 0 4px transparent}}
   @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
   /* Full page: the note takes the space beside the sidebar, no frame. */
   .scrim.fullp:not(.focus){left:236px;padding:0;background:var(--bg);backdrop-filter:none;place-items:stretch}
@@ -2229,6 +2232,7 @@
   .dtime{display:flex;align-items:center;gap:6px;margin-top:11px;padding-top:11px;
     border-top:1px solid var(--line)}
   .dtime label{margin:0;padding-right:2px}
+  select.field{-webkit-appearance:none;appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808078' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:16px 16px;cursor:pointer}
   .dtime select{border:1px solid var(--line-strong);border-radius:8px;padding:5px 6px;
     font-size:12.5px;background:var(--surface);color:var(--ink);outline:none}
   .dtime b{color:var(--muted)}
@@ -2669,6 +2673,8 @@
   .tu-m small{display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:15px;color:var(--muted);font-weight:540}
   .tu-m small:empty{display:none}
   .tu-m small span{display:inline-flex;gap:6px;align-items:center}
+  .tu-m small span:has(>.tu-dot){align-items:flex-start}
+  .tu-m small .tu-dot{margin-top:.42em}
   .tu-ck{width:23px;height:23px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line-strong);display:grid;place-items:center;flex:none}
   .tu-ck svg{width:14px;height:14px;stroke-width:3;opacity:0}
   .tu-ck:hover{box-shadow:inset 0 0 0 2px var(--ta)}
@@ -2697,9 +2703,14 @@
   .tu-sep{font-size:15px;font-weight:660;color:var(--muted);padding:8px 8px 6px}
   .tu-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start;margin-top:12px}
   .tu-client{background:var(--tw);border:var(--tb);border-radius:24px;padding:9px;min-width:0;scroll-margin-top:12px}
-  .tu-client h3{display:flex;gap:10px;align-items:center;padding:7px 9px 11px;font-size:19px;font-weight:720}
-  .tu-client h3 small{margin-left:auto;font-size:15px;font-weight:580;color:var(--muted)}
-  .tu-client summary{cursor:pointer;padding:7px 9px;font-size:15px;font-weight:600;color:var(--muted)}
+  /* Everything in a client's card starts on one line, 14px in, the same as
+     the words of its projects. The name may take two lines; what stands
+     beside it keeps to the first. */
+  .tu-client h3{display:grid;grid-template-columns:10px minmax(0,1fr) auto 28px;column-gap:10px;align-items:start;padding:7px 6px 11px 14px;font-size:19px;line-height:26px;font-weight:720}
+  .tu-client h3 .tu-dot{margin-top:8px}
+  .tu-client h3 .tu-name{overflow-wrap:break-word;text-wrap:balance}
+  .tu-client h3 small{font-size:15px;font-weight:580;color:var(--muted);white-space:nowrap}
+  .tu-client summary{cursor:pointer;padding:7px 14px;font-size:15px;font-weight:600;color:var(--muted)}
   .tu-pj{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:var(--tp);margin-bottom:6px}
   .tu-pj:hover{box-shadow:inset 0 0 0 2px var(--ta)}
   .tu-pj b{display:block;font-size:16.5px;font-weight:660;line-height:1.3}
@@ -2741,6 +2752,7 @@
   .tu-sheet h4{margin:20px 0 10px}
   .tu-sheet h3{font-size:22px;font-weight:740}
   .tu-top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .tu-top:has(h3){margin-bottom:16px}
   .tu-crumb{display:inline-flex;gap:8px;align-items:center;text-align:left;font-size:15px;font-weight:620;color:var(--muted)!important}
   .tu-crumb:hover{color:var(--ink)!important}
   .tu-title{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;font-size:clamp(23px,2vw,32px);font-weight:740;letter-spacing:-.02em;line-height:1.15;margin:4px 0 16px}
@@ -2748,6 +2760,7 @@
   .tu-fld>span{font-size:15px;font-weight:600;color:var(--muted)}
   .tu-fld>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tu-in{height:40px;min-width:180px;padding:0 13px;border-radius:12px;border:var(--tb);background:var(--tw);font-size:16px;outline:0}
+  select.tu-in{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808078' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:17px 17px;cursor:pointer;text-overflow:ellipsis}
   .tu-note{width:100%;padding:12px 14px;border-radius:14px;border:var(--tb);background:var(--tw);font-size:16px;line-height:1.5;resize:vertical;outline:0}
   .tu-pick{display:inline-flex;gap:8px;align-items:center;height:40px;padding:0 14px 0 5px;border-radius:99px;background:var(--tw);font-size:15px!important;font-weight:640!important}
   .tu-pick.on{background:var(--tsoft);box-shadow:inset 0 0 0 2px var(--ta)}
@@ -2808,7 +2821,7 @@
   @keyframes turise{from{opacity:0;transform:translateY(12px)}}
   @media (prefers-reduced-motion:reduce){ .tu-fin *,.tu-fin::before,.tu-cheer,.tu-cheer *{animation:none!important} }
   /* clients */
-  .tu-client h3 .tu-mini{margin:-6px -6px -6px 0;font-size:16px}
+  .tu-client h3 .tu-mini{width:28px;height:28px;margin-top:-1px;font-size:16px;line-height:1;display:grid;place-items:center}
   .tu-addp{display:block;width:100%;padding:9px 14px;border-radius:16px;text-align:left;font-size:15px!important;font-weight:620!important;color:var(--muted)!important}
   .tu-addp:hover{background:var(--tw2);color:var(--ink)!important}
   .tu-sws{display:flex!important;gap:9px!important;flex-wrap:wrap}
@@ -2816,7 +2829,7 @@
   .tu-sws button.on{box-shadow:0 0 0 3px var(--ink)}
   .sidebar .nav.sub.tu-navp{padding-left:46px!important;font-size:15px;font-weight:540}
   .tu-navp>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #tunn,input#tunc{flex:1 1 240px}
+  #tunn,#tunc{flex:1 1 240px;min-width:0}
   /* about a project */
   .tu-well h4{display:flex;align-items:center;justify-content:space-between}
   .tu-well h4 .tu-mini{margin:-7px -6px -7px 0;font-size:17px;display:grid;place-items:center}
@@ -3182,18 +3195,12 @@
   html[data-skin="lime"] .sheet:not(.focus) .ebody sup{float:none;display:block;width:auto;margin:6px 0 12px;padding:9px 14px;border:0;border-radius:14px;
     background:#FBEFB4;color:#141413;font-family:var(--content);font-size:15.5px;line-height:1.45;font-weight:300}
   html[data-skin="lime"][data-theme="dark"] .sheet:not(.focus) .ebody sup{background:#4B4325;color:var(--ink)}
-  /* ---- the pop-out window: the sheet itself, on sage ---- */
-  html[data-skin="lime"] .sheet.pop{width:min(clamp(760px,46vw + 160px,1000px),calc(100% - 32px));margin:clamp(16px,3vh,40px) auto 110px;
-    min-height:calc(100vh - 180px);border-radius:32px;box-shadow:0 30px 80px rgba(40,45,30,.1);background:var(--surface);
-    padding:clamp(30px,2.6vw,50px) clamp(28px,3.6vw,72px) 40px}
-  html[data-skin="lime"] .sheet.pop .etitle{font-family:var(--display)!important;font-size:calc(clamp(36px,2vw + 12px,52px)*var(--tscale));font-weight:820;letter-spacing:-.03em;line-height:1.06;margin:0 0 20px;max-width:min(100%,37em)}
-  html[data-skin="lime"] .sheet.pop .ebody{font-size:calc(clamp(18.5px,.4vw + 13px,23px)*var(--tscale));line-height:1.7;color:var(--read);margin:0;max-width:min(100%,37em)}
-  html[data-skin="lime"] .popbar{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px}
-  html[data-skin="lime"] .popin{max-width:min(clamp(760px,46vw + 160px,1000px),100%);padding:0 clamp(12px,3.6vw,72px)}
-  html[data-skin="lime"] .poptools{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
-  html[data-skin="lime"] .poptools .fmt{width:36px;min-width:36px;height:36px;border-radius:50%;border:0;background:var(--well);color:var(--ink);flex:none}
-  html[data-skin="lime"] .poptools .fmt:hover{background:var(--well-2)}
-  html[data-skin="lime"] .popin #wc,html[data-skin="lime"] #saved{font-size:14px}
+  /* ---- the pop-out window: drawn like your public page. A white page on
+     sage; the title in a block of colour, the note's own if it has one;
+     the words below; the tools in one black bar. Its shapes are written
+     in popoutHTML, for both designs; these are Lime's colours. ---- */
+  html[data-skin="lime"] .popdoc{--pg:var(--sage);--ph:#E9C8F8;--phi:#5B3A72;--pbar:var(--block);--pbari:var(--on-block);--pback:var(--lime);--pbacki:var(--on-lime);--pline:var(--lime-ring);--pwell:var(--well);--pq:var(--block);--pqi:var(--on-block);--pmark:var(--lime)}
+  html[data-skin="lime"][data-theme="dark"] .popdoc{--ph:#5D3F72;--phi:#F0DDFB;--pbar:#2A2B26;--pbari:#F2F2EB;--pq:#0D0E0B;--pqi:#F2F2EB}
 
   /* ---- buttons, fields, dialogs, toasts, menus ---- */
   html[data-skin="lime"] .btn{background:var(--lime);color:var(--on-lime);border:0;border-radius:99px;font-size:15px;font-weight:720;padding:9px 18px}
@@ -14303,7 +14310,7 @@ function popOut(id){
   if(!i) return;
 
   var w=window.open("","ev-note-"+id,
-    "width=820,height=900,menubar=no,toolbar=no,location=no,status=no");
+    "width=900,height=940,menubar=no,toolbar=no,location=no,status=no");
   if(!w){ toast("Your browser blocked the window"); return }
   POPPED[id]=w;
 
@@ -14327,14 +14334,34 @@ function popOut(id){
   function commit(){
     var it=S.items.filter(function(x){ return x.id===id })[0];
     if(!it) return;
-    var nt=titleEl.value.trim(), nb=sanitizeRich(bodyEl.innerHTML);
+    var nt=titleEl.value.replace(/\s+/g," ").trim(), nb=sanitizeRich(bodyEl.innerHTML);
     if(it.title===nt&&it.body===nb) return;       // nothing moved
     remember(it,"before your edit");
     it.title=nt; bodyEdited(it,nb); it.modified=Date.now();
     save(); render();
     markEl.textContent="Saved";
+    doc.title=(nt||"Untitled")+" — Everything";
     setTimeout(function(){ if(!w.closed) markEl.textContent="" },1400);
   }
+  /* a long title takes the lines it needs; Enter goes on to the words */
+  function fitT(){ titleEl.style.height="auto"; if(titleEl.scrollHeight) titleEl.style.height=titleEl.scrollHeight+"px" }
+  titleEl.addEventListener("input",fitT); w.addEventListener("resize",fitT); setTimeout(fitT,0);
+  if(doc.fonts&&doc.fonts.ready) doc.fonts.ready.then(fitT);
+  titleEl.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.metaKey&&!e.ctrlKey){ e.preventDefault(); bodyEl.focus() } });
+  /* Back into Everything: saved first, then the page steps back, the window
+     goes, and the note's card shows where it went. */
+  var leaving=false;
+  function popIn(){
+    if(leaving) return; leaving=true; clearTimeout(timer); commit(); doc.body.classList.add("popping");
+    setTimeout(function(){
+      try{ window.focus() }catch(e){} w.close(); delete POPPED[id]; render();
+      var it=byId(id), c=board.querySelector('[data-id="'+id+'"]'); toast("Back in Everything: "+((it&&it.title)||"your note"));
+      if(c&&c.classList){ c.classList.add("backin"); setTimeout(function(){ c.classList.remove("backin") },1700) }
+    },190);
+  }
+  doc.getElementById("popin").addEventListener("click",popIn);
+  doc.addEventListener("keydown",function(e){ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); popIn() } });
+  doc.addEventListener("click",function(e){ var l=e.target.closest&&e.target.closest("a.poplink"); if(l){ e.preventDefault(); w.open(l.href,"_blank","noopener") } });
   function later(){
     markEl.textContent="…";
     clearTimeout(timer); timer=setTimeout(commit,700);
@@ -14399,7 +14426,7 @@ function popOut(id){
   /* The popout's own script tells it when this window has gone. It cannot
      save without us, so it says so plainly instead of swallowing the words. */
   w.__orphaned=function(){
-    warnEl.hidden=false;
+    warnEl.hidden=false; doc.getElementById("popin").hidden=true;
     bodyEl.setAttribute("contenteditable","false");
     titleEl.disabled=true;
   };
@@ -14462,23 +14489,78 @@ function popoutHTML(i,dark){
        lower specificity whatever the order — so a plain `.sheet` rule here
        would lose and the bottom bar would sit on top of the last line. */
     +'.sheet,.sheet.focus{padding-bottom:90px}'
-    /* a page to write on: the measure and type of the editor at its roomiest */
-    +'.sheet.pop{width:100%;padding:40px 6vw 90px;overflow:visible}'
-    +'.sheet.pop .etitle,.sheet.pop .ebody{max-width:64ch;margin-left:auto;margin-right:auto}'
-    +'.sheet.pop .ebody{font-size:calc(clamp(17px,0.62vw + 10.5px,22px)*var(--tscale));line-height:1.8;min-height:62vh}'
-    +'.sheet.pop .etitle{font-size:calc(clamp(26px,1.1vw + 15px,34px)*var(--tscale));margin-bottom:12px}'
-    +'.etitle{width:100%}'
-    /* the toolbar, the word count and "Saved" in one bar along the bottom,
-       as in the editor — not wedged between the title and the text */
-    +'.popbar{position:fixed;left:0;right:0;bottom:0;padding:9px 6vw;'
-      +'background:var(--surface);border-top:1px solid var(--line);'
-      +'font-size:12.5px;color:var(--muted);z-index:5}'
-    +'.popin{max-width:64ch;margin:0 auto;display:flex;gap:12px;align-items:center}'
-    +'.poptools{display:flex;gap:6px;flex-wrap:wrap}'
-    +'.popin #wc{margin-left:auto;white-space:nowrap}'
-    +'#saved{color:var(--accent);font-weight:640;min-width:44px;text-align:left}'
+    +'.sheet.pop .ebody{font-size:calc(18.5px*var(--tscale))}'
+    /* Classic's colours; Lime has its own, in the stylesheet */
+    +'.popdoc{--pg:var(--bg);--ph:var(--accent-soft);--phi:var(--ink);--pbar:var(--ink);--pbari:var(--bg);--pback:var(--accent);--pbacki:#fff;--pline:var(--accent);--pwell:var(--surface-2);--pq:var(--ink);--pqi:var(--bg);--pmark:var(--accent);'
+      +'--pw:min(1000px,calc(100% - 28px));--pad:clamp(22px,5.4vw,58px);min-height:100vh;padding-bottom:104px;background:var(--pg);color:var(--ink);transition:transform .19s cubic-bezier(.4,0,1,1),opacity .19s}'
+    +'.popping .popdoc{transform:scale(.94) translateY(14px);opacity:0}'
+    +'html body .popdoc .scrim.scrim.scrim{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:0;display:block}'
+    /* the top: whose window this is, whether it is saved, and the way back */
+    +'.poptop{position:sticky;top:0;z-index:6;background:var(--pg)}'
+    +'.poptop>div{width:var(--pw);margin:0 auto;height:72px;display:flex;align-items:center;gap:14px}'
+    +'.popbrand{position:relative;z-index:0;font-family:"Cookie","Snell Roundhand","Brush Script MT",cursive;font-size:38px;line-height:1;padding-left:6px}'
+    +'.popbrand::after{content:"";position:absolute;z-index:-1;left:9px;right:3px;bottom:.07em;height:.15em;border-radius:9px;background:var(--pback)}'
+    +'.poptop #saved{margin-left:auto;min-width:0;font-size:15px;font-weight:640;color:var(--muted)}'
+    +'.popback{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px 0 17px;border:0;border-radius:99px;background:var(--pback);color:var(--pbacki);font-size:16px;font-weight:720;line-height:1;white-space:nowrap;cursor:pointer;transition:transform .16s,box-shadow .2s}'
+    +'.popback[hidden]{display:none}.popback svg{width:20px;height:20px;flex:none;transition:transform .2s}'
+    +'.popback:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(40,45,20,.2)}.popback:hover svg{transform:translate(-2px,2px)}'
+    +'.popback:focus-visible{outline:3px solid var(--pline);outline-offset:3px}'
+    /* the page. The block of colour, the pictures and the words share one left edge */
+    +'html body .popdoc .sheet.pop{width:var(--pw);max-width:none;min-height:calc(100vh - 190px);margin:0 auto;padding:12px 12px 64px;border-radius:36px;background:var(--surface);box-shadow:0 26px 70px rgba(40,45,30,.1);overflow:visible}'
+    +'.pophead{padding:clamp(26px,4.4vw,46px) calc(var(--pad) - 12px) clamp(20px,2.600vw,28px);border-radius:26px;background-color:var(--ph);color:var(--phi)}'
+    +'.pophead[class*="tint-"]{color:var(--ink)}'
+    +'html body .popdoc .sheet.pop .etitle{display:block;width:100%;max-width:none;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;resize:none;overflow:hidden;font-size:calc(clamp(32px,4.700vw,52px)*var(--tscale));font-weight:820;line-height:1.08;letter-spacing:-.032em}'
+    +'.popdoc .etitle::placeholder{color:inherit;opacity:.42}'
+    +'.popfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px;font-size:15px;font-weight:660;line-height:1}'
+    +'.popfacts>span{display:inline-flex;align-items:center;height:32px;white-space:nowrap}'
+    +'.popfacts .pf{padding:0 13px;border-radius:99px;background:color-mix(in srgb,var(--surface) 62%,transparent)}'
+    +'.popfacts .when{margin-right:6px;font-weight:760}'
+    +'.popmedia{padding:12px 0 0}.popmedia .photos{width:auto;margin:0!important;gap:5px;border-radius:24px!important;height:auto}'
+    +'.popmedia .photos.n1 .ph{aspect-ratio:auto!important}.popmedia .photos.n1 img{display:block;width:100%;height:auto;max-height:70vh;object-fit:cover}'
+    +'.popmedia .photos:not(.n1){height:clamp(220px,44vw,420px)}'
+    +'.poplink{display:flex;margin-top:12px;border-radius:24px;overflow:hidden;background:var(--pwell);color:inherit;text-decoration:none;min-height:124px}'
+    +'.poplink .pic{width:clamp(130px,28%,250px);flex:none;background:var(--line)}.poplink img{display:block;width:100%;height:100%;object-fit:cover}'
+    +'.poplink .txt{flex:1;min-width:0;padding:18px calc(var(--pad) - 12px);display:flex;flex-direction:column;justify-content:center;gap:7px}.poplink .pic+.txt{padding-left:22px}'
+    +'.poplink b{font-size:19px;font-weight:760;line-height:1.22;letter-spacing:-.012em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}'
+    +'.poplink small{font-size:15px;font-weight:620;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    /* the words: the measure of the posts, a little roomier to write in */
+    +'.popbody{padding:clamp(26px,4vw,42px) calc(var(--pad) - 12px) 0}'
+    +'html body .popdoc .sheet.pop .ebody{max-width:37em;margin:0;min-height:44vh;outline:0;font-size:calc(clamp(18.500px,.5vw + 14px,22px)*var(--tscale));line-height:1.68;color:var(--read)}'
+    +'.popdoc .ebody h3{margin:1.25em 0 .4em;font-size:1.3em;font-weight:790;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}'
+    +'.popdoc .ebody>h3:first-child{margin-top:0}'
+    +'.popdoc .ebody a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--pline);text-decoration-thickness:2px;text-underline-offset:4px}'
+    +'.popdoc .ebody blockquote{margin:1em 0;padding:2px 0 2px 22px;border-left:4px solid var(--pline);font-style:italic;color:var(--ink)}'
+    +'.popdoc .ebody hr{border:0;height:0;border-top:2px solid var(--line-strong);width:72px;margin:1.6em 0}'
+    +'.popdoc .ebody img{max-width:100%;height:auto;border-radius:18px}'
+    /* a quote is set as in Posts: in ink, large, its mark in lime */
+    +'.isq .popbody{margin-top:12px;padding:clamp(28px,4.4vw,48px) calc(var(--pad) - 12px);border-radius:26px;background:var(--pq);color:var(--pqi)}'
+    +'.isq .popbody::before{content:"\\201C";display:block;height:.6em;font-size:86px;font-weight:800;line-height:.86;color:var(--pmark)}'
+    +'html body .popdoc.isq .sheet.pop .ebody{min-height:0;max-width:none;color:inherit;font-size:calc(clamp(24px,3.200vw,36px)*var(--tscale));font-weight:640;letter-spacing:-.018em;line-height:1.24}'
+    +'.isq .ebody :is(a,b,strong){color:inherit}.popcite{margin-top:24px;font-size:16px;font-weight:600;line-height:1.4;opacity:.82}.popcite b{font-weight:780}'
+    +'html body .popdoc.isq.bare .sheet.pop .etitle{font-size:22px;letter-spacing:-.01em}.isq.bare .pophead{padding-top:22px;padding-bottom:18px}.isq.bare .popfacts{margin-top:12px}'
+    /* the tools: one bar, floating */
+    +'.popdoc .popbar{position:fixed;left:0;right:0;bottom:20px;z-index:5;display:flex;justify-content:center;padding:0 14px;border:0;background:none;backdrop-filter:none;pointer-events:none}'
+    +'.popdoc .popin{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:100%;margin:0;padding:7px 22px 7px 9px;border-radius:99px;background:var(--pbar);color:var(--pbari);box-shadow:0 16px 40px rgba(20,22,15,.28)}'
+    +'.popdoc .poptools{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:2px;overflow:visible}'
+    +'html body .popdoc .poptools .fmt.ic{width:38px;min-width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:inherit}'
+    +'html body .popdoc .poptools .fmt.ic:hover{background:color-mix(in srgb,var(--pbari) 17%,transparent);color:inherit}'
+    +'.popdoc .poptools .fmtsep{width:1px;height:20px;margin:0 6px;background:color-mix(in srgb,var(--pbari) 26%,transparent)}'
+    +'.popdoc .poptools .tcmenu{bottom:calc(100% + 16px);padding:11px 14px;border-radius:99px}'
+    +'.popdoc .popin #wc{margin:0;font-size:15px;font-weight:640;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.82}'
+    +'@media (max-width:600px){.popdoc .popin{padding-right:9px}.popdoc .popin #wc,.popbrand{display:none}.popdoc .poptools .fmtsep{margin:0 1px}html body .popdoc .poptools .fmt.ic{width:34px;min-width:34px;height:34px}}'
+    +'@media (prefers-reduced-motion:reduce){.popdoc,.popback,.popback svg{transition:none}}'
     +'#gone{position:fixed;left:0;right:0;top:0;z-index:9;padding:12px 18px;'
-      +'background:#A8501E;color:#fff;font-size:14px;font-weight:600}';
+      +'background:#A8501E;color:#fff;font-size:15px;font-weight:600}';
+
+  /* what stands under the title, as under a post: the day, its number, its tags */
+  var cd=new Date(i.created||Date.now()), two=function(n){ return ("0"+n).slice(-2) };
+  var facts='<span class="when">'+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][cd.getDay()]+" "+two(cd.getDate())+"/"+two(cd.getMonth()+1)+"/"+cd.getFullYear()+'</span>'
+    +(i.no?'<span class="pf">№ '+i.no+'</span>':"")
+    +(hasAction(i)&&i.due!=null?'<span class="pf">'+esc("Due "+fmtDue(i.due,i.timed))+'</span>':"")
+    +(i.tags||[]).slice(0,6).map(function(t){ return '<span class="pf">#'+esc(t)+'</span>' }).join("");
+  var pics=hasPhotos(i)?'<div class="popmedia">'+photoGrid(i,false)+'</div>':"";
+  var link=i.url&&/^https?:/i.test(i.url)&&!i.quote?'<a class="poplink" href="'+esc(i.url)+'" rel="noopener">'+(i.image&&/^https?:|^data:image/i.test(i.image)?'<span class="pic"><img src="'+esc(i.image)+'" alt="" onerror="this.parentNode.remove()"></span>':"")
+    +'<span class="txt"><b>'+esc(i.desc||i.title||i.url)+'</b><small>'+esc(i.site||host(i.url)||i.url)+' ↗\uFE0E</small></span></a>':"";
 
   return '<!doctype html><html lang="en"'
     +(theme?' data-theme="'+esc(theme)+'"':"")
@@ -14493,11 +14575,17 @@ function popoutHTML(i,dark){
   +'<style>'+fix+'</style>'
   +'<div id="gone" hidden>The main Everything window has closed, so nothing here '
     +'can be saved. Copy anything you need before closing this one.</div>'
+  +'<div class="popdoc'+(i.quote?" isq"+(i.title?"":" bare"):"")+'">'
+  +'<div class="poptop"><div><span class="popbrand">Everything</span><span id="saved" role="status"></span>'
+    +'<button class="popback" id="popin" title="Save, close this window and go back  ⌘↵"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.500 4H7.200A3.200 3.200 0 0 0 4 7.200v9.600A3.200 3.200 0 0 0 7.200 20h9.600a3.200 3.200 0 0 0 3.200-3.200v-5.300"/><path d="M20.500 3.500L11 13M11 6.800V13h6.200"/></svg>Pop back in</button></div></div>'
   +'<div class="scrim on">'
     +'<div class="sheet pop">'
-      +'<input class="etitle" id="t" placeholder="Title" value="'+esc(i.title||"")+'">'
-      +'<div class="ebody" id="b" contenteditable="true" spellcheck="true" '
+      +'<div class="pophead'+(i.tint?" tint-"+esc(i.tint):"")+'"><textarea class="etitle" id="t" rows="1" spellcheck="true" placeholder="Title">'+esc(i.title||"")+'</textarea>'
+        +'<div class="popfacts">'+facts+'</div></div>'
+      +pics+link
+      +'<div class="popbody"><div class="ebody" id="b" contenteditable="true" spellcheck="true" '
         +'data-ph="Write…">'+sanitizeRich(i.body||"")+'</div>'
+        +(i.quote&&quoteLine(i.quote)?'<div class="popcite">'+quoteCite(i.quote)+'</div>':"")+'</div>'
     +'</div>'
   +'</div>'
   +'<div class="popbar"><div class="popin">'
@@ -14515,7 +14603,7 @@ function popoutHTML(i,dark){
         +fmtBtn('data-pf="quote"',"quote","Quotation")
         +fmtBtn('data-pf="heading"',"heading","Heading")
       +'</div>'
-    +'<span id="wc"></span><span id="saved"></span></div></div>'
+    +'<span id="wc"></span></div></div></div>'
   +'<script>(function(){'
     /* Its own realm, so this keeps running when ours does not. */
     +'setInterval(function(){'
@@ -18354,7 +18442,7 @@ function tueFile(f,far){
     +(job&&job.title!==f.name?esc(job.title)+" · ":"")+(job&&f.url?"":esc(tueName(f.member))+" · ")+tueDate(f.created_at)+(f.size?" · "+fmtMB(f.size):"")+(f.version>1?" · version "+f.version:"")+'</small></span></button>'
     +(mine?'<button class="tu-mini" data-tufmore="'+f.id+'" title="Replace or remove">⋯</button>':"")+'</div>';
 }
-function tueUpBtns(){ return '<div class="tu-ups"><button class="tu-soft" data-tuup>＋ File</button><button class="tu-soft" data-tulink>＋ Link</button>'+(TUE.up?'<span class="tu-quiet">'+esc(TUE.up)+'</span>':"")+'</div>' }
+function tueUpBtns(){ return '<div class="tu-ups"><button class="tu-soft" data-tuup>+ File</button><button class="tu-soft" data-tulink>+ Link</button>'+(TUE.up?'<span class="tu-quiet">'+esc(TUE.up)+'</span>':"")+'</div>' }
 
 /* ---- pages ---- */
 function renderTuesday(){
@@ -18396,9 +18484,9 @@ function tueShelf(){
   function one(p){ var l=tueOf("tasks","project",p.id), o=l.filter(tueOpen), nx=o.filter(function(t){ return t.due&&t.status==="todo" }).sort(tueBy)[0];
     return '<button class="tu-pj" data-tuproj="'+p.id+'"><b>'+esc(p.name)+'</b><small><span>'+(o.length?o.length+" open":l.length?"All done":"Empty")+(nx?" · "+(tueDays(nx.due)<0?'<i class="late">overdue</i>':"next "+tueWhen(nx.due)):"")+'</span><span>'+(l.length-o.length)+" of "+l.length+'</span></small>'
       +'<span class="tu-prog"><i style="width:'+(l.length?100*(l.length-o.length)/l.length:0)+'%"></i></span></button>' }
-  return '<div class="tu-ups"><button class="tu-soft" data-tunew>＋ New project</button><button class="tu-soft" data-tunewclient>＋ New client or category</button></div><div class="tu-shelf">'+order.map(function(c){
+  return '<div class="tu-ups"><button class="tu-soft" data-tunew>+ New project</button><button class="tu-soft" data-tunewclient>+ New client or category</button></div><div class="tu-shelf">'+order.map(function(c){
     var live=by[c].filter(function(p){ return !p.archived&&(tueOpenIn(p.id)||!tueOf("tasks","project",p.id).length) }), rest=by[c].filter(function(p){ return live.indexOf(p)<0 });
-    return '<div class="tu-client" data-tuclientcard="'+esc(c)+'"><h3><i class="tu-dot" style="--c:'+esc(by[c][0].hue)+'"></i>'+esc(c)+'<small>'+live.length+' active</small><button class="tu-mini" data-tucmore="'+esc(c)+'" title="Rename, or change the colour">⋯</button></h3>'+live.map(one).join("")+'<button class="tu-addp" data-tunew="'+esc(c)+'">＋ Project</button>'
+    return '<div class="tu-client" data-tuclientcard="'+esc(c)+'"><h3><i class="tu-dot" style="--c:'+esc(by[c][0].hue)+'"></i><span class="tu-name">'+esc(c)+'</span><small>'+(live.length?live.length+' active':"")+'</small><button class="tu-mini" data-tucmore="'+esc(c)+'" title="Rename, or change the colour">⋯</button></h3>'+live.map(one).join("")+'<button class="tu-addp" data-tunew="'+esc(c)+'">+ Project</button>'
       +(rest.length?'<details><summary>'+rest.length+' finished</summary>'+rest.map(one).join("")+'</details>':"")+'</div>' }).join("")+'</div>';
 }
 /* What the project is, in the team's own words. Anyone in it can write here.
@@ -18526,7 +18614,7 @@ function tuePeopleHTML(){
       return '<div class="tu-person">'+tueFace(m.id,"big")+'<div><b>'+esc(m.name)+'</b><small>'+(m.email&&own?esc(m.email)+" · ":"")+st+'</small></div>'
         +(own&&m.id!==me?(m.user_id&&!m.let_in?'<button class="btn" data-tulet="'+m.id+'">Let in</button>':"")+(m.let_in?'<button class="tu-soft" data-tuout="'+m.id+'">Let out</button>':"")
           +(!m.user_id?'<button class="tu-soft" data-tumail="'+m.id+'">'+(m.email?"Change address":"Add address")+'</button>':""):"")+'</div>' }).join("")
-    +(own?'<p class="tu-ups"><button class="tu-soft" data-tuperson>＋ Add someone</button></p>':"");
+    +(own?'<p class="tu-ups"><button class="tu-soft" data-tuperson>+ Add someone</button></p>':"");
 }
 function tueClients(){ var cs=[]; tueProjects().forEach(function(p){ if(cs.indexOf(p.client)<0) cs.push(p.client) }); return cs }
 function tueHueOf(c){ var p=tueProjects().filter(function(x){ return x.client===c })[0]; return p?p.hue:"" }
@@ -18538,7 +18626,7 @@ function tueNewHTML(){
   if(m.recolour) return '<div class="tu-top"><h3>Colour of '+esc(m.recolour)+'</h3><span class="tu-grow"></span>'+tueX()+'</div>'+tueSwatches(tueHueOf(m.recolour));
   return '<div class="tu-top"><h3>'+(fresh?"New client or category":"New project")+'</h3><span class="tu-grow"></span>'+tueX()+'</div><div class="tu-fld">'
     +(fresh?'<span>Name</span><div><input id="tunc" class="tu-in" maxlength="80" autocomplete="off" placeholder="A client, or a kind of work"></div><span>Colour</span>'+tueSwatches(m.hue)
-      :'<span>For</span><div><select id="tunc" class="tu-in">'+cs.map(function(c){ return '<option'+(c===m.client?" selected":"")+'>'+esc(c)+'</option>' }).join("")+'</select><button class="tu-soft" data-tunewclient>＋ New</button></div>')
+      :'<span>For</span><div><select id="tunc" class="tu-in">'+cs.map(function(c){ return '<option'+(c===m.client?" selected":"")+'>'+esc(c)+'</option>' }).join("")+'</select><button class="tu-soft" data-tunewclient>+ New</button></div>')
     +'<span>'+(fresh?"First project":"Project")+'</span><div><input id="tunn" class="tu-in" maxlength="160" autocomplete="off" placeholder="What it is called"></div></div><button class="btn" data-tumake>'+(fresh?"Add both":"Add the project")+'</button>';
 }
 function tueClientSave(c,patch){
@@ -19265,7 +19353,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="166";
+var BUILD="167";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
