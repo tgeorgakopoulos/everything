@@ -2859,6 +2859,144 @@
     .tu-seg button{padding:0 11px}
   }
 
+  /* ---- the issue desk. One set of shapes for both designs; the double
+     #sheet is what lets a page undo a dialog's rules without !important. ---- */
+  .desk{--pg:var(--bg);--pwell:color-mix(in srgb,var(--ink) 5%,var(--surface));--pbar:var(--ink);--pbari:var(--bg);--pgo:var(--accent);--pgoi:#fff;--pline:var(--accent);--dbg:var(--dc);--dink:var(--di);--pad:clamp(18px,4.6cqw,46px)}
+  [data-theme="dark"] .desk{--dbg:var(--di);--dink:color-mix(in srgb,var(--dc) 72%,#fff)}
+  [data-theme="dark"] .dkfacts input{color-scheme:dark}
+  html body #sheet#sheet.desk{container-type:inline-size;width:100%;height:100%;max-width:none;max-height:none;padding:0;border-radius:0;overflow-y:auto;overflow-x:hidden;background:var(--pg);color:var(--ink);animation:none;box-shadow:none}
+  .dkw,.dkpage{width:min(1000px,calc(100% - 28px));margin:0 auto}
+  .dktop{position:sticky;top:0;z-index:12;background:var(--pg)}
+  .dkw{height:72px;display:flex;align-items:center;gap:6px}
+  .dkico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  html body #sheet#sheet.desk :is(.dkback,.dkq,.dkgo){display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:42px;margin:0;padding:0 16px;border:0;border-radius:99px;background:none;color:var(--ink);font-size:15.5px;font-weight:680;line-height:1;white-space:nowrap;box-shadow:none}
+  html body #sheet#sheet.desk .dkback{padding-left:11px}
+  html body #sheet#sheet.desk :is(.dkback,.dkq):hover,html body #sheet#sheet.desk .dkq[aria-expanded="true"]{background:color-mix(in srgb,var(--surface) 72%,transparent)}
+  html body #sheet#sheet.desk .dkgo{height:46px;margin-left:8px;padding:0 20px 0 22px;background:var(--pgo);color:var(--pgoi);font-size:16px;font-weight:720;transition:transform .16s,box-shadow .2s}
+  html body #sheet#sheet.desk .dkgo:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(40,45,20,.2)}
+  .dksaved{margin-left:auto;margin-right:8px;font-size:15px;font-weight:620;color:var(--muted);white-space:nowrap}
+  .dkmore{position:relative}
+  .dkmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:236px;padding:8px;border-radius:22px;background:var(--surface);box-shadow:0 16px 40px rgba(20,22,15,.2),0 0 0 1px var(--line)}
+  .dkmenu[hidden],.dkrest[hidden],.dksws[hidden]{display:none!important}
+  html body #sheet#sheet.desk .dkmenu button{display:flex;align-items:center;width:100%;height:42px;margin:0;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--ink);font-size:15.5px;font-weight:620;line-height:1;text-align:left;box-shadow:none}
+  html body #sheet#sheet.desk .dkmenu button:hover,html body #sheet#sheet.desk .dkmenu button.on{background:var(--pwell)}
+  html body #sheet#sheet.desk .dkmenu button.dan{color:var(--red)}
+  .dksep{height:1px;margin:7px 14px;background:var(--line)}
+  html body #sheet#sheet.desk .cbar{width:min(1000px,calc(100% - 28px));margin:0 auto 12px;border-radius:16px}
+  .dkpage{min-height:calc(100% - 190px);padding:12px 12px 30px;border-radius:36px;background:var(--surface);box-shadow:0 26px 70px rgba(40,45,30,.1)}
+  /* the masthead */
+  .dkhead{padding:clamp(20px,3.4cqw,34px) var(--pad) clamp(22px,3.4cqw,34px);border-radius:26px;background:var(--dbg);color:var(--dink);transition:background .25s,color .25s}
+  .dkfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:680;line-height:1}
+  .dkno{display:inline-flex;align-items:center;height:36px;margin-right:6px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .dkno span:first-child{margin-right:.3em}
+  .dkpf{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--surface) 60%,transparent)}
+  html body #sheet#sheet.desk .dkfacts input{height:30px;margin:0;padding:0;border:0;outline:0;border-radius:7px;background:none;color:inherit;font:inherit;letter-spacing:inherit;box-shadow:none;-moz-appearance:textfield;appearance:textfield}
+  html body #sheet#sheet.desk .dkfacts input::-webkit-inner-spin-button{display:none}
+  html body #sheet#sheet.desk .dkfacts input:focus{box-shadow:0 0 0 2px currentColor}
+  html body #sheet#sheet.desk .dkfacts input[type="date"]::-webkit-calendar-picker-indicator{margin-left:5px;padding:0;width:15px;height:15px;opacity:.6;cursor:pointer}
+  html body #sheet#sheet.desk .dkno input{font-size:19px!important}
+  html body #sheet#sheet.desk .dkfacts input[type="date"]{width:8.1em;min-width:0}
+  .dkpick{position:relative;margin-left:auto;display:flex;align-items:center;gap:8px}
+  .dkpick>button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--surface) 60%,transparent)}
+  .dkpick>button i{width:18px;height:18px;border-radius:50%;background:conic-gradient(#E9C8F8,#BFDCFB,#BFEBAF,#F9E58A,#FFC9A3,#FBC4DC,#E9C8F8);box-shadow:0 0 0 2px var(--surface)}
+  .dkpick>button:hover,.dkpick>button[aria-expanded="true"]{background:var(--surface)}
+  html body #sheet#sheet.desk .dksws{position:absolute;right:0;top:calc(100% + 8px);z-index:3;display:grid;grid-template-columns:repeat(6,32px);gap:9px;padding:13px;border-radius:22px;background:var(--surface);box-shadow:0 16px 40px rgba(20,22,15,.2)}
+  html body #sheet#sheet.desk .dksws .sw{width:32px;height:32px;max-width:none;aspect-ratio:auto;border:0;border-radius:50%;outline:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  html body #sheet#sheet.desk .dksws .sw:hover{transform:scale(1.1)}
+  html body #sheet#sheet.desk .dksws .sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px var(--ink)}
+  html body #sheet#sheet.desk .etitle{display:block;width:100%;max-width:none;margin:14px 0 0;padding:0;border:0;outline:0;background:none;color:inherit;resize:none;overflow:hidden;font-size:calc(clamp(30px,5.2cqw,52px)*var(--tscale))!important;font-weight:820;line-height:1.08;letter-spacing:-.032em}
+  html body #sheet#sheet.desk .etitle::placeholder{color:inherit;opacity:.42}
+  /* as it lands in the inbox */
+  .dkinbox{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:0 16px;align-items:center;margin-top:12px;padding:14px var(--pad);border-radius:26px;background:var(--pwell)}
+  .dkinbox>i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--dbg);color:var(--dink);font-style:normal;font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .dkinbox:has(>i:first-child)>em{align-self:start;font-style:normal;font-size:15px;line-height:30px;color:var(--muted)}
+  .dklines{display:grid;gap:1px;min-width:0}
+  html body #sheet#sheet.desk .dklines input{width:100%;height:30px;margin:0;padding:0 8px;border:0;outline:0;border-radius:9px;background:none;color:var(--muted);font-size:15.5px!important;font-weight:450;text-overflow:ellipsis;box-shadow:none}
+  html body #sheet#sheet.desk .dklines input:first-child{color:var(--ink);font-size:17px!important;font-weight:720}
+  html body #sheet#sheet.desk .dklines input:hover,html body #sheet#sheet.desk .dklines input:focus{background:var(--surface)}
+  html body #sheet#sheet.desk .dklines input:focus{box-shadow:0 0 0 2px var(--pline)}
+  html body #sheet#sheet.desk .egal{margin:12px 0 0;border-radius:26px}
+  html body #sheet#sheet.desk .egal:empty{display:none}
+  html body #sheet#sheet.desk .histbox{margin:12px 0 0;border-radius:26px;border:0;background:var(--pwell)}
+  /* the words. The editorial is the page itself; a section is a white panel
+     in a grey frame, and what you do to it is on the frame */
+  html body #sheet#sheet.desk .ebody.boxes{display:block;max-width:none;min-height:0;margin:0;padding:0;color:var(--read);font-size:calc(clamp(17.5px,2cqw,20.5px)*var(--tscale));line-height:1.66}
+  html body #sheet#sheet.desk .nlbox{display:grid;grid-template-columns:calc(var(--pad) + 13px) minmax(0,1fr) 36px 36px;margin:0 0 40px;padding:9px 9px 0;border:0;border-radius:26px;background:var(--pwell);box-shadow:none;transition:box-shadow .15s}
+  html body #sheet#sheet.desk .nlbox::before{content:"";grid-area:1/1/3/-1;z-index:-1;border-radius:19px;background:var(--surface)}
+  html body #sheet#sheet.desk .nlbox::after{content:attr(data-w);grid-area:3/2;align-self:center;padding-left:10px;font-family:var(--sans);font-size:15px;font-weight:620;line-height:1;color:var(--muted)}
+  html body #sheet#sheet.desk .nlbox:focus-within{box-shadow:0 0 0 3px var(--pline)}
+  html body #sheet#sheet.desk .nlhead{display:contents}
+  html body #sheet#sheet.desk .nlt{grid-area:1/1/2/-1;padding:21px calc(var(--pad) - 9px) 0;font-size:calc(clamp(21px,2.7cqw,26px)*var(--tscale));font-weight:800;letter-spacing:-.022em;line-height:1.22;color:var(--ink)}
+  html body #sheet#sheet.desk .nlc{grid-area:2/1/3/-1;min-width:0;min-height:3.4em;padding:8px calc(var(--pad) - 9px) 24px;overflow-wrap:break-word}
+  html body #sheet#sheet.desk .nlc>*,html body #sheet#sheet.desk .nlc{max-width:calc(37em + 2*var(--pad))}
+  html body #sheet#sheet.desk .nlbox .nlgrip{grid-area:3/1;justify-self:end;align-self:center;width:22px;height:14px;margin:0}
+  html body #sheet#sheet.desk :is(.nldup,.nlx){grid-row:3;display:grid;place-items:center;width:34px;height:34px;margin:3px 0;padding:0;border-radius:50%;background:none;color:var(--muted);font-size:15px;line-height:1;opacity:1}
+  html body #sheet#sheet.desk .nldup{grid-column:3;font-size:18px}
+  html body #sheet#sheet.desk .nlx{grid-column:4}
+  html body #sheet#sheet.desk :is(.nldup,.nlx):hover{background:var(--line);color:var(--ink)}
+  html body #sheet#sheet.desk .nlx:hover{color:var(--red)}
+  html body #sheet#sheet.desk .nlbox.ed{display:block;padding:0;border-radius:22px;background:none;margin-bottom:40px}
+  html body #sheet#sheet.desk .nlbox.ed::before,html body #sheet#sheet.desk .nlbox.ed::after,html body #sheet#sheet.desk .nlbox.ed .nlhead{display:none}
+  html body #sheet#sheet.desk .nlbox.ed:focus-within{box-shadow:none}
+  html body #sheet#sheet.desk .nlbox.ed .nlc{min-height:4.6em;padding:clamp(24px,3.4cqw,36px) var(--pad) 0}
+  /* between two sections: a line that says where the new one goes */
+  html body #sheet#sheet.desk .nladd{position:absolute;left:0;right:0;bottom:-34px;width:auto;height:28px;transform:none;display:flex;align-items:center;gap:12px;padding:0 9px;border:0;border-radius:0;background:none;color:var(--pgoi);font-family:var(--sans);font-size:15px;font-weight:700;line-height:1;opacity:0;transition:opacity .14s}
+  html body #sheet#sheet.desk .nladd::before,html body #sheet#sheet.desk .nladd::after{content:"";flex:1;height:2px;border-radius:9px;background:var(--pline)}
+  html body #sheet#sheet.desk .nladd span{display:inline-flex;align-items:center;height:28px;padding:0 14px;border-radius:99px;background:var(--pgo)}
+  html body #sheet#sheet.desk .nladd:is(:hover,:focus-visible){opacity:1}
+  html body #sheet#sheet.desk .nlbox:last-child{margin-bottom:44px}
+  @media (hover:none){ html body #sheet#sheet.desk .nladd{opacity:.75} html body #sheet#sheet.desk .nladd::before,html body #sheet#sheet.desk .nladd::after{background:var(--line-strong)} }
+  html body #sheet#sheet.desk .nlbox.nldrag{opacity:.4}
+  html body #sheet#sheet.desk .nlbox.nlbefore{box-shadow:0 -20px 0 -17px var(--pline)}
+  html body #sheet#sheet.desk .nlbox.nlafter{box-shadow:0 20px 0 -17px var(--pline)}
+  html body #sheet#sheet.desk .ebody a{color:var(--ink);text-decoration-line:underline;text-decoration-color:var(--pline);text-decoration-thickness:2px;text-underline-offset:4px}
+  html body #sheet#sheet.desk .ebody a:has(img){text-decoration:none}
+  html body #sheet#sheet.desk .ebody img{border-radius:16px}
+  html body #sheet#sheet.desk .ebody blockquote{margin:.8em 0;padding:2px 0 2px 20px;border-left:4px solid var(--pline);color:var(--ink)}
+  html body #sheet#sheet.desk .nlrow{gap:16px;padding-top:30px}
+  html body #sheet#sheet.desk .nlrow figure.nlcol{padding:12px 14px;border:2px dashed var(--line-strong);border-radius:16px}
+  html body #sheet#sheet.desk .nlrowbar{font-size:15px}
+  html body #sheet#sheet.desk .nlrowx{font-size:15px}
+  html body #sheet#sheet.desk .cklist{margin:0;padding:0 var(--pad) 16px}
+  html body #sheet#sheet.desk .linkedfrom{margin:0;padding:0 var(--pad) 16px}
+  .dkfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px var(--pad) 0;border-top:1px solid var(--line);margin:0 9px;font-size:15px;color:var(--muted)}
+  .dkpage>.dkfoot{padding-left:calc(var(--pad) - 9px);padding-right:calc(var(--pad) - 9px)}
+  html body #sheet#sheet.desk .dkfoot :is(.edat,.eno){margin:0;font-size:15px;opacity:1}
+  html body #sheet#sheet.desk .dkfoot :is(.edat,.eno)::before{display:none}
+  html body #sheet#sheet.desk .dkfoot input{flex:1 1 180px;height:38px;margin:0;padding:0 14px;border:0;border-radius:99px;background:var(--pwell);font-size:15px;box-shadow:none}
+  /* the tools float at the foot of the page */
+  html body #sheet#sheet.desk .fmtbar{position:sticky;top:auto;bottom:20px;z-index:10;display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 20px);margin:28px auto 24px;padding:7px 20px 7px 9px;border:0;border-radius:99px;overflow:visible;background:var(--pbar);color:var(--pbari);box-shadow:0 16px 40px rgba(20,22,15,.28)}
+  html body #sheet#sheet.desk .fmtbar .fmt{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:38px;min-width:38px;height:38px;margin:0;padding:0;border:0;border-radius:99px;background:none;color:inherit;font-size:15px;font-weight:660;line-height:1}
+  html body #sheet#sheet.desk .fmtbar .fmt.nlb{width:auto;padding:0 13px 0 10px}
+  html body #sheet#sheet.desk .fmtbar .fmt:hover{background:color-mix(in srgb,var(--pbari) 17%,transparent);color:inherit}
+  html body #sheet#sheet.desk .fmtbar .fmt.on{background:var(--pgo);color:var(--pgoi)}
+  html body #sheet#sheet.desk .fmtbar .fmtsep{width:1px;height:20px;margin:0 6px;background:color-mix(in srgb,var(--pbari) 26%,transparent)}
+  html body #sheet#sheet.desk .fmtbar .wc{display:block;margin:0 0 0 12px;color:inherit;opacity:.82;font-size:15px;font-weight:640;white-space:nowrap}
+  html body #sheet#sheet.desk .fmtbar .wc:empty{display:none}
+  html body #sheet#sheet.desk .fmtbar .tcmenu{bottom:calc(100% + 16px);padding:11px 14px;border-radius:99px}
+  @container (max-width:940px){ html body #sheet#sheet.desk .fmtbar .fmt.nlb{width:38px;padding:0} html body #sheet#sheet.desk .fmtbar .fmt.nlb span{display:none} }
+  @container (max-width:640px){
+    html body #sheet#sheet.desk .fmtbar{flex-wrap:wrap;justify-content:center;border-radius:28px;padding:6px 8px;bottom:calc(12px + env(safe-area-inset-bottom))}
+    html body #sheet#sheet.desk .fmtbar .wc,.dksaved,.dkback span,.dkinbox>em{display:none}
+    html body #sheet#sheet.desk .fmtbar .fmtsep{margin:0 2px}
+    .dkw{height:64px}
+    html body #sheet#sheet.desk .dkback{padding:0 11px;margin-right:auto}
+    html body #sheet#sheet.desk .dkq{padding:0 12px}
+    html body #sheet#sheet.desk .dkgo{padding:0 16px;margin-left:2px}
+    .dkpage{border-radius:28px;padding:8px 8px 24px}
+    .dkhead,.dkinbox{border-radius:22px}
+    .dkinbox{padding-right:12px;gap:0 10px}
+  }
+  @container (max-width:480px){
+    html body #sheet#sheet.desk .dkgo .dkico,#dk-day,html body #sheet#sheet.desk .fmtbar .fmtsep{display:none}
+    html body #sheet#sheet.desk .dkq{padding:0 10px}
+    .dkno{margin-right:auto}
+    .dkpick{margin:0}
+    .dkpf{order:2}
+    .dkfacts::after{content:"";order:1;flex-basis:100%;height:0;margin-top:-8px}
+  }
+  @media (max-width:820px){ html body #sheet#sheet.desk .mtop{display:none} .dktop{padding-top:env(safe-area-inset-top)} }
+
   /* =====================================================================
      LIME — the second design. Same app, same buttons in the same places;
      a different surface. Switched in Settings → Look → Design, kept per
@@ -3801,6 +3939,12 @@
   html[data-skin="lime"] .tu-new{background:#D9A9F0}
   html[data-skin="lime"] .nav.tu-fresh .n{background:#E9C8F8;color:#5B3A72!important;border-radius:99px;padding:0 8px}
   html[data-skin="lime"] .tu-drop{border:0;border-radius:26px;box-shadow:0 16px 40px rgba(20,22,15,.18),0 0 0 1px rgba(0,0,0,.05)}
+
+  /* ---- the issue desk in Lime ---- */
+  html[data-skin="lime"] .desk{--pg:var(--sage);--pwell:var(--well);--pbar:var(--block);--pbari:var(--on-block);--pgo:var(--lime);--pgoi:var(--on-lime);--pline:var(--lime-ring)}
+  html[data-skin="lime"][data-theme="dark"] .desk{--pbar:#2A2B26;--pbari:#F2F2EB}
+  html[data-skin="lime"] .scrim.fullp.fullp:has(>.desk){background:var(--sage)}
+  html[data-skin="lime"] .desk :is(.etitle,.nlt,.dkno){font-family:var(--display)!important}
 </style>
 <!-- The design is chosen before anything is drawn, so the page never
      flashes in the other one. Not the app's script: the build looks for
@@ -10252,7 +10396,7 @@ function boxHTML(title,inner,label){
           +'<button type="button" class="nldup" title="Duplicate this box">⧉</button>'
           +'<button type="button" class="nlx" title="Remove this box">✕</button></div>')
     +'<div class="nlc" contenteditable="true" spellcheck="true" data-ph="'+(ed?"The editorial…":"Write…")+'">'+inner+'</div>'
-    +'<button type="button" class="nladd" title="A new box below this one">＋</button>'
+    +'<button type="button" class="nladd" title="A new box below this one"><span>+ Box here</span></button>'
     +'</section>';
 }
 function boxesToHtml(container){
@@ -11969,7 +12113,7 @@ function newIssue(tpl){
     var issue={ n:n, date:todayISO(), subject:"", preheader:"" };
     if(tpl!=="tisymvainei") issue.template=tpl;
     var item=normalizeItem({ id:uid(), title:"", body:last?carryOver(last.body,T):("<br>"+(T.sections||"")),
-      created:now, modified:now, issue:issue });
+      created:now, modified:now, issue:issue, tint:last&&last.tint||"" });
     primeOwn(item);      // carried over from last week, not written today
     S.items.unshift(item);
     S.view="newsletter"; S.tag=null; S.q=""; S.sel={};
@@ -12108,7 +12252,7 @@ function makeRevision(id){
     +'λόγω προβλήματος του Mailchimp. Εδώ είναι το ίδιο γράμμα, με τους συνδέσμους να λειτουργούν.<br><hr>';
   var now=Date.now(), issue={ n:n, v:v, date:todayISO(), subject:src.issue.subject||"", preheader:src.issue.preheader||"" };
   if(src.issue.template) issue.template=src.issue.template;
-  var item=normalizeItem({ id:uid(), title:src.title||"", body:note+(src.body||""), tags:(src.tags||[]).slice(), created:now, modified:now, issue:issue });
+  var item=normalizeItem({ id:uid(), title:src.title||"", body:note+(src.body||""), tags:(src.tags||[]).slice(), created:now, modified:now, issue:issue, tint:src.tint||"" });
   primeOwn(item);              // the words were written for the issue already sent
   S.items.unshift(item);
   S.view="newsletter"; S.tag=null; S.q=""; S.sel={};
@@ -12842,6 +12986,11 @@ function focusPrefs(){
 }
 function saveFocusPrefs(p){ try{ localStorage.setItem("trove.focus",JSON.stringify(p)) }catch(e){} }
 function applySheetTint(tint){
+  sheet.style.removeProperty("--dc"); sheet.style.removeProperty("--di");
+  if(DESK){                                     // an issue: the colour is the masthead's, not the paper's
+    var c=DESK_COL[deskColour(DESK.i,tint)]; sheet.className="sheet desk"; sheet.style.setProperty("--dc",c[0]); sheet.style.setProperty("--di",c[1]);
+    scrim.classList.remove("focus","side"); return;
+  }
   sheet.className="sheet"+(tint?" tint-"+tint:"")+(FOCUS?" focus":"")
     +(FOCUS&&focusPrefs().scroll==="type"?" tw":"")+(spreadOn()?" sp"+(SPREAD.cols===2?" two":""):"");
   scrim.classList.toggle("focus",FOCUS);
@@ -13251,7 +13400,103 @@ document.addEventListener("mousedown",function(e){
   e.preventDefault(); NLP.choose(b.dataset.nlp);
 });
 
+/* =========================================================================
+   THE ISSUE DESK — where a newsletter issue is written.
+
+   The same fields and the same buttons the editor has always had, set out
+   as a page: a masthead in the newsletter's colour, the line a reader sees
+   in the inbox, then the words. What an issue seldom needs is under More.
+   Nothing here touches the email: only this screen is drawn differently.
+   It saves by itself as you write; "Undo all changes" is the way back.
+   ========================================================================= */
+var DESK=null;
+/* [pastel, the ink that reads on it]. The names are the notes' own colours,
+   so the choice is kept, and synced, where a note's colour always was. */
+var DESK_COL={ lilac:["#E9C8F8","#5B3A72"], sky:["#BFDCFB","#1E4372"], teal:["#A9E3D6","#12493F"], mint:["#BFEBAF","#234F1B"], sage:["#D3DFC2","#37452A"], butter:["#F9E58A","#5C4A0C"],
+  amber:["#FFD98A","#5E400A"], peach:["#FFC9A3","#6A3414"], clay:["#F2BCA6","#6B2D1A"], rose:["#FBC4DC","#6D2347"], stone:["#DEDCD3","#3C3B35"] };
+function deskColour(i,t){ t=t===undefined?i.tint:t; return DESK_COL[t]?t:issueKey(i)==="360"?"sky":"lilac" }
+var DESK_ICO={ back:'<path d="M14.500 5.500L8 12l6.500 6.500"/>', go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  box:'<rect x="4" y="5" width="16" height="14" rx="3.500"/><path d="M12 9v6M9 12h6"/>', img:'<rect x="4" y="5" width="16" height="14" rx="3.500"/><path d="M5 16l4.500-4 3.500 3 2.500-2 3.500 3"/>',
+  vid:'<rect x="4" y="5" width="16" height="14" rx="3.500"/><path d="M10.500 9.500v5l4-2.500z"/>', cols:'<rect x="4" y="5" width="16" height="14" rx="3.500"/><path d="M12 5v14"/>', mid:'<path d="M5 6h14M8 10.500h8M5 15h14M8 19.500h8"/>' };
+function deskIco(k){ return '<svg class="dkico" viewBox="0 0 24 24" aria-hidden="true">'+DESK_ICO[k]+'</svg>' }
+function deskLayout(i){
+  function q(x){ return sheet.querySelector(x) }
+  function el(cls,html){ var x=document.createElement("div"); x.className=cls; if(html) x.innerHTML=html; return x }
+  var k360=issueKey(i)==="360", top=el("dktop",'<div class="dkw"><button type="button" class="dkback" id="dk-back" title="Save, and back to the issues  Esc">'+deskIco("back")+'<span>Newsletters</span></button><span class="dksaved" id="dk-saved" role="status"></span></div>'), bar=top.firstChild;
+  var menu=el("dkmenu"), rest=el("dkrest"), page=el("dkpage"), head=el("dkhead"), inbox=el("dkinbox"), foot=el("dkfoot"), more=el("dkmore",'<button type="button" class="dkq" id="dk-more" aria-expanded="false" aria-controls="dk-menu">More</button>');
+  menu.id="dk-menu"; menu.hidden=true; rest.hidden=true;
+
+  /* the top: back, saved, Preview, More, Mailchimp */
+  var prev=q("#e-iprev"), mc=q("#e-imc"); prev.className="dkq"; prev.textContent="Preview"; mc.className="dkgo"; mc.innerHTML='<span>To Mailchimp</span>'+deskIco("go");
+  [["e-icopy","Copy HTML"],["e-irev","Corrected version"],["e-hist","History"],["e-addchk","Checklist item"],["e-share","Share"],["e-post",i.postId?"Posted":"Post"],["e-arch",i.archived?"Put back":"Archive"],["e-cancel","Undo all changes"],["e-del","Delete"]]
+    .forEach(function(m){ var b=q("#"+m[0]); if(!b) return; b.className=m[0]==="e-del"?"dan":""; b.type="button"; b.textContent=m[1]; if(m[0]==="e-share"||m[0]==="e-arch") menu.appendChild(el("dksep")); menu.appendChild(b) });
+  more.appendChild(menu); bar.appendChild(prev); bar.appendChild(more); bar.appendChild(mc);
+
+  /* the masthead */
+  var row=el("dkfacts"), num=q("#e-inum"), day=q("#e-idate"), n1=el("dkno"), n2=el("dkpf",'<span id="dk-day"></span>');
+  n1.innerHTML='<span>'+(k360?"360º":"γράμμα")+'</span>'; num.setAttribute("aria-label","Issue number"); n1.appendChild(num); if(i.issue.v) n1.insertAdjacentHTML("beforeend",'<span>.'+i.issue.v+'</span>');
+  day.setAttribute("aria-label","Date"); n2.appendChild(day);
+  row.appendChild(n1); row.appendChild(n2); row.insertAdjacentHTML("beforeend",'<span class="dkpf" id="dk-state">'+(i.issue.mc?"In Mailchimp":"Draft")+'</span>');
+  var pick=el("dkpick",'<button type="button" id="dk-col" title="The colour of this page" aria-label="Colour" aria-expanded="false"><i></i></button>'), sw=q("#e-tint");
+  sw.className="dksws"; sw.removeAttribute("style"); sw.hidden=true;
+  sw.innerHTML=Object.keys(DESK_COL).map(function(t){ return '<button type="button" class="sw'+(deskColour(i)===t?" on":"")+'" data-tint="'+t+'" style="background:'+DESK_COL[t][0]+'" title="'+t.charAt(0).toUpperCase()+t.slice(1)+'" aria-label="'+t+'"></button>' }).join("");
+  pick.insertBefore(sw,pick.firstChild); row.appendChild(pick);
+  head.appendChild(row); head.appendChild(q("#e-title"));
+
+  /* the line in the inbox */
+  var subj=q("#e-isubj"), pre=q("#e-ipre"), words=el("dklines");
+  subj.setAttribute("aria-label","Subject line"); pre.setAttribute("aria-label","Preview text"); pre.placeholder="The grey line under the subject";
+  words.appendChild(subj); words.appendChild(pre);
+  inbox.innerHTML='<i aria-hidden="true">'+(k360?"360":"γ")+'</i>'; inbox.appendChild(words); inbox.insertAdjacentHTML("beforeend",'<em>In the inbox</em>');
+
+  /* the tools, in one bar */
+  var tools=q(".fmtbar");
+  [["e-nlbox","box","Box","A new box at the end"],["e-nlimg","img","Image","A picture, with a link if you like"],["e-nlvid","vid","Video","YouTube or Vimeo: its picture goes in, with a play button"],["e-nlcards","cols","Columns","Two columns side by side"],["e-center","mid","","Centre the lines; again to undo"]]
+    .forEach(function(m,ix){ var b=q("#"+m[0]); if(!b) return; b.className="facet fmt ic"+(m[2]?" nlb":""); b.removeAttribute("title"); b.setAttribute("data-tip",m[3]); b.setAttribute("aria-label",m[2]||"Centre"); b.innerHTML=deskIco(m[1])+(m[2]?'<span>'+m[2]+'</span>':"");
+      if(ix===0) tools.insertBefore(Object.assign(document.createElement("span"),{ className:"fmtsep" }),b) });
+
+  /* the page, and under it what is known about the issue */
+  var gal=q("#e-gal"), body=q("#e-body"), tags=q("#e-tags"), linked=q(".linkedfrom"), when=q("#e-when"), no=q(".eno");
+  if(when) foot.appendChild(when); if(no) foot.appendChild(no); foot.appendChild(tags); tags.removeAttribute("style"); tags.placeholder="Tags";
+  [head,inbox,gal,q("#e-histbox"),q("#e-sharebox"),body,q("#e-cklist"),linked,foot].forEach(function(x){ if(x) page.appendChild(x) });
+  var warn=q("#e-catchup"); while(sheet.firstChild) rest.appendChild(sheet.firstChild);
+  sheet.appendChild(top); if(warn) sheet.appendChild(warn); sheet.appendChild(page); sheet.appendChild(tools); sheet.appendChild(rest);
+}
+/* What the desk does beyond the editor: it saves as you write, and can put
+   everything back as it was when you opened it. */
+function deskWire(i,ctx){
+  function q(x){ return sheet.querySelector(x) }
+  var was=JSON.parse(JSON.stringify({ title:i.title, body:i.body, issue:i.issue, tags:i.tags||[], tint:i.tint||"", checks:i.checks||[] })), timer=null, saved=q("#dk-saved"), mine=DESK={ i:i, stop:function(){ clearTimeout(timer) } };
+  function say(t){ if(DESK===mine) saved.textContent=t }
+  function later(){ say("Writing…"); clearTimeout(timer); timer=setTimeout(function(){ if(DESK!==mine||S.editing!==i.id) return; if(lockedWhileCatchingUp(i.id)) return later(); ctx.save(); say("Saved") },1500) }
+  sheet.querySelector(".dkpage").addEventListener("input",function(e){ if(!e.target.closest(".histbox")) later() });
+  sheet.querySelector(".dkpage").addEventListener("change",later);
+  function name(){ q("#e-isubj").placeholder=q("#e-title").value.trim()||"The subject line"; }
+  function day(){ var v=q("#e-idate").value.split("-"), d=v.length===3?new Date(+v[0],v[1]-1,+v[2]):null; q("#dk-day").textContent=d&&!isNaN(d)?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]:"" }
+  function wide(){ var n=q("#e-inum"); n.style.width=Math.max(2,n.value.length)+.6+"ch" }
+  q("#e-title").addEventListener("input",name); q("#e-idate").addEventListener("input",day); q("#e-inum").addEventListener("input",wide); name(); day(); wide();
+  q("#e-title").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); var c=q(".nlbox.ed .nlc"); if(c) c.focus() } });
+  q("#dk-back").addEventListener("click",function(){ q("#e-save").click() });
+  function open(on){ q("#dk-menu").hidden=!on; q("#dk-more").setAttribute("aria-expanded",on) }
+  function cols(on){ q("#e-tint").hidden=!on; q("#dk-col").setAttribute("aria-expanded",on) }
+  mine.shut=function(){ var any=!q("#dk-menu").hidden||!q("#e-tint").hidden; open(false); cols(false); return any };
+  q("#dk-more").addEventListener("click",function(){ var on=q("#dk-menu").hidden; cols(false); open(on) });
+  q("#dk-col").addEventListener("click",function(){ var on=q("#e-tint").hidden; open(false); cols(on) });
+  q("#dk-menu").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b||b.id==="e-icopy") return; setTimeout(function(){ if(DESK===mine){ open(false); if(b.id==="e-hist"||b.id==="e-share") sheet.scrollTop=0 } },0) });
+  q("#e-tint").addEventListener("click",function(e){ if(e.target.closest("[data-tint]")) later() });
+  mine.counts=function(){ [].forEach.call(sheet.querySelectorAll(".nlbox:not(.ed)"),function(b){ var n=words(richToText((b.querySelector(".nlc")||{}).innerHTML||"")); b.setAttribute("data-w",n?n+(n===1?" word":" words"):"Empty") }) };
+  mine.counts();
+  mine.revert=function(){
+    askChoice("Undo all changes?","The issue goes back to how it was when you opened it. What you wrote since stays in its History.",[{ label:"Keep writing", value:0, kind:"sec" },{ label:"Undo all", value:1, kind:"dan" }],function(v){
+      if(!v||DESK!==mine) return; mine.stop(); if(!lockedWhileCatchingUp(i.id)) ctx.save();
+      remember(i,"before undoing all changes"); if(i.issue.mc) was.issue.mc=i.issue.mc; Object.keys(was).forEach(function(k){ i[k]=was[k] }); i.modified=Date.now(); save(); close(); render(); toast("As it was when you opened it");
+    }) };
+}
+document.addEventListener("mousedown",function(e){ if(DESK&&DESK.shut&&!(e.target.closest&&e.target.closest(".dkmore,.dkpick"))) DESK.shut() });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&DESK&&DESK.shut&&!ask.classList.contains("on")&&DESK.shut()){ e.stopPropagation(); e.preventDefault() } },true);
+
 function openEditor(id){
+  if(DESK&&DESK.stop) DESK.stop(); DESK=null;
   var i=S.items.filter(function(x){return x.id===id})[0]; if(!i) return;
   /* Already open in its own window. Two editors on one note is the shape of
      every conflict we have had; bring that window forward instead. */
@@ -13388,9 +13633,10 @@ function openEditor(id){
       +'<span style="flex:1"></span>'
       +'<button class="btn sec" id="e-cancel">Cancel</button>'
       +'<button class="btn" id="e-save">Done</button></div>';
+  if(i.issue){ deskLayout(i); DESK={ i:i } }
   scrim.classList.add("on");
   applySheetTint(d.tint);
-  setFullPage(openAsFor(i)==="page");
+  setFullPage(!!i.issue||openAsFor(i)==="page");
 
   function q(s){ return sheet.querySelector(s) }
   q("#e-full").addEventListener("click",function(){ setFullPage(!scrim.classList.contains("fullp")) });
@@ -13444,6 +13690,7 @@ function openEditor(id){
     var n=words(richToText(bodyHtml()));
     if(wcStart==null) wcStart=n;
     q("#e-wc").textContent = n ? n.toLocaleString()+" word"+(n===1?"":"s") : "";
+    if(DESK&&DESK.counts) DESK.counts();
   }
   function paintWhen(){
     var el=q("#e-when"); if(!el) return;
@@ -13626,7 +13873,7 @@ function openEditor(id){
   if(q("#e-imc")) q("#e-imc").addEventListener("click",function(){
     var now=issueNow();
     beforeItGoes(now,function(){
-      sendToMailchimp(now,q("#e-imc"),function(mc){ i.issue.mc=mc; i.modified=Date.now(); save() });
+      sendToMailchimp(now,q("#e-imc"),function(mc){ if(q("#dk-state")) q("#dk-state").textContent="In Mailchimp"; i.issue.mc=mc; i.modified=Date.now(); save() });
     });
   });
   function nlAddPicture(files){
@@ -14002,7 +14249,7 @@ function openEditor(id){
     applySheetTint(d.tint);   // see the colour while you're choosing it
   });
   q("#e-pin").addEventListener("click",function(){ d.pin=!d.pin; q("#e-pin").classList.toggle("on",d.pin) });
-  q("#e-cancel").addEventListener("click",close);
+  q("#e-cancel").addEventListener("click",function(){ if(DESK&&DESK.revert) DESK.revert(); else close() });
   sheet.querySelectorAll("[data-mtop]").forEach(function(b){
     b.addEventListener("click",function(){ q(b.dataset.mtop==="done"?"#e-save":"#e-cancel").click() });
   });
@@ -14015,10 +14262,13 @@ function openEditor(id){
      saves first — handing over a note with unsaved text in front of you
      would share the older version — and closing the editor underneath the
      share panel would be a strange way to answer a button press. */
+  /* Saving by itself ("auto") keeps a version when it starts and every five
+     minutes after, or a morning's writing would push every older one out. */
+  var keptAt=0;
   function applyEdits(keepOpen){
     var hadUrl=!!i.url;
-    remember(i,"before your edit");
-    i.title=q("#e-title").value.trim();
+    if(keepOpen!=="auto"||Date.now()-keptAt>3e5){ remember(i,"before your edit"); keptAt=Date.now() }
+    i.title=q("#e-title").value.replace(/\s+/g," ").trim();
     if(i.issue&&q("#e-inum")){
       i.issue=issueFromEditor(i);
     }
@@ -14078,6 +14328,7 @@ function openEditor(id){
      always has — you asked for that, and a key that sometimes closes and
      sometimes half-closes is a key you stop trusting. */
   function toggleFocus(){
+    if(i.issue) return toast("An issue already has the whole page");
     FOCUS=!FOCUS;
     applySheetTint(d.tint);
     var btn=q("#e-focus");
@@ -14244,6 +14495,7 @@ function openEditor(id){
     applyEdits();
     toast(going?"Archived":"Back in view");
   });
+  if(i.issue) deskWire(i,{ save:function(){ applyEdits("auto") } });
   /* Last, so that nothing wired above can quietly switch editing back on. */
   if(lockedWhileCatchingUp(id)){
     setEditorLock(true,"Catching up with your other devices — this note is "
@@ -14266,7 +14518,7 @@ function close(){
   }
   var np=document.querySelector(".nlpick"); if(np) np.remove();
   scrim.classList.remove("on","focus","side","fullp"); sheet.classList.remove("focus","calm","tw");
-  FOCUS=false; FOCUSCTX=null;
+  FOCUS=false; FOCUSCTX=null; if(DESK&&DESK.stop) DESK.stop(); DESK=null;
   var fc=sheet.querySelector(".fctl"); if(fc) fc.remove();
   S.editing=null; editorApply=null;
   flushPending();          // rows that arrived while this note was open
@@ -14330,13 +14582,13 @@ function popOut(id){
   var titleEl=doc.getElementById("t"), bodyEl=doc.getElementById("b"),
       markEl=doc.getElementById("saved"), warnEl=doc.getElementById("gone");
 
-  var timer=null;
+  var timer=null, keptAt=0;
   function commit(){
     var it=S.items.filter(function(x){ return x.id===id })[0];
     if(!it) return;
     var nt=titleEl.value.replace(/\s+/g," ").trim(), nb=sanitizeRich(bodyEl.innerHTML);
     if(it.title===nt&&it.body===nb) return;       // nothing moved
-    remember(it,"before your edit");
+    if(Date.now()-keptAt>3e5){ remember(it,"before your edit"); keptAt=Date.now() }   // not one version a second
     it.title=nt; bodyEdited(it,nb); it.modified=Date.now();
     save(); render();
     markEl.textContent="Saved";
@@ -19353,7 +19605,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="167";
+var BUILD="168";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
