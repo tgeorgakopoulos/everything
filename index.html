@@ -2636,6 +2636,154 @@
   .stk{width:10px;height:10px;border-radius:4px;background:var(--line-strong)}
   .stt{font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:820px){ .stabars{gap:4px} .stab span{font-size:11px} .strow{grid-template-columns:10px minmax(0,1fr) auto auto;row-gap:2px} .stsrc{grid-column:2;grid-row:2} .stsrc:empty{display:none} }
+  /* ---- Tuesday: the team's projects. One set of shapes for both designs;
+     each design only says which colours they take. ---- */
+  .tu,.tu-dot{--tw:var(--surface);--tw2:var(--surface-2);--tp:var(--surface-2);--tb:1px solid var(--line);--ta:var(--accent);--tat:#fff;--tsoft:var(--accent-soft)}
+  body[data-pv="tuesday"].on-page .board{max-width:none}
+  .tu{padding-top:8px;font-size:16px}
+  .tu-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+  .tu-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .tu-grow{flex:1}
+  .tu-seg{display:inline-flex;gap:3px;padding:4px;border-radius:99px;background:var(--tw);border:var(--tb)}
+  .tu-seg button{height:36px;padding:0 15px;border-radius:99px;font-size:15px;font-weight:640;color:var(--muted)}
+  .tu-seg button.on{background:var(--ink);color:var(--bg)}
+  .tu .tu-soft{height:38px;padding:0 15px;border-radius:99px;background:var(--tw);border:var(--tb);font-size:15px;font-weight:640;white-space:nowrap}
+  .tu .tu-soft:hover,.tu-round:hover{background:var(--tw2)}
+  .tu .btn{height:38px;padding:0 17px;font-size:15px;white-space:nowrap}
+  .tu-find{height:38px;width:210px;padding:0 15px;border-radius:99px;border:var(--tb);background:var(--tw);font-size:15px;outline:0}
+  .tu-find:focus,.tu-in:focus,.tu-cap:focus-within,.tu-note:focus{box-shadow:0 0 0 2px var(--ta)}
+  .tu-round{width:40px;height:40px;border-radius:50%;background:var(--tw);border:var(--tb);display:grid;place-items:center;flex:none;font-size:17px}
+  .tu-round svg{width:18px;height:18px}
+  .tu-cap{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 20px;border-radius:26px;background:var(--tw);border:var(--tb)}
+  .tu-cap input,.tu-cap textarea{flex:1;min-width:0;height:40px;border:0;outline:0;background:none;font-size:17px;resize:none;line-height:1.4}
+  .tu-cap textarea{padding:8px 0;max-height:180px}
+  .tu-hint{display:flex;gap:7px;flex-wrap:wrap;align-items:center;min-height:32px;padding:4px 20px 0;font-size:15px;color:var(--muted)}
+  .tu-pill{display:inline-flex;gap:7px;align-items:center;height:28px;padding:0 11px;border-radius:99px;background:var(--tw2);color:var(--ink);font-weight:640}
+  .tu-g{display:flex;align-items:baseline;gap:9px;margin:20px 4px 8px;font-size:19px;font-weight:720;letter-spacing:-.015em}
+  .tu-g small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .tu-g.late,.tu-when.late,.tu-pj .late{color:var(--red);font-style:normal}
+  .tu-t{display:flex;gap:13px;align-items:center;padding:11px 15px;border-radius:14px;background:var(--tw);border:var(--tb);margin-bottom:6px;cursor:pointer}
+  .tu-t:hover{background:var(--tw2)}
+  .tu-m{flex:1;min-width:0}
+  .tu-m b{display:block;font-size:16.5px;font-weight:660;line-height:1.3;overflow-wrap:anywhere}
+  .tu-m small{display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:15px;color:var(--muted);font-weight:540}
+  .tu-m small:empty{display:none}
+  .tu-m small span{display:inline-flex;gap:6px;align-items:center}
+  .tu-ck{width:23px;height:23px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line-strong);display:grid;place-items:center;flex:none}
+  .tu-ck svg{width:14px;height:14px;stroke-width:3;opacity:0}
+  .tu-ck:hover{box-shadow:inset 0 0 0 2px var(--ta)}
+  .tu-ck.on{background:var(--ta);color:var(--tat);box-shadow:none}
+  .tu-ck.on svg{opacity:1}
+  .tu-t.done .tu-m b{text-decoration:line-through;color:var(--muted);font-weight:540}
+  .tu-when{font-size:15px;font-weight:650;white-space:nowrap;border-radius:99px;padding:5px 10px;margin-right:-4px}
+  .tu-m .tu-when{padding:0;margin:0}
+  button.tu-when:hover{background:var(--tp);text-decoration:underline;text-underline-offset:3px}
+  .tu-when.none{color:var(--muted);font-weight:560}
+  .tu-when.today{background:var(--ta);color:var(--tat)}
+  .tu-m .tu-when.today{padding:2px 10px}
+  .tu-avs{display:flex;flex:none;align-items:center}
+  .tu-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px;font-weight:750;background:var(--a);color:#141413}
+  .tu-av+.tu-av{margin-left:-7px;box-shadow:0 0 0 2px var(--tw)}
+  .tu-av.off{opacity:.38}
+  .tu-av.big{width:42px;height:42px;font-size:18px}
+  .tu-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;align-items:start;margin-top:10px}
+  .tu-col{background:var(--tw);border:var(--tb);border-radius:24px;padding:12px;min-height:200px;min-width:0}
+  .tu-col.over,.tu-client.lit{box-shadow:0 0 0 3px var(--ta)}
+  .tu-col header{display:flex;gap:11px;align-items:center;padding:4px 6px 12px}
+  .tu-col header b{display:block;font-size:18px;font-weight:720}
+  .tu-col header small,.tu-person small{font-size:15px;color:var(--muted)}
+  .tu-col .tu-t{background:var(--tp);align-items:flex-start;padding:12px 13px}
+  .tu-col .tu-t:hover{box-shadow:0 3px 12px rgba(0,0,0,.09)}
+  .tu-sep{font-size:15px;font-weight:660;color:var(--muted);padding:8px 8px 6px}
+  .tu-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start;margin-top:12px}
+  .tu-client{background:var(--tw);border:var(--tb);border-radius:24px;padding:9px;min-width:0;scroll-margin-top:12px}
+  .tu-client h3{display:flex;gap:10px;align-items:center;padding:7px 9px 11px;font-size:19px;font-weight:720}
+  .tu-client h3 small{margin-left:auto;font-size:15px;font-weight:580;color:var(--muted)}
+  .tu-client summary{cursor:pointer;padding:7px 9px;font-size:15px;font-weight:600;color:var(--muted)}
+  .tu-pj{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:var(--tp);margin-bottom:6px}
+  .tu-pj:hover{box-shadow:inset 0 0 0 2px var(--ta)}
+  .tu-pj b{display:block;font-size:16.5px;font-weight:660;line-height:1.3}
+  .tu-pj small{display:flex;justify-content:space-between;gap:10px;margin-top:3px;font-size:15px;color:var(--muted)}
+  .tu-prog{display:block;height:6px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden}
+  .tu-prog i{display:block;height:100%;border-radius:99px;background:var(--ta)}
+  .tu-two{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26%,370px);gap:22px;align-items:start}
+  .tu-well{background:var(--tw);border:var(--tb);border-radius:24px;padding:16px;margin-bottom:14px}
+  .tu-well h4,.tu-sheet h4{font-size:18px;font-weight:720;margin:0 0 10px}
+  .tu-f{display:flex;align-items:center;background:var(--tp);border-radius:14px;margin-bottom:6px}
+  .tu-fo{display:flex;gap:11px;align-items:center;flex:1;min-width:0;padding:10px 12px;text-align:left}
+  .tu-k{flex:none;min-width:44px;height:34px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--k);color:#141413}
+  .tu-fn{min-width:0}
+  .tu-fn b{display:block;font-size:15.5px;font-weight:640;overflow-wrap:anywhere;line-height:1.3}
+  .tu-fn small,.tu-act small,.tu-nt small{display:block;font-size:15px;color:var(--muted)}
+  .tu-mini{width:34px;height:34px;border-radius:50%;flex:none;color:var(--muted)}
+  .tu-mini:hover{background:var(--tw2);color:var(--ink)}
+  .tu-ups{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .tu-well .tu-soft,.tu-sheet .tu-soft{background:var(--tp)}
+  .tu-quiet{font-size:15px;line-height:1.45;color:var(--muted)}
+  .tu-act,.tu-nt{display:flex;gap:11px;width:100%;text-align:left;padding:9px 4px;font-size:15px;line-height:1.4;border-radius:12px}
+  .tu-act:hover,.tu-nt:hover{background:var(--tw2)}
+  .tu-act span:last-child,.tu-nt>span:nth-child(2),.tu-nt>svg+span{min-width:0;overflow-wrap:anywhere}
+  .tu-empty{padding:clamp(34px,5vw,70px) 24px;text-align:center;border-radius:24px;background:var(--tw);border:var(--tb);margin-top:12px}
+  .tu-empty h3{font-size:24px;font-weight:740;margin-bottom:8px}
+  .tu-empty p{max-width:32em;margin:0 auto 18px;font-size:16px;line-height:1.5;color:var(--read)}
+  .tu-bell{position:relative}
+  .tu-n{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--make);color:#fff;font-size:15px;line-height:22px;font-weight:700;text-align:center;pointer-events:none}
+  .tu-drop{position:absolute;right:0;top:48px;width:min(420px,88vw);max-height:70vh;overflow-y:auto;z-index:30;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+  .tu-drop h4{font-size:18px;font-weight:720;margin:2px 6px 8px}
+  .tu-nt{padding:10px 8px}
+  .tu-nt>svg{width:20px;height:20px;margin:1px 5px;flex:none}
+  .tu-nt em{display:block;font-style:normal;color:var(--read)}
+  .tu-new{width:9px;height:9px;border-radius:50%;background:var(--make);margin:7px 0 0 auto;flex:none}
+  .nav.tu-fresh .n{color:var(--make);font-weight:750}
+  .tu-scrim{position:fixed;inset:0;z-index:48;padding:20px;display:none;place-items:center;background:rgba(20,22,15,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .tu-scrim.on{display:grid}
+  .tu-sheet{width:min(840px,100%);max-height:92vh;overflow-y:auto;padding:clamp(18px,2.4vw,36px);border-radius:28px;background:var(--surface);box-shadow:var(--shadow-lg);--tw:var(--surface-2)}
+  .tu-sheet h4{margin:20px 0 10px}
+  .tu-sheet h3{font-size:22px;font-weight:740}
+  .tu-top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .tu-crumb{display:inline-flex;gap:8px;align-items:center;text-align:left;font-size:15px;font-weight:620;color:var(--muted)!important}
+  .tu-crumb:hover{color:var(--ink)!important}
+  .tu-title{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;font-size:clamp(23px,2vw,32px);font-weight:740;letter-spacing:-.02em;line-height:1.15;margin:4px 0 16px}
+  .tu-fld{display:grid;grid-template-columns:100px minmax(0,1fr);gap:11px 14px;align-items:center;margin-bottom:16px}
+  .tu-fld>span{font-size:15px;font-weight:600;color:var(--muted)}
+  .tu-fld>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tu-in{height:40px;min-width:180px;padding:0 13px;border-radius:12px;border:var(--tb);background:var(--tw);font-size:16px;outline:0}
+  .tu-note{width:100%;padding:12px 14px;border-radius:14px;border:var(--tb);background:var(--tw);font-size:16px;line-height:1.5;resize:vertical;outline:0}
+  .tu-pick{display:inline-flex;gap:8px;align-items:center;height:40px;padding:0 14px 0 5px;border-radius:99px;background:var(--tw);font-size:15px!important;font-weight:640!important}
+  .tu-pick.on{background:var(--tsoft);box-shadow:inset 0 0 0 2px var(--ta)}
+  .tu-sw{display:inline-flex;gap:10px;align-items:center;font-size:15px!important;font-weight:600!important}
+  .tu-sw i{position:relative;width:40px;height:24px;border-radius:99px;background:var(--line-strong)}
+  .tu-sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+  .tu-sw.on i{background:var(--ta)}
+  .tu-sw.on i::after{left:19px}
+  .tu-cm{display:flex;gap:11px;margin-bottom:10px}
+  .tu-cm>div{flex:1;min-width:0;padding:10px 15px;border-radius:18px;background:var(--tw);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+  .tu-cm b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:660}
+  .tu-cm b small{font-size:15px;font-weight:540;color:var(--muted)}
+  .tu-cm .tu-mini{margin-left:auto;height:26px;width:26px}
+  .tu-cm a{text-decoration:underline;text-underline-offset:3px}
+  .tu-person{display:flex;gap:13px;align-items:center;flex-wrap:wrap;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .tu-person div{flex:1 1 180px;min-width:0}
+  .tu-person b,.tu-person small{display:block;overflow-wrap:anywhere}
+  @media (max-width:1100px){ .tu-two{grid-template-columns:1fr} }
+  @media (max-width:820px){
+    .tu-t{flex-wrap:wrap}
+    .tu-m{flex:1 1 calc(100% - 40px)}
+    .tu-t>.tu-m+*{margin-left:36px}
+    .tu-t>button.tu-when:not(.today){padding-left:0}
+    .tu-fld{grid-template-columns:1fr;gap:6px}
+    .tu-fld>div{margin-bottom:8px}
+    .tu-scrim{padding:0;place-items:end stretch}
+    .tu-sheet{max-height:94vh;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+    .tu-find{flex:1 1 110px;width:auto;min-width:0}
+    .tu-find+.tu-grow{display:none}
+    .tu-sheet textarea.tu-title{font-size:23px!important}
+    /* the page has its own box for adding, so the round buttons stand aside */
+    body[data-pv="tuesday"] .mobtabs{display:none!important}
+    .tu-drop{position:fixed;top:90px;left:12px;right:12px;width:auto}
+    .tu-seg button{padding:0 11px}
+  }
+
   /* =====================================================================
      LIME — the second design. Same app, same buttons in the same places;
      a different surface. Switched in Settings → Look → Design, kept per
@@ -3569,6 +3717,21 @@
   html[data-skin="lime"] .lp-none{margin:0 4px 10px;font-size:15px;line-height:1.45;color:var(--mute)}
   html[data-skin="lime"] #board .lp-side{top:0}
   /* <<< posts page */
+
+  /* ---- Tuesday in Lime ---- */
+  html[data-skin="lime"] .tu,html[data-skin="lime"] .tu-dot{--tw:var(--well);--tw2:var(--well-2);--tp:var(--surface);--tb:0 solid transparent;--ta:var(--lime);--tat:var(--on-lime);--tsoft:var(--lime-soft)}
+  html[data-skin="lime"] .tu-sheet{--tw:var(--well);--tp:var(--well);border-radius:32px}
+  html[data-skin="lime"] .tu-sheet .tu-cap,html[data-skin="lime"] .tu-sheet .tu-seg{background:var(--well)}
+  html[data-skin="lime"] .tu-seg button.on{background:var(--block);color:var(--on-block)}
+  html[data-skin="lime"] .tu-t{border-radius:16px}
+  html[data-skin="lime"] :is(.tu-find,.tu-in,.tu-note):focus,html[data-skin="lime"] .tu-cap:focus-within,html[data-skin="lime"] .tu-pick.on,html[data-skin="lime"] .tu-ck:hover,html[data-skin="lime"] .tu-pj:hover{box-shadow:inset 0 0 0 2px var(--lime-ring)}
+  html[data-skin="lime"] .tu-prog{background:var(--well-2)}
+  html[data-skin="lime"] .tu-prog i,html[data-skin="lime"] .tu-sw.on i{background:var(--lime-ring)}
+  html[data-skin="lime"] :is(.tu-g,.tu-title,.tu-client h3,.tu-col header b,.tu-well h4,.tu-sheet h3,.tu-sheet h4,.tu-empty h3,.tu-drop h4){font-family:var(--display);font-weight:800}
+  html[data-skin="lime"] .tu-n{background:#E9C8F8;color:#5B3A72}
+  html[data-skin="lime"] .tu-new{background:#D9A9F0}
+  html[data-skin="lime"] .nav.tu-fresh .n{background:#E9C8F8;color:#5B3A72!important;border-radius:99px;padding:0 8px}
+  html[data-skin="lime"] .tu-drop{border:0;border-radius:26px;box-shadow:0 16px 40px rgba(20,22,15,.18),0 0 0 1px rgba(0,0,0,.05)}
 </style>
 <!-- The design is chosen before anything is drawn, so the page never
      flashes in the other one. Not the app's script: the build looks for
@@ -3599,6 +3762,9 @@
       <button class="nav sub" data-view="someday"><span class="ico"><svg viewBox="0 0 24 24"><path d="M19.2 14.4A7.6 7.6 0 0 1 9.6 4.8a7.6 7.6 0 1 0 9.6 9.6z"/></svg></span>Someday<span class="n" id="c-someday"></span></button>
       <button class="nav sub" data-view="done"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M8.4 12.2l2.6 2.5 4.6-5"/></svg></span>Completed<span class="n" id="c-done"></span></button>
     </div>
+    <button class="nav" data-view="tuesday" id="nav-tuesday" style="display:none" title="The team's projects and tasks"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.7" y="4.6" width="16.6" height="15.8" rx="4"/><path d="M8.3 3v3.4M15.7 3v3.4M8.2 13l2.600 2.600 5-5.200"/></svg></span>Tuesday<span class="n" id="c-tuesday"></span>
+      <span class="caret" data-toggle="tuesday">▾</span></button>
+    <div class="navgroup" id="grp-tuesday"></div>
     <button class="nav" data-view="posts" id="nav-posts"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M7.4 16.6a6.5 6.5 0 0 1 0-9.2"/><path d="M16.6 7.4a6.5 6.5 0 0 1 0 9.2"/><path d="M4.6 19.4a10.5 10.5 0 0 1 0-14.8"/><path d="M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg></span>Posts<span class="n" id="c-posts"></span></button>
     <button class="nav" data-view="connect" id="nav-connect"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8.4" cy="8.6" r="3.3"/><circle cx="16.4" cy="15.4" r="3.3"/><path d="M10.8 11.1l3.2 2.7"/></svg></span>Connect<span class="n" id="c-connect"></span></button>
     <div class="navsec">From</div>
@@ -7090,7 +7256,7 @@ function renderSettings(){
     +'</section>';
   h+='<section class="sgrp"><h3>Sources</h3>'
     +setRow("Google calendars","Read-only, shown in the calendar and on Today",setBtn("Calendars…",'data-act="cals"'))
-    +setRow("Triage sources","Where the twice-daily reading comes from",setBtn("Sources…",'data-act="trisrc"'))
+    +(extraTools()?setRow("Triage sources","Where the twice-daily reading comes from",setBtn("Sources…",'data-act="trisrc"')):"")
     +'</section>';
   h+=appsSection();
   h+='<section class="sgrp"><h3>Your library</h3>'
@@ -7205,6 +7371,7 @@ function renderHome(){
       +(anytime.length?anytime.map(function(i){ return homeTaskRow(i,true) }).join(""):'<p class="hnone">Nothing else for today.</p>')
       +(late.length?'<h4 class="hsub late">Late <span class="hn">'+late.length+'</span></h4>'+late.slice(0,8).map(function(i){ return homeTaskRow(i,true) }).join("")
         +(late.length>8?'<button class="linkish" data-hlate="1">All '+late.length+' late tasks</button>':""):"")
+      +tueHome()
       +'<input class="hadd" id="hadd" placeholder="Add a task for today…" autocomplete="off" enterkeyhint="done">'
     +'</div></div></section>';
   h+='<section class="hsec hstats"><h3>Writing <button class="linkish" data-view="stats">All the numbers</button></h3>'
@@ -7403,7 +7570,7 @@ function render(){
   if(pv){
     document.getElementById("viewtitle").textContent=pv.title;
     document.getElementById("lensnote").textContent=pv.note||new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-    board.innerHTML=pv.draw();
+    board.innerHTML=pv.draw(); if(pv.after) pv.after();
     paintSidebar(); paintTaskbar();
     return;
   }
@@ -7543,6 +7710,9 @@ function render(){
    write your own rows. */
 var ASUSER=false;                       // an admin pretending not to be one
 function isAdmin(){ return !!(POSTS.profile&&POSTS.profile.is_admin)&&!ASUSER }
+/* Triage, books and newsletters are not offered to the other members. The
+   answer is remembered, so your own tools do not vanish while offline. */
+function extraTools(){ return !ASUSER&&pref("adm","")!=="0" }
 function paintAdminBits(){
   var on=isAdmin();
   ["storage","compare","asuser","invites"].forEach(function(k){
@@ -8436,7 +8606,7 @@ function paintSidebar(){
   document.getElementById("tagtools").style.display=S.tag?"":"none";
   var bkb=document.getElementById("bookbtn");
   if(bkb){
-    bkb.style.display=S.tag&&!S.q?"":"none";
+    bkb.style.display=S.tag&&!S.q&&(extraTools()||bookFor(S.tag))?"":"none";
     var bk0=bookFor(S.tag), bl=bk0?(bk0.book.target?"Book settings":"Set a word target"):"Make this a book";
     bkb.querySelector(".lbl").textContent=" "+bl;
   }
@@ -8540,6 +8710,7 @@ function paintSidebar(){
   });
 
   paintMobTask();
+  paintTuesday();
   // Posts counts what is on the web, which is a different table
   paintAdminBits();
   var cp=document.getElementById("c-posts");
@@ -8557,7 +8728,7 @@ function paintSidebar(){
   var nc=document.getElementById("nav-connect");
   if(nc) nc.style.display=SYNC.session?"":"none";
   var nt=document.getElementById("nav-triage");
-  if(nt) nt.style.display=SYNC.session?"":"none";
+  if(nt) nt.style.display=SYNC.session&&extraTools()?"":"none";
   var ct=document.getElementById("c-triage");
   if(ct) ct.textContent=TRI.loaded&&TRI.items.length?TRI.items.length:"";   // waiting to be rated
 }
@@ -8819,8 +8990,8 @@ function signOut(){
   SYNC.pulledOnce=false; SYNC.pullFailed=false;
   GATE.email=SYNC.session&&SYNC.session.email||GATE.email;
   gateShow(true);
-  POSTS.list=[]; POSTS.profile=null; POSTS.loaded=false; POSTS.err=""; resetSocial();
-  if(S.view==="posts") S.view="all";
+  POSTS.list=[]; POSTS.profile=null; POSTS.loaded=false; POSTS.err=""; resetSocial(); tueReset(); setPref("adm","");
+  if(S.view==="posts"||S.view==="tuesday") S.view="all";
   SYNC.lastPull="1970-01-01T00:00:00Z";
   keepSession(); paintSync(); render();
 }
@@ -15615,6 +15786,7 @@ function loadPosts(force){
     POSTS.profile=(r[0]||[])[0]||null;
     POSTS.list=r[1]||[];
     POSTS.loaded=true; POSTS.err="";
+    setPref("adm",POSTS.profile&&POSTS.profile.is_admin?"1":"0"); paintSidebar();
   }).catch(function(e){
     POSTS.err=(e&&e.msg)||"could not reach the server";
   }).then(function(){
@@ -17884,11 +18056,595 @@ document.querySelector(".sidebar").addEventListener("click",function(e){
     if(S.view==="books"){ var gb=document.getElementById("grp-books"); if(gb){ gb.classList.add("closed"); var cb2=document.querySelector("#nav-books .caret"); if(cb2) cb2.classList.add("closed") } }
     if(S.view==="posts"){ loadPosts(); openPosts() }
     if(S.view==="connect") loadConnections();
+    if(S.view==="tuesday"){ TUE.proj=null; TUE.find=""; TUE.bell=false; tueLoad(true) }
     if(S.view==="triage") loadTriage();
     render();
   }
   if(t){ S.tag=(S.tag===t.dataset.tag?null:t.dataset.tag); S.q=""; S.sel={}; document.getElementById("q").value=""; render() }
 });
+/* =========================================================================
+   TUESDAY — a small team's shared projects and tasks.
+
+   It lives beside your library, never in it: these rows come from the
+   team_ tables (tuesday.sql), are held in memory only, and are gone when
+   you sign out. Who may see or change what is decided by the database; the
+   page only draws what it was given. A change shows at once and is sent;
+   if the server refuses, it is put back and said.
+   ========================================================================= */
+var TUE={ on:null, loaded:false, busy:false, err:"", waiting:0, since:"1970-01-01T00:00:00Z", at:0,
+  teams:[], members:[], projects:{}, tasks:{}, comments:{}, files:{}, events:{},
+  tab:"mine", proj:null, find:"", done:false, bell:false, sheet:null, up:"" };
+var TUE_HUES=["#2F9E77","#E0752D","#3F7FD1","#B54FC0","#C2408B","#8A5A33","#D16D60","#F7A941","#5B7F2A","#8E8E86"];
+var TUE_FACES=["#D6F25A","#D9A9F0","#9CC6F5","#FFC9A3","#A9E3C5","#F7D774"];
+var TUE_QUOTA=1024*1024*1024;
+
+function tueReset(){
+  TUE.on=null; TUE.loaded=TUE.busy=TUE.bell=TUE.done=false; TUE.err=TUE.find=TUE.up=""; TUE.waiting=0; TUE.at=0;
+  TUE.since="1970-01-01T00:00:00Z"; TUE.teams=[]; TUE.members=[]; TUE.proj=null; TUE.tab="mine";
+  TUE.projects={}; TUE.tasks={}; TUE.comments={}; TUE.files={}; TUE.events={};
+  if(TUE.sheet) tueSheet(null);
+}
+function tueTeam(){ return TUE.teams[0]||null }
+function tueOwner(){ var t=tueTeam(); return !!t&&t.owner===myUid() }
+function tueMe(){ var u=myUid(), m=TUE.members.filter(function(x){ return x.user_id===u })[0]; return m?m.id:"" }
+function tuePeople(){ return TUE.members.filter(function(m){ return !m.gone }) }
+function tueWho(id){ return TUE.members.filter(function(m){ return m.id===id })[0]||null }
+function tueName(id){ var m=tueWho(id); return m?String(m.name).split(/\s+/)[0]:"Someone" }
+function tueList(k){ return Object.keys(TUE[k]).map(function(i){ return TUE[k][i] }).filter(function(x){ return !x.deleted }) }
+function tueOf(k,field,id){ return tueList(k).filter(function(x){ return x[field]===id }) }
+function tueRpc(fn,body){ return withFreshSession().then(function(){ return rest("/rpc/"+fn,{ method:"POST", body:body||{} }) }) }
+
+/* ---- bringing it down ---- */
+function tueLoad(quiet){
+  if(!SYNC.session||TUE.busy) return Promise.resolve();
+  TUE.busy=true; TUE.at=Date.now();
+  var uid=myUid(), first=!TUE.loaded;
+  if(first&&!POSTS.loaded&&!POSTS.busy) loadPosts();   // says whether you are the admin
+  return (first||!TUE.teams.length?tueRpc("team_arrive"):Promise.resolve(TUE.waiting)).then(function(n){
+    TUE.waiting=+n||0;
+    return tueRpc("team_pull",{ p_since:TUE.since });
+  }).then(function(r){
+    if(uid!==myUid()||!r) return;                 // signed out, or somebody else, meanwhile
+    TUE.on=true; TUE.err="";
+    var changed=first||JSON.stringify([TUE.teams,TUE.members])!==JSON.stringify([r.teams,r.members]);
+    if(TUE.teams.length&&!(r.teams||[]).length){ var w=TUE.waiting; tueReset(); TUE.on=TUE.loaded=true; TUE.waiting=w; render(); return }
+    TUE.teams=r.teams||[]; TUE.members=(r.members||[]).sort(function(a,b){ return (a.user_id?0:1)-(b.user_id?0:1)||a.name.localeCompare(b.name) });
+    ["projects","tasks","comments","files","events"].forEach(function(k){
+      (r[k]||[]).forEach(function(x){
+        var had=TUE[k][x.id];
+        if(had&&had.saving) return;               // your own change is still on its way
+        if(!had||had.modified!==x.modified) changed=true;
+        TUE[k][x.id]=x;
+      });
+    });
+    if(TUE.teams.length) TUE.since=r.now||TUE.since;
+    TUE.loaded=true;
+    if(changed) tuePaint();
+  }).catch(function(e){
+    var m=(e&&e.msg)||"could not reach the server";
+    if(/team_(arrive|pull)|schema cache/i.test(m)) TUE.on=false; else if(!TUE.loaded||!quiet) TUE.err=m;
+    if(S.view==="tuesday"&&!TUE.loaded) render();
+  }).then(function(){ TUE.busy=false; paintSidebar() });
+}
+setInterval(function(){
+  if(!SYNC.session||TUE.on===false||document.hidden) return;
+  var gap=S.view==="tuesday"||TUE.sheet?25e3:TUE.teams.length?120e3:600e3;
+  if(Date.now()-TUE.at>gap) tueLoad(true);
+},5000);
+function tuePaint(){
+  if((S.view==="tuesday"||S.view==="home")&&!S.q&&!S.tag) render(); else paintSidebar();
+  tueDrawSheet(true);
+}
+
+/* ---- sending it up ---- */
+function tueSave(k,row,patch){
+  var old={}; Object.keys(patch).forEach(function(f){ old[f]=row[f]; row[f]=patch[f] });
+  row.saving=(row.saving||0)+1; tuePaint();
+  return withFreshSession().then(function(){
+    return rest("/team_"+k+"?id=eq."+row.id,{ method:"PATCH", prefer:"return=representation", body:patch });
+  }).then(function(r){
+    if(!r||!r.length) throw { msg:"it is no longer yours to change" };
+    row.saving--; if(!row.saving){ delete row.saving; TUE[k][row.id]=r[0]; tuePaint() }
+    return r[0];
+  }).catch(function(e){
+    row.saving--; if(!row.saving) delete row.saving;
+    Object.keys(old).forEach(function(f){ row[f]=old[f] }); tuePaint();
+    toast("That did not go through: "+((e&&e.msg)||"no connection")); throw e;
+  });
+}
+function tueAdd(k,row){
+  row.id=uuid(); row.team=tueTeam().id;
+  return withFreshSession().then(function(){
+    return rest("/team_"+k,{ method:"POST", prefer:"return=representation", body:row });
+  }).then(function(r){ TUE[k][r[0].id]=r[0]; tuePaint(); return r[0] },
+    function(e){ toast("That did not go through: "+((e&&e.msg)||"no connection")); throw e });
+}
+function tueQuiet(){}
+
+/* ---- days. A deadline is a day, never an hour: "2026-12-29" ---- */
+function tueDays(s){ if(!s) return null; var a=s.split("-"); return Math.round((new Date(+a[0],a[1]-1,+a[2])-startOfDay(new Date()))/864e5) }
+function tueIso(n){ var t=new Date(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2) }
+function tueDate(s){ var a=String(s).slice(0,10).split("-"); return a[2]+"/"+a[1]+"/"+a[0] }
+function tueWhen(s){ var n=tueDays(s); if(n==null) return "";
+  if(n===0) return "Today"; if(n===1) return "Tomorrow"; if(n===-1) return "Yesterday";
+  if(n>1&&n<7){ var a=s.split("-"); return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(+a[0],a[1]-1,+a[2]).getDay()] }
+  return tueDate(s) }
+function tueAgo(ts){ var d=new Date(ts), n=Math.round((startOfDay(new Date())-startOfDay(d))/864e5), hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  return n===0?"Today, "+hm:n===1?"Yesterday, "+hm:("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear() }
+
+/* ---- typing a task: @who, #where, and a day ---- */
+var TUE_LAT={"α":"a","β":"v","γ":"g","δ":"d","ε":"e","ζ":"z","η":"i","θ":"th","ι":"i","κ":"k","λ":"l","μ":"m","ν":"n","ξ":"x","ο":"o","π":"p","ρ":"r","σ":"s","τ":"t","υ":"y","φ":"f","χ":"ch","ψ":"ps","ω":"o"};
+/* «Μαρία» and "Maria" become the same letters, so either finds her */
+function tueLatin(s){ return fold(s).replace(/ου/g,"ou").replace(/ει|οι|υι/g,"i").replace(/αι/g,"e").replace(/[α-ω]/g,function(c){ return TUE_LAT[c]||c }).replace(/y/g,"i") }
+function tueNamed(w){
+  w=tueLatin(w).replace(/[^a-z0-9]+$/,""); if(!w) return null;
+  var p=tuePeople(), hit=p.filter(function(m){ return String(m.name).split(/\s+/).some(function(x){ return tueLatin(x).indexOf(w)===0 }) });
+  if(!hit.length&&w.length>3) hit=p.filter(function(m){ return tueLatin(m.name).indexOf(w.slice(0,Math.max(3,w.length-2)))===0 });   // Άρη, Άρης
+  return hit.length===1?hit[0].id:null;
+}
+var TUE_DAY=[["κυριακη","sunday"],["δευτερα","monday"],["τριτη","tuesday"],["τεταρτη","wednesday"],["πεμπτη","thursday"],["παρασκευη","friday"],["σαββατο","saturday"]].map(function(d){ return d.map(fold) });
+function tueProjects(){ return tueList("projects").sort(function(a,b){ return a.pos-b.pos||a.name.localeCompare(b.name) }) }
+function tueParse(s){
+  var r={ owners:[], due:null, project:null, title:"" }, ps=tueProjects(), left=[];
+  String(s||"").split(/\s+/).forEach(function(x){
+    var f=fold(x), m, d, id;
+    if(f.charAt(0)==="@"&&f.length>1&&(id=tueNamed(f.slice(1)))){ if(r.owners.indexOf(id)<0) r.owners.push(id); return }
+    if(f.charAt(0)==="#"&&f.length>2){
+      var w=f.slice(1), has=function(t){ return fold(t).split(/[\s\-\/&]+/).some(function(y){ return y.indexOf(w)===0 }) };
+      var live=ps.filter(function(p){ return !p.archived });
+      var hit=live.filter(function(p){ return has(p.name) })[0]||live.filter(function(p){ return has(p.client) }).sort(function(a,b){ return tueOpenIn(b.id)-tueOpenIn(a.id) })[0];
+      if(hit){ r.project=hit.id; return }
+    }
+    if(f==="σημερα"||f==="today"){ r.due=tueIso(0); return }
+    if(f==="αυριο"||f==="tomorrow"){ r.due=tueIso(1); return }
+    for(var k=0;k<7;k++) if(TUE_DAY[k].indexOf(f)>=0){ r.due=tueIso(((k-new Date().getDay()+7)%7)||7); return }
+    if((m=f.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/))&&+m[2]<13&&+m[2]>0&&+m[1]<32&&+m[1]>0){
+      var y=m[3]?+m[3]:new Date().getFullYear(); d=y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+      if(!m[3]&&tueDays(d)<0) d=(y+1)+d.slice(4); r.due=d; return }
+    left.push(x);
+  });
+  r.title=left.join(" ").trim(); return r;
+}
+
+/* ---- pieces ---- */
+var TUE_ICO={
+  bell:'<path d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 1.500H5z"/><path d="M10 20.500h4"/>',
+  clip:'<path d="M18.500 11.500l-6.600 6.600a4 4 0 0 1-5.700-5.700l7-7a2.700 2.700 0 0 1 3.800 3.800l-6.800 6.800a1.300 1.300 0 0 1-1.900-1.900l6-6"/>',
+  talk:'<rect x="3.600" y="4.800" width="16.800" height="11.800" rx="3"/><path d="M8 16.600V20l4-3.400"/>',
+  wait:'<circle cx="12" cy="12" r="8.300"/><path d="M12 7.400V12l3.100 1.900"/>', tick:'<path d="M5.500 12.500l4 4 9-9.500"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+function tueIco(k){ return '<svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TUE_ICO[k]+'</svg>' }
+function tueFace(id,cls){
+  var own=(tueTeam()||{}).owner, m=tueWho(id), n=m?m.name:"?";
+  var ix=TUE.members.slice().sort(function(a,b){ return (a.user_id===own?0:1)-(b.user_id===own?0:1)||(a.name<b.name?1:-1) }).indexOf(m);
+  return '<span class="tu-av'+(cls?" "+cls:"")+'" style="--a:'+TUE_FACES[(ix<0?0:ix)%TUE_FACES.length]+'" title="'+esc(n)+'">'+esc(n.charAt(0).toUpperCase())+'</span>' }
+function tueOpen(t){ return t.status!=="done" }
+function tueMine(t){ var me=tueMe(); return tueOpen(t)&&t.owners.indexOf(me)>=0&&!(t.apart&&t.ticks.indexOf(me)>=0) }
+function tueOpenIn(p){ return tueOf("tasks","project",p).filter(tueOpen).length }
+function tueBy(a,b){ return (a.due||"9999")<(b.due||"9999")?-1:(a.due||"9999")>(b.due||"9999")?1:a.created_at<b.created_at?-1:1 }
+function tuePlace(t){ var p=TUE.projects[t.project]; if(!p) return ""; return '<span><i class="tu-dot" style="--c:'+esc(p.hue)+'"></i>'+esc(p.client===p.name?p.name:p.client+" · "+p.name)+'</span>' }
+function tueRow(t,o){
+  o=o||{}; var open=tueOpen(t), n=tueDays(t.due), f=tueOf("files","task",t.id).length, c=tueOf("comments","task",t.id).length;
+  var faces=t.owners.filter(tueWho).map(function(k){ return tueFace(k,t.apart&&t.ticks.indexOf(k)>=0?"off":"") }).join("");
+  var when=t.due?tueWhen(t.due):"", cls=!open?"":n<0?" late":n===0?" today":"";
+  var date=open?'<button class="tu-when'+(t.due?cls:" none")+'" data-tuwhen="'+t.id+'" title="Move it">'+(when||"Set a day")+'</button>'
+               :(t.due?'<span class="tu-when">'+when+'</span>':"");
+  return '<div class="tu-t'+(open?"":" done")+'" data-tuopen="'+t.id+'"'+(o.drag?' draggable="true"':"")+'>'
+    +'<button class="tu-ck'+(open?"":" on")+'" data-tuck="'+t.id+'" aria-label="Done">'+tueIco("tick")+'</button>'
+    +'<div class="tu-m"><b>'+esc(t.title)+'</b><small>'+(o.here?"":tuePlace(t))
+      +(t.status==="wait"?'<span>'+tueIco("wait")+"Waiting"+(t.waiting?" on "+esc(t.waiting):"")+'</span>':"")
+      +(t.apart&&open?'<span>'+t.ticks.length+" of "+t.owners.length+' done</span>':"")
+      +(f?'<span>'+tueIco("clip")+f+'</span>':"")+(c?'<span>'+tueIco("talk")+c+'</span>':"")
+      +(o.drag?date:"")+'</small></div>'
+    +(o.drag?"":(o.mine&&t.owners.length===1?"":'<span class="tu-avs">'+(faces||'<span class="tu-when none">No owner</span>')+'</span>')+date)+'</div>';
+}
+function tueGrp(name,list,o,cls){ return list.length?'<h4 class="tu-g'+(cls?" "+cls:"")+'">'+name+' <small>'+list.length+'</small></h4>'+list.map(function(t){ return tueRow(t,o) }).join(""):"" }
+function tueGroups(list,o){
+  list=list.slice().sort(tueBy); var todo=list.filter(function(t){ return t.status==="todo" });
+  function span(a,b){ return todo.filter(function(t){ var n=tueDays(t.due); return n!=null&&n>=a&&n<=b }) }
+  return tueGrp("Overdue",span(-1e6,-1),o,"late")+tueGrp("Today",span(0,0),o)+tueGrp("Next 7 days",span(1,7),o)+tueGrp("Later",span(8,1e6),o)
+    +tueGrp("Waiting on others",list.filter(function(t){ return t.status==="wait" }),o)
+    +tueGrp("No day set",todo.filter(function(t){ return !t.due }),o)
+    +tueGrp("Someday",list.filter(function(t){ return t.status==="some" }),o);
+}
+var TUE_HINT="@ gives it to someone · # puts it in a client or project · a day sets the deadline";
+function tueCap(){
+  return '<div class="tu-cap"><input id="tucap" autocomplete="off" enterkeyhint="done" placeholder="'+(TUE.proj?"Add a task to this project…":"Σχόλια στο draft @μαρία παρασκευή #έκθεση")+'"><button class="btn" data-tuadd>Add</button></div>'
+    +'<div class="tu-hint" id="tuhint">'+tueHintHTML("")+'</div>' }
+function tueHintHTML(v){
+  if(!v.trim()) return TUE.proj?TUE_HINT.replace(/# .*? · /,""):TUE_HINT;
+  var r=tueParse(v), p=TUE.projects[r.project], h=r.owners.map(function(k){ return '<span class="tu-pill">'+esc(tueName(k))+'</span>' }).join("")
+    +(r.due?'<span class="tu-pill">'+tueWhen(r.due)+'</span>':"")+(p?'<span class="tu-pill"><i class="tu-dot" style="--c:'+esc(p.hue)+'"></i>'+esc(p.client+" · "+p.name)+'</span>':"");
+  return h||TUE_HINT;
+}
+/* the bell: what others did, and your deadlines, which need no server */
+function tueNews(){
+  var me=tueWho(tueMe()), seen=me?me.seen_at:"";
+  return Object.keys(TUE.events).map(function(k){ return TUE.events[k] }).sort(function(a,b){ return a.at<b.at?1:-1 }).slice(0,30)
+    .map(function(e){ return { e:e, fresh:new Date(e.at)>new Date(seen) } });
+}
+function tueBell(){
+  var news=tueNews(), n=news.filter(function(x){ return x.fresh }).length;
+  var due=tueList("tasks").filter(tueMine).filter(function(t){ var d=tueDays(t.due); return t.status==="todo"&&(d===0||d===1) }).sort(tueBy);
+  var said={ given:"gave you", done:"finished", comment:"wrote about", file:"added a file to" };
+  return '<div class="tu-bell"><button class="tu-round" data-tubell title="What is new" aria-expanded="'+TUE.bell+'">'+tueIco("bell")+'</button>'+(n?'<span class="tu-n">'+n+'</span>':"")
+    +(TUE.bell?'<div class="tu-drop"><h4>What is new</h4>'
+      +(due.length?due.map(function(t){ return '<button class="tu-nt" data-tuopen="'+t.id+'">'+tueIco("wait")+'<span>Due '+tueWhen(t.due).toLowerCase()+': <b>'+esc(t.title)+'</b></span></button>' }).join(""):"")
+      +news.map(function(x){ var e=x.e, t=TUE.tasks[e.task], p=TUE.projects[e.project];
+        return '<button class="tu-nt" '+(t&&!t.deleted?'data-tuopen="'+e.task+'"':'data-tuproj="'+e.project+'"')+'>'+tueFace(e.by_member)+'<span><b>'+esc(tueName(e.by_member))+'</b> '+said[e.kind]+' “'+esc(t?t.title:p?p.name:e.words)+'”'
+          +(e.kind==="comment"||e.kind==="file"?'<em>'+esc(e.words)+'</em>':"")+'<small>'+tueAgo(e.at)+'</small></span>'+(x.fresh?'<i class="tu-new"></i>':"")+'</button>' }).join("")
+      +(due.length||news.length?"":'<p class="tu-quiet">Nothing yet. When someone gives you a task, comments on it or adds a file, it shows here.</p>')+'</div>':"")+'</div>';
+}
+function tueTabs(){
+  return '<div class="tu-bar"><div class="tu-seg">'+[["mine","Mine"],["all","Everyone"],["proj","Projects"]].map(function(x){
+      return '<button data-tutab="'+x[0]+'"'+(TUE.tab===x[0]&&!TUE.find?' class="on"':"")+'>'+x[1]+'</button>' }).join("")+'</div>'
+    +'<input id="tufind" class="tu-find" placeholder="Find in Tuesday" autocomplete="off" value="'+esc(TUE.find)+'">'
+    +'<span class="tu-grow"></span><button class="tu-soft" data-tupeople>People</button>'+tueBell()+'</div>';
+}
+function tueFile(f,far){
+  var mine=f.member===tueMe(), ext=f.url?(/docs\.google/.test(f.url)?"Doc":/monday\.com/.test(f.url)?"Monday":"Link"):((f.name.match(/\.([A-Za-z0-9]{1,4})$/)||[])[1]||"File").toUpperCase();
+  var hue={ PDF:"#FFDCC6", DOCX:"#D9E8FB", DOC:"#D9E8FB", XLSX:"#DDF3D6", Doc:"#EEDFFA" }[ext]||"#ECEBE6";
+  var job=far===true&&f.task&&TUE.tasks[f.task];
+  return '<div class="tu-f"><button class="tu-fo" data-tufile="'+f.id+'" title="Open"><span class="tu-k" style="--k:'+hue+'">'+esc(ext)+'</span><span class="tu-fn"><b>'+esc(f.name)+'</b><small>'
+    +(job&&job.title!==f.name?esc(job.title)+" · ":"")+(job&&f.url?"":esc(tueName(f.member))+" · ")+tueDate(f.created_at)+(f.size?" · "+fmtMB(f.size):"")+(f.version>1?" · version "+f.version:"")+'</small></span></button>'
+    +(mine?'<button class="tu-mini" data-tufmore="'+f.id+'" title="Replace or remove">⋯</button>':"")+'</div>';
+}
+function tueUpBtns(){ return '<div class="tu-ups"><button class="tu-soft" data-tuup>＋ File</button><button class="tu-soft" data-tulink>＋ Link</button>'+(TUE.up?'<span class="tu-quiet">'+esc(TUE.up)+'</span>':"")+'</div>' }
+
+/* ---- pages ---- */
+function renderTuesday(){
+  var h='<div class="tu">';
+  if(!SYNC.session) return h+'<p class="tu-quiet">Sign in to see Tuesday.</p></div>';
+  if(TUE.on===false) return h+'<div class="tu-empty"><h3>One step first</h3><p>'+(extraTools()?"Tuesday needs its tables in Supabase. Open <b>TUESDAY.html</b> in your Everything folder and follow it, then reload.":"Tuesday is not ready yet.")+'</p></div></div>';
+  if(!TUE.loaded){ if(!TUE.busy&&!TUE.err) setTimeout(tueLoad,0);
+    return h+(TUE.err?'<div class="tu-empty"><h3>Could not reach Tuesday</h3><p>'+esc(TUE.err)+'</p><button class="btn" data-turetry>Try again</button></div>':'<p class="tu-quiet">Bringing your projects…</p>')+'</div>' }
+  if(!TUE.teams.length) return h+(TUE.waiting?'<div class="tu-empty"><h3>Almost there</h3><p>You are on the list. The owner of the team needs to let you in; this page opens by itself when they do.</p></div>'
+    :isAdmin()?'<div class="tu-empty"><h3>Start Tuesday</h3><p>Shared projects and tasks for a small team. Your own notes, links and tasks stay private.</p><button class="btn" data-tustart>Start</button></div>'
+    :'<div class="tu-empty"><h3>No team yet</h3><p>Someone has to add you to theirs.</p></div>')+'</div>';
+  if(!tueProjects().length) return h+'<div class="tu-bar"><span class="tu-grow"></span><button class="tu-soft" data-tupeople>People</button></div><div class="tu-empty"><h3>No projects yet</h3><p>'
+    +(tueOwner()?"Press Import and choose <b>tuesday-import.json</b>, in the Tuesday folder inside your Everything folder. Or start empty.":"Add the first one.")+'</p>'
+    +(tueOwner()?'<button class="btn" data-tuimport>Import…</button> ':"")+'<button class="tu-soft" data-tunew>New project</button></div></div>';
+  if(TUE.proj&&TUE.projects[TUE.proj]) return h+tueProject()+'</div>';
+  h+=tueTabs()+(TUE.find?tueFound():TUE.tab==="mine"?tueCap()+(tueGroups(tueList("tasks").filter(tueMine),{ mine:1 })||'<div class="tu-empty"><h3>Nothing is yours</h3><p>Tasks someone gives you, or you give yourself, show here.</p></div>')
+    :TUE.tab==="all"?tueCap()+tueColumns():tueShelf());
+  return h+'</div>';
+}
+function tueFound(){
+  var w=fold(TUE.find).trim().split(/\s+/);
+  var l=tueList("tasks").filter(function(t){ var p=TUE.projects[t.project]||{};
+    var s=fold([t.title,t.note,t.waiting,p.client,p.name].concat(t.owners.map(tueName),tueOf("comments","task",t.id).map(function(c){ return c.body }),tueOf("files","task",t.id).map(function(f){ return f.name })).join(" "));
+    return w.every(function(x){ return s.indexOf(x)>=0 }) });
+  var open=l.filter(tueOpen).sort(tueBy), done=l.filter(function(t){ return !tueOpen(t) }).sort(function(a,b){ return (b.done_at||"")<(a.done_at||"")?-1:1 });
+  return l.length?tueGrp("Open",open.slice(0,150))+tueGrp("Done",done.slice(0,150)):'<p class="tu-quiet">Nothing found. Finished tasks are searched too.</p>';
+}
+function tueColumns(){
+  var all=tueList("tasks").filter(function(t){ return tueOpen(t)&&t.status!=="some" });
+  return '<div class="tu-cols">'+tuePeople().map(function(m){
+    var l=all.filter(function(t){ return t.owners.indexOf(m.id)>=0&&!(t.apart&&t.ticks.indexOf(m.id)>=0) }).sort(tueBy), a=l.filter(function(t){ return t.status==="todo" }), b=l.filter(function(t){ return t.status==="wait" });
+    function rows(x){ return x.map(function(t){ return tueRow(t,{ drag:1 }) }).join("") }
+    return '<section class="tu-col" data-tucol="'+m.id+'"><header>'+tueFace(m.id,"big")+'<div><b>'+esc(tueName(m.id))+'</b><small>'+a.length+' to do · '+b.length+' waiting</small></div></header>'
+      +rows(a)+(b.length?'<div class="tu-sep">Waiting on others</div>'+rows(b):"")+'</section>' }).join("")+'</div>'
+    +tueGrp("No owner yet",all.concat(tueList("tasks").filter(function(t){ return t.status==="some" })).filter(function(t){ return !t.owners.length }));
+}
+function tueShelf(){
+  var by={}, order=[]; tueProjects().forEach(function(p){ if(!by[p.client]){ by[p.client]=[]; order.push(p.client) } by[p.client].push(p) });
+  function one(p){ var l=tueOf("tasks","project",p.id), o=l.filter(tueOpen), nx=o.filter(function(t){ return t.due&&t.status==="todo" }).sort(tueBy)[0];
+    return '<button class="tu-pj" data-tuproj="'+p.id+'"><b>'+esc(p.name)+'</b><small><span>'+(o.length?o.length+" open":l.length?"All done":"Empty")+(nx?" · "+(tueDays(nx.due)<0?'<i class="late">overdue</i>':"next "+tueWhen(nx.due)):"")+'</span><span>'+(l.length-o.length)+" of "+l.length+'</span></small>'
+      +'<span class="tu-prog"><i style="width:'+(l.length?100*(l.length-o.length)/l.length:0)+'%"></i></span></button>' }
+  return '<div class="tu-ups"><button class="tu-soft" data-tunew>＋ New project</button></div><div class="tu-shelf">'+order.map(function(c){
+    var live=by[c].filter(function(p){ return !p.archived&&(tueOpenIn(p.id)||!tueOf("tasks","project",p.id).length) }), rest=by[c].filter(function(p){ return live.indexOf(p)<0 });
+    return '<div class="tu-client" data-tuclientcard="'+esc(c)+'"><h3><i class="tu-dot" style="--c:'+esc(by[c][0].hue)+'"></i>'+esc(c)+'<small>'+live.length+' active</small></h3>'+live.map(one).join("")
+      +(rest.length?'<details><summary>'+rest.length+' finished</summary>'+rest.map(one).join("")+'</details>':"")+'</div>' }).join("")+'</div>';
+}
+function tueProject(){
+  var p=TUE.projects[TUE.proj], l=tueOf("tasks","project",p.id), o=l.filter(tueOpen), d=l.filter(function(t){ return !tueOpen(t) }).sort(function(a,b){ return (b.done_at||"")<(a.done_at||"")?-1:1 });
+  var fs=tueOf("files","project",p.id).sort(function(a,b){ return a.created_at<b.created_at?1:-1 }), ids={}; l.forEach(function(t){ ids[t.id]=1 });
+  fs=fs.filter(function(f){ return !f.task||ids[f.task] });
+  var late=tueOf("comments","project",p.id).filter(function(c){ return !c.task||ids[c.task] }).map(function(c){ return { w:c.member, x:"“"+c.body.slice(0,110)+(c.body.length>110?"…":"")+"”", at:c.created_at, t:c.task } })
+    .concat(d.filter(function(t){ return t.done_at }).map(function(t){ return { w:t.owners[0], x:"Finished: "+t.title, at:t.done_at, t:t.id } })).sort(function(a,b){ return a.at<b.at?1:-1 }).slice(0,6);
+  return '<div class="tu-bar"><button class="tu-soft" data-tuback>‹ '+esc(p.client)+'</button><span class="tu-quiet">'+o.length+' open · '+d.length+' done</span><span class="tu-grow"></span><button class="tu-soft" data-tupmore>⋯</button>'+tueBell()+'</div>'
+    +'<div class="tu-two"><div>'+tueCap()+tueGroups(o,{ here:1 })+(o.length?"":'<p class="tu-quiet">No open tasks here.</p>')
+    +(d.length?'<p class="tu-ups"><button class="tu-soft" data-tudone>'+(TUE.done?"Hide ":"Show ")+d.length+' done</button></p>'+(TUE.done?d.map(function(t){ return tueRow(t,{ here:1 }) }).join(""):""):"")+'</div>'
+    +'<div class="tu-side"><div class="tu-well"><h4>Files</h4>'+fs.slice(0,TUE.allf?999:6).map(function(f){ return tueFile(f,true) }).join("")+(fs.length>6&&!TUE.allf?'<button class="tu-soft" data-tuallf>All '+fs.length+'</button>':"")+tueUpBtns()+'<p class="tu-quiet">Everyone in the team can open these. Only the person who added a file can replace or remove it.</p></div>'
+    +(late.length?'<div class="tu-well"><h4>Lately</h4>'+late.map(function(a){ return '<button class="tu-act"'+(a.t?' data-tuopen="'+a.t+'"':"")+'>'+tueFace(a.w)+'<span>'+esc(a.x)+'<small>'+tueDate(a.at)+'</small></span></button>' }).join("")+'</div>':"")+'</div></div>';
+}
+PAGEVIEWS.tuesday={
+  get title(){ var p=TUE.proj&&TUE.projects[TUE.proj]; return p?p.name:"Tuesday" },
+  get note(){
+    if(!TUE.teams.length) return "Shared projects and tasks"; if(TUE.proj) return TUE.projects[TUE.proj]?TUE.projects[TUE.proj].client:"";
+    var m=tueList("tasks").filter(tueMine), td=m.filter(function(t){ return t.status==="todo"&&t.due }), n=function(a,b){ return td.filter(function(t){ var d=tueDays(t.due); return d>=a&&d<=b }).length };
+    return n(0,7)+" due in the next 7 days · "+n(-1e6,-1)+" overdue · "+m.filter(function(t){ return t.status==="wait" }).length+" waiting on others" },
+  draw:function(){
+    /* a redraw keeps what you are typing, and where */
+    var el=document.activeElement, keep=["tucap","tufind"].map(function(id){ var x=document.getElementById(id); return x?{ id:id, v:x.value, on:x===el, a:x.selectionStart, b:x.selectionEnd }:null }).filter(Boolean);
+    TUE.keep=keep; return renderTuesday() },
+  after:function(){
+    (TUE.keep||[]).forEach(function(k){ var x=document.getElementById(k.id); if(!x) return; if(k.id==="tucap"){ x.value=k.v; document.getElementById("tuhint").innerHTML=tueHintHTML(k.v) }
+      if(k.on){ x.focus(); try{ x.setSelectionRange(k.a,k.b) }catch(e){} } }); TUE.keep=null }
+};
+
+/* On your own Today page: what is yours in Tuesday, due now or late */
+function tueHome(){
+  if(!TUE.teams.length) return "";
+  var l=tueList("tasks").filter(tueMine).filter(function(t){ return t.status==="todo"&&t.due&&tueDays(t.due)<=0 }).sort(function(a,b){ return -tueBy(a,b) });
+  if(!l.length) return "";
+  return '<h4 class="hsub">From Tuesday <span class="hn">'+l.length+'</span></h4>'+l.slice(0,5).map(function(t){
+    return '<div class="hdrow todo tu-home" data-tuopen="'+t.id+'"><button class="calchk sm" data-tuck="'+t.id+'" aria-label="Done"><svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10.5l3.2 3.2L15 6.8"/></svg></button>'
+      +'<span class="hname">'+esc(t.title)+'</span>'+(tueDays(t.due)<0?'<span class="hlate">'+tueWhen(t.due)+'</span>':"")+'</div>' }).join("")
+    +(l.length>5?'<button class="linkish" data-tugo>All '+l.length+' in Tuesday</button>':"");
+}
+function paintTuesday(){
+  var nav=document.getElementById("nav-tuesday"), grp=document.getElementById("grp-tuesday"); if(!nav) return;
+  nav.style.display=SYNC.session&&(TUE.teams.length||TUE.waiting||isAdmin())?"":"none";
+  document.getElementById("c-tuesday").textContent=tueList("tasks").filter(tueMine).filter(function(t){ return t.status!=="some" }).length||"";
+  nav.classList.toggle("tu-fresh",tueNews().some(function(x){ return x.fresh }));
+  var by={}, order=[], cur=S.view==="tuesday"&&!S.q&&!S.tag&&TUE.proj&&TUE.projects[TUE.proj];
+  tueProjects().forEach(function(p){ if(!by[p.client]){ by[p.client]={ hue:p.hue, n:0 }; order.push(p.client) } });
+  tueList("tasks").forEach(function(t){ var p=TUE.projects[t.project]; if(p&&tueOpen(t)&&t.status!=="some") by[p.client].n++ });
+  grp.innerHTML=order.map(function(c){ return '<button class="nav sub'+(cur&&cur.client===c?" on":"")+'" data-tuclient="'+esc(c)+'"><span class="ico"><i class="tu-dot" style="--c:'+esc(by[c].hue)+'"></i></span>'+esc(c)+'<span class="n">'+(by[c].n||"")+'</span></button>' }).join("");
+  if(cur) nav.classList.remove("on");
+}
+function tueGo(o){ S.view="tuesday"; S.tag=null; S.q=""; S.sel={}; document.getElementById("q").value=""; TUE.bell=false; TUE.find=""; TUE.done=TUE.allf=false; TUE.proj=null; Object.keys(o||{}).forEach(function(k){ TUE[k]=o[k] }); render(); board.scrollTop=0 }
+
+/* ---- the open task, the people, a new project ---- */
+var tueEl=null;
+function tueSheet(what){
+  TUE.sheet=what;
+  if(!tueEl){ tueEl=document.createElement("div"); tueEl.id="tusheet"; tueEl.className="tu tu-scrim"; document.body.appendChild(tueEl); tueWire(tueEl);
+    tueEl.addEventListener("mousedown",function(e){ if(e.target===tueEl){ tueCommit(); tueSheet(null) } });
+    tueEl.addEventListener("focusout",function(e){ if(e.target.id==="tutitle"||e.target.id==="tunote"||e.target.id==="tuwait") tueCommit() });
+    tueEl.addEventListener("change",function(e){ if(e.target.id==="tudue"&&(!e.target.value||e.target.value>"2000")){ var t=TUE.tasks[TUE.sheet.task]; if(t) tueSave("tasks",t,{ due:e.target.value||null }).catch(tueQuiet) } });
+  }
+  tueEl.classList.toggle("on",!!what); if(!what) tueEl.innerHTML=""; else tueDrawSheet();
+}
+/* what is typed in the title, the note or "waiting on" is sent when you leave the box */
+function tueCommit(){
+  var t=TUE.sheet&&TUE.tasks[TUE.sheet.task]; if(!t) return;
+  var a=document.getElementById("tutitle"), b=document.getElementById("tunote"), c=document.getElementById("tuwait"), p={};
+  var v=a?a.value.replace(/\s+/g," ").trim().slice(0,500):t.title;
+  if(v&&v!==t.title) p.title=v; if(b&&b.value!==t.note) p.note=b.value.slice(0,20000); if(c&&c.value.trim()!==t.waiting) p.waiting=c.value.trim().slice(0,200);
+  if(Object.keys(p).length) tueSave("tasks",t,p).catch(tueQuiet);
+}
+function tueDrawSheet(soft){
+  if(!TUE.sheet||!tueEl) return;
+  var el=document.activeElement, inside=el&&tueEl.contains(el)&&/^(INPUT|TEXTAREA)$/.test(el.tagName);
+  if(soft&&inside&&el.id!=="tusay") return;       // never under your hands
+  var sc=tueEl.querySelector(".tu-sheet"), top=sc?sc.scrollTop:0, say=document.getElementById("tusay"), draft=say?say.value:"", on=say&&say===el;
+  tueEl.innerHTML='<div class="tu-sheet" role="dialog" aria-modal="true">'+(TUE.sheet.task?tueTaskHTML():TUE.sheet.people?tuePeopleHTML():tueNewHTML())+'</div>';
+  sc=tueEl.querySelector(".tu-sheet"); sc.scrollTop=top;
+  say=document.getElementById("tusay"); if(say&&draft){ say.value=draft } if(say&&on) say.focus();
+  var ti=document.getElementById("tutitle"); if(ti&&ti.scrollHeight) ti.style.height=ti.scrollHeight+"px";
+}
+function tueX(){ return '<button class="tu-round" data-tuclose title="Close" aria-label="Close">'+tueIco("x")+'</button>' }
+function tueTaskHTML(){
+  var t=TUE.tasks[TUE.sheet.task]; if(!t||t.deleted) return '<div class="tu-top"><span class="tu-grow"></span>'+tueX()+'</div><p class="tu-quiet">This task was deleted.</p>';
+  var p=TUE.projects[t.project]||{}, open=tueOpen(t);
+  return '<div class="tu-top"><button class="tu-crumb" data-tuproj="'+t.project+'"><i class="tu-dot" style="--c:'+esc(p.hue||"#888")+'"></i>'+esc(p.client+" · "+p.name)+'</button><span class="tu-grow"></span><button class="tu-round" data-tutmore title="More">⋯</button>'+tueX()+'</div>'
+    +'<textarea id="tutitle" class="tu-title" rows="1" maxlength="500">'+esc(t.title)+'</textarea>'
+    +'<div class="tu-fld"><span>Status</span><div><div class="tu-seg">'+[["todo","To do"],["wait","Waiting"],["done","Done"],["some","Someday"]].map(function(s){ return '<button data-tust="'+s[0]+'"'+(t.status===s[0]?' class="on"':"")+'>'+s[1]+'</button>' }).join("")+'</div>'
+      +(t.status==="wait"?'<input id="tuwait" class="tu-in" placeholder="Waiting on whom?" value="'+esc(t.waiting)+'">':"")+'</div>'
+    +'<span>Owner</span><div>'+tuePeople().map(function(m){ var on=t.owners.indexOf(m.id)>=0; return '<button class="tu-pick'+(on?" on":"")+'" data-tuowner="'+m.id+'" aria-pressed="'+on+'">'+tueFace(m.id)+esc(tueName(m.id))+(t.apart&&on&&t.ticks.indexOf(m.id)>=0?" ✓":"")+'</button>' }).join("")
+      +(t.owners.length>1?'<button class="tu-sw'+(t.apart?" on":"")+'" data-tuapart aria-pressed="'+t.apart+'"><i></i>Each ticks their own</button>':"")+'</div>'
+    +'<span>Deadline</span><div><input type="date" id="tudue" class="tu-in" value="'+(t.due||"")+'">'+(t.due?'<b class="tu-when'+(open&&tueDays(t.due)<0?" late":"")+'">'+tueWhen(t.due)+'</b>':"")+'</div></div>'
+    +'<textarea id="tunote" class="tu-note" rows="'+Math.min(8,Math.max(2,t.note.split("\n").length))+'" placeholder="Details, if it needs any">'+esc(t.note)+'</textarea>'
+    +'<h4>Files</h4>'+tueOf("files","task",t.id).map(function(f){ return tueFile(f) }).join("")+tueUpBtns()
+    +'<h4>Comments</h4>'+tueOf("comments","task",t.id).sort(function(a,b){ return a.created_at<b.created_at?-1:1 }).map(function(c){
+      return '<div class="tu-cm">'+tueFace(c.member)+'<div><b>'+esc(tueName(c.member))+'<small>'+tueAgo(c.created_at)+'</small>'+(c.member===tueMe()?'<button class="tu-mini" data-tuunsay="'+c.id+'" title="Delete">✕</button>':"")+'</b>'+tueWords(c.body)+'</div></div>' }).join("")
+    +'<div class="tu-cap"><textarea id="tusay" rows="1" placeholder="Comment… @ calls someone"></textarea><button class="btn" data-tusend>Send</button></div>';
+}
+function tueWords(s){ return esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:)»”]/g,function(u){ return '<a href="'+u.replace(/&amp;/g,"&").replace(/"/g,"%22").replace(/&/g,"&amp;")+'" target="_blank" rel="noopener noreferrer">'+u+'</a>' }).replace(/\n/g,"<br>") }
+function tuePeopleHTML(){
+  var own=tueOwner(), me=tueMe();
+  return '<div class="tu-top"><h3>People</h3><span class="tu-grow"></span>'+tueX()+'</div><p class="tu-quiet">Everyone here sees all the projects, tasks and files in Tuesday. Nobody sees your notes, links or own tasks.</p>'
+    +TUE.members.filter(function(m){ return !m.gone||own }).map(function(m){
+      var st=m.id===me?"You":m.gone?"Let out":m.let_in?"In":m.user_id?"Has signed in and is waiting":m.email?"Has not signed in yet":"No address yet";
+      return '<div class="tu-person">'+tueFace(m.id,"big")+'<div><b>'+esc(m.name)+'</b><small>'+(m.email&&own?esc(m.email)+" · ":"")+st+'</small></div>'
+        +(own&&m.id!==me?(m.user_id&&!m.let_in?'<button class="btn" data-tulet="'+m.id+'">Let in</button>':"")+(m.let_in?'<button class="tu-soft" data-tuout="'+m.id+'">Let out</button>':"")
+          +(!m.user_id?'<button class="tu-soft" data-tumail="'+m.id+'">'+(m.email?"Change address":"Add address")+'</button>':""):"")+'</div>' }).join("")
+    +(own?'<p class="tu-ups"><button class="tu-soft" data-tuperson>＋ Add someone</button></p>':"");
+}
+function tueNewHTML(){
+  var cs=[]; tueProjects().forEach(function(p){ if(cs.indexOf(p.client)<0) cs.push(p.client) });
+  return '<div class="tu-top"><h3>New project</h3><span class="tu-grow"></span>'+tueX()+'</div><div class="tu-fld"><span>Client</span><div><input id="tunc" class="tu-in" list="tuncs" maxlength="80" autocomplete="off" placeholder="Who it is for"><datalist id="tuncs">'+cs.map(function(c){ return '<option value="'+esc(c)+'">' }).join("")+'</datalist></div>'
+    +'<span>Project</span><div><input id="tunn" class="tu-in" maxlength="160" autocomplete="off" placeholder="What it is called"></div></div><button class="btn" data-tumake>Make it</button>';
+}
+
+/* ---- doing things ---- */
+function tueTick(id){
+  var t=TUE.tasks[id]; if(!t) return; var me=tueMe(), open=tueOpen(t);
+  if(t.apart&&t.owners.indexOf(me)>=0){
+    var on=t.ticks.indexOf(me)<0, was=[t.ticks,t.status];
+    t.ticks=t.ticks.filter(function(x){ return x!==me }).concat(on?[me]:[]); t.status=t.owners.every(function(k){ return t.ticks.indexOf(k)>=0 })?"done":t.status==="done"?"todo":t.status;
+    t.saving=(t.saving||0)+1; tuePaint(); if(on&&t.status!=="done") toast("Your part is done");
+    tueRpc("team_tick",{ p_task:id, p_on:on }).catch(function(e){ t.ticks=was[0]; t.status=was[1]; toast("That did not go through: "+((e&&e.msg)||"no connection")) })
+      .then(function(){ t.saving--; if(!t.saving) delete t.saving; tuePaint(); return tueLoad(true) });
+    return;
+  }
+  var was0=t.status;
+  tueSave("tasks",t,{ status:open?"done":"todo" }).catch(tueQuiet);
+  if(open) toast("Done: "+t.title,function(){ tueSave("tasks",TUE.tasks[id],{ status:was0 }).catch(tueQuiet) });
+}
+function tueAddTyped(){
+  var x=document.getElementById("tucap"); if(!x) return; var r=tueParse(x.value), typed=x.value;
+  if(!r.title){ x.focus(); return }
+  var p=TUE.proj||r.project; if(!p){ toast("Which project? Add # and its first letters"); x.focus(); return }
+  x.value=""; document.getElementById("tuhint").innerHTML=tueHintHTML("");
+  tueAdd("tasks",{ project:p, title:r.title.slice(0,500), owners:r.owners.length?r.owners:[tueMe()], due:r.due, status:"todo" }).then(function(t){
+    var o=t.owners.filter(function(k){ return k!==tueMe() }), pr=TUE.projects[p];
+    toast("Added to "+pr.client+" · "+pr.name+(o.length?", for "+o.map(tueName).join(" and "):""));
+  },function(){ var y=document.getElementById("tucap"); if(y&&!y.value) y.value=typed });
+}
+function tueSay(){
+  var x=document.getElementById("tusay"), t=TUE.tasks[TUE.sheet.task], v=x.value.trim(); if(!v||x.disabled) return;
+  var who=[]; (v.match(/@[^\s@.,;:!?]+/g)||[]).forEach(function(w){ var id=tueNamed(w.slice(1)); if(id&&who.indexOf(id)<0) who.push(id) });
+  x.disabled=true;
+  tueAdd("comments",{ project:t.project, task:t.id, member:tueMe(), body:v.slice(0,8000), mentions:who }).then(function(){
+    var y=document.getElementById("tusay"); if(y){ y.value=""; y.disabled=false; tueDrawSheet(); y=document.getElementById("tusay"); if(y) y.focus() }
+  },function(){ var y=document.getElementById("tusay"); if(y) y.disabled=false });
+}
+function tueMenu(anchor,list){
+  tueShut(); var m=document.createElement("div"); m.className="whenmenu"; m.id="tumenu";
+  list.forEach(function(o){ var b=document.createElement("button"); b.textContent=o[0]; if(o[2]){ var s=document.createElement("small"); s.textContent=o[2]; b.appendChild(s) } b.onclick=function(){ tueShut(); o[1]() }; m.appendChild(b) });
+  document.body.appendChild(m); var r=anchor.getBoundingClientRect(), top=r.bottom+6; if(top+m.offsetHeight>window.innerHeight) top=Math.max(8,r.top-6-m.offsetHeight);
+  m.style.top=top+"px"; m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-240))+"px";
+}
+function tueShut(){ var m=document.getElementById("tumenu"); if(m) m.remove() }
+document.addEventListener("click",function(e){ if(!(e.target.closest&&e.target.closest("#tumenu"))) tueShut() },true);
+function tueMove(id,anchor){
+  var t=TUE.tasks[id], mon=((8-new Date().getDay())%7)||7;
+  function to(due,st){ return function(){ var p={ due:due }; if(st) p.status=st; else if(t.status==="some") p.status="todo"; tueSave("tasks",TUE.tasks[id],p).catch(tueQuiet) } }
+  tueMenu(anchor,[["Today",to(tueIso(0))],["Tomorrow",to(tueIso(1))],["Monday",to(tueIso(mon)),tueDate(tueIso(mon)).slice(0,5)],["In a week",to(tueIso(7)),tueDate(tueIso(7)).slice(0,5)],["In a month",to(tueIso(30)),tueDate(tueIso(30)).slice(0,5)],
+    ["No day",to(null)],["Someday",to(null,"some")],["Pick a date…",function(){ tueSheet({ task:id }); var d=document.getElementById("tudue"); if(d) d.focus() }]]);
+}
+
+/* ---- files. The bytes go to a private folder; opening one asks the
+   server for an address that works for a few minutes. ---- */
+function tueUsed(){ return Object.keys(TUE.files).reduce(function(n,k){ return n+(TUE.files[k].deleted?0:+TUE.files[k].size||0) },0) }
+function tueTarget(){ var t=TUE.sheet&&TUE.sheet.task&&TUE.tasks[TUE.sheet.task]; return t?{ project:t.project, task:t.id }:{ project:TUE.proj, task:null } }
+function tuePick(cb){ var i=document.createElement("input"); i.type="file"; i.onchange=function(){ if(i.files[0]) cb(i.files[0]) }; i.click() }
+function tueErase(path){ return fetch(SUPA.url+"/storage/v1/object/team-files/"+path,{ method:"DELETE", headers:authHeaders() }).catch(tueQuiet) }
+function tueUpload(file,old,at){
+  if(file.size>50*1048576){ toast("That file is "+fmtMB(file.size)+". The most is 50 MB"); return }
+  if(!file.size){ toast("That file is empty"); return }
+  var after=tueUsed()+file.size-(old?+old.size:0);
+  if(after>TUE_QUOTA){ toast("No room: the free plan holds 1 GB of files"); return }
+  function go(){
+    var ext=((file.name.match(/\.([A-Za-z0-9]{1,8})$/)||[])[1]||"bin").toLowerCase(), path=tueTeam().id+"/"+tueMe()+"/"+uuid()+"."+ext;
+    TUE.up="Sending "+file.name+"…"; tuePaint();
+    withFreshSession().then(function(){
+      return fetch(SUPA.url+"/storage/v1/object/team-files/"+path,{ method:"POST", headers:authHeaders({ "Content-Type":file.type||"application/octet-stream" }), body:file });
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ var m=""; try{ m=JSON.parse(t).message }catch(e){} throw { msg:m||"HTTP "+r.status } });
+      if(old){ var was=old.path; return tueSave("files",old,{ name:file.name.slice(0,240), path:path, size:file.size, version:old.version+1 }).then(function(){ return tueErase(was) },function(e){ tueErase(path); throw e }) }
+      return tueAdd("files",{ project:at.project, task:at.task, member:tueMe(), name:file.name.slice(0,240), path:path, size:file.size }).catch(function(e){ tueErase(path); throw e });
+    }).then(function(){ TUE.up=""; tuePaint(); toast(fmtMB(file.size)+" stored. Tuesday uses "+fmtMB(tueUsed())+" of the free 1 GB") },
+      function(e){ TUE.up=""; tuePaint(); toast("The file was not stored: "+((e&&e.msg)||"no connection")) });
+  }
+  if(file.size>10*1048576) askChoice("Store "+file.name+"?","It is <b>"+fmtMB(file.size)+"</b>. Tuesday would use "+fmtMB(after)+" of the 1 GB the free plan holds, and each time someone opens it, it counts towards the 5 GB of downloads a month.",
+    [{ label:"Cancel", value:0, kind:"sec" },{ label:"Store it", value:1 }],function(v){ if(v) go() });
+  else go();
+}
+function tueOpenFile(f){
+  if(f.url){ window.open(/^https?:\/\//i.test(f.url)?f.url:"about:blank","_blank","noopener"); return }
+  var w=window.open("","_blank");                 // opened now, or the browser blocks it
+  withFreshSession().then(function(){
+    return fetch(SUPA.url+"/storage/v1/object/sign/team-files/"+f.path,{ method:"POST", headers:authHeaders({ "Content-Type":"application/json" }), body:JSON.stringify({ expiresIn:300 }) });
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok||!j.signedURL) throw { msg:j.message||"HTTP "+r.status }; return j.signedURL }) })
+  .then(function(u){
+    /* pictures and PDFs open; anything else downloads under its own name */
+    var a=SUPA.url+"/storage/v1"+u+(/\.(pdf|png|jpe?g|gif|webp)$/i.test(f.path)?"":"&download="+encodeURIComponent(f.name));
+    if(w){ try{ w.opener=null }catch(e){} w.location.href=a } else window.location.href=a;
+  }).catch(function(e){ if(w) w.close(); toast("Could not open it: "+((e&&e.msg)||"no connection")) });
+}
+function tueAddLink(){
+  var at=tueTarget();
+  askText("Add a link","A Google Doc, a folder, a page. Who can open it is decided there, not here.","","Next",function(u){
+    u=u.trim(); if(!u) return; if(!/^https?:\/\//i.test(u)) u="https://"+u;
+    askText("What is it called?","",u.replace(/^https?:\/\/(www\.)?/,"").slice(0,60),"Add",function(n){ tueAdd("files",{ project:at.project, task:at.task, member:tueMe(), name:(n.trim()||u).slice(0,240), url:u }).catch(tueQuiet) });
+  });
+}
+function tueImport(){
+  tuePick(function(file){ file.text().then(function(s){
+    var p; try{ p=JSON.parse(s) }catch(e){} if(!p||!p.projects||!p.people){ toast("That is not the Tuesday import file"); return }
+    TUE.busy=true; toast("Importing…");
+    tueRpc("team_import",{ p_team:tueTeam().id, p:p }).then(function(n){ TUE.busy=false; TUE.since="1970-01-01T00:00:00Z"; toast(n+" tasks imported"); return tueLoad() },
+      function(e){ TUE.busy=false; toast("Nothing was imported: "+((e&&e.msg)||"no connection")) });
+  }) });
+}
+function tuePersonAsk(m){
+  function mail(name){ askText(name+"’s email","The address "+esc(name)+" will use to sign in to Everything. It is also added to your invitations.",m&&m.email||"","Save",function(e){
+    e=e.trim().toLowerCase(); if(e&&!/^\S+@\S+\.\S+$/.test(e)){ toast("That does not look like an email address"); return }
+    tueRpc("team_person",{ p_team:tueTeam().id, p_id:m?m.id:null, p_name:name, p_email:e }).then(function(){
+      return e?callInviteAdmin({ action:"add", emails:e, note:"Tuesday: "+name }).then(function(){ toast(name+" can now make an account at thisiseverything.eu with that address") },function(){ toast("Saved. Now invite "+e+" in Settings, Invitations") }):null;
+    }).then(function(){ return tueLoad() }).catch(function(x){ toast("That did not go through: "+((x&&x.msg)||"no connection")) });
+  }) }
+  if(m) mail(m.name); else askText("Add someone","Everyone in the team sees all its projects.","","Next",function(n){ if(n.trim()) mail(n.trim().slice(0,80)) });
+}
+
+/* One set of clicks for the page, the open sheet and the Today page */
+function tueWire(root){
+  root.addEventListener("click",function(e){
+    var q=function(k){ var x=e.target.closest("[data-tu"+k+"]"); return x&&root.contains(x)?x:null }, b, t, f;
+    if(root===board&&TUE.bell&&!e.target.closest(".tu-bell")){ TUE.bell=false; if(TUE.seenNow){ TUE.seenNow=false; tueLoad(true) } }
+    if((b=q("ck"))){ e.stopPropagation(); tueTick(b.dataset.tuck); return }
+    if((b=q("when"))){ e.stopPropagation(); tueMove(b.dataset.tuwhen,b); return }
+    if(q("go")){ tueGo({ tab:"mine" }); return }
+    if((b=q("open"))){ e.stopPropagation(); if(TUE.bell){ TUE.bell=false; if(S.view==="tuesday") render() } tueSheet({ task:b.dataset.tuopen }); return }
+    if((b=q("proj"))){ tueCommit(); tueSheet(null); tueGo({ proj:b.dataset.tuproj }); return }
+    if((b=q("tab"))){ TUE.tab=b.dataset.tutab; TUE.find=""; render(); return }
+    if(q("back")){ tueGo({ tab:"proj" }); return }
+    if(q("done")){ TUE.done=!TUE.done; render(); return }
+    if(q("allf")){ TUE.allf=true; render(); return }
+    if(q("add")){ tueAddTyped(); return }
+    if(q("retry")){ TUE.err=""; render(); return }
+    if(q("bell")){ TUE.bell=!TUE.bell; render(); if(TUE.bell&&tueNews().some(function(x){ return x.fresh })) tueRpc("team_seen",{ p_team:tueTeam().id }).then(function(){ TUE.seenNow=true },tueQuiet);
+      else if(!TUE.bell&&TUE.seenNow){ TUE.seenNow=false; tueLoad(true) } return }
+    if(q("people")){ tueSheet({ people:1 }); return }
+    if(q("new")){ tueSheet({ make:1 }); setTimeout(function(){ var x=document.getElementById("tunc"); if(x) x.focus() },30); return }
+    if(q("import")){ tueImport(); return }
+    if(q("start")){ askText("Name of the team","You can start with an empty one, or import into it next.","1830 lab","Start",function(n){ n=n.trim(); if(!n) return;
+      tueRpc("team_start",{ p_name:n.slice(0,80), p_me:(POSTS.profile&&POSTS.profile.display_name||"Me").slice(0,80) }).then(function(){ return tueLoad() }).catch(function(x){ toast("That did not go through: "+((x&&x.msg)||"no connection")) }) }); return }
+    if((b=q("file"))){ f=TUE.files[b.dataset.tufile]; if(f) tueOpenFile(f); return }
+    if((b=q("fmore"))){ f=TUE.files[b.dataset.tufmore]; tueMenu(b,(f.path?[["Replace with a new version…",function(){ tuePick(function(x){ tueUpload(x,f) }) }]]:[]).concat([["Remove",function(){
+      askChoice("Remove “"+f.name+"”?",f.path?"The file is erased for everyone. This cannot be undone.":"The link is removed for everyone.",[{ label:"Cancel", value:0, kind:"sec" },{ label:"Remove", value:1, kind:"dan" }],function(v){ if(v) tueSave("files",f,{ deleted:true }).then(function(){ if(f.path) return tueErase(f.path) }).catch(tueQuiet) }) }]])); return }
+    if(q("up")){ var at=tueTarget(); tuePick(function(x){ tueUpload(x,null,at) }); return }
+    if(q("link")){ tueAddLink(); return }
+    if(q("pmore")){ var p=TUE.projects[TUE.proj]; tueMenu(q("pmore"),[["Rename…",function(){ askText("Rename the project","",p.name,"Rename",function(n){ n=n.trim(); if(n) tueSave("projects",p,{ name:n.slice(0,160) }).catch(tueQuiet) }) }],
+      [p.archived?"Not finished after all":"Mark as finished",function(){ tueSave("projects",p,{ archived:!p.archived }).then(function(r){ toast(r.archived?"Folded under Finished":"Active again") }).catch(tueQuiet) }]]); return }
+    if(q("close")){ tueCommit(); tueSheet(null); return }
+    if((b=q("let"))||(b=q("out"))){ var inn=!!q("let"), id=b.dataset.tulet||b.dataset.tuout, go=function(){ tueRpc("team_door",{ p_member:id, p_in:inn }).then(function(){ return tueLoad() }).catch(function(x){ toast((x&&x.msg)||"That did not go through") }) }, who=tueWho(id);
+      askChoice(inn?"Let "+who.name+" in?":"Let "+who.name+" out?",inn?"They signed in with <b>"+esc(who.email||"")+"</b>. Make sure it is really them: they will see every project, task and file in Tuesday.":"They stop seeing Tuesday at once. Their tasks and comments stay.",[{ label:"Cancel", value:0, kind:"sec" },{ label:inn?"Let in":"Let out", value:1, kind:inn?"":"dan" }],function(v){ if(v) go() }); return }
+    if((b=q("mail"))){ tuePersonAsk(tueWho(b.dataset.tumail)); return }
+    if(q("person")){ tuePersonAsk(null); return }
+    if(q("make")){ var c=document.getElementById("tunc").value.trim(), n=document.getElementById("tunn").value.trim(); if(!c||!n){ toast("It needs a client and a name"); return }
+      var ps=tueProjects(), same=ps.filter(function(x){ return fold(x.client)===fold(c) })[0], used={}; ps.forEach(function(x){ used[x.client]=1 });
+      tueAdd("projects",{ client:same?same.client:c, name:n, hue:same?same.hue:TUE_HUES[Object.keys(used).length%TUE_HUES.length], pos:same?same.pos:ps.reduce(function(m,x){ return Math.max(m,x.pos) },0)+1 }).then(function(x){ tueSheet(null); tueGo({ proj:x.id }) }).catch(tueQuiet); return }
+    t=TUE.sheet&&TUE.tasks[TUE.sheet.task]; if(!t||root===board) return;
+    if((b=q("st"))){ var st={ status:b.dataset.tust }; if(st.status==="done"&&t.apart) st.ticks=t.owners.slice(); else if(st.status!=="done"&&t.status==="done") st.ticks=[]; tueCommit(); tueSave("tasks",t,st).catch(tueQuiet); return }
+    if((b=q("owner"))){ var o=t.owners.slice(), k=o.indexOf(b.dataset.tuowner); if(k<0) o.push(b.dataset.tuowner); else o.splice(k,1);
+      tueSave("tasks",t,{ owners:o, ticks:t.ticks.filter(function(x){ return o.indexOf(x)>=0 }), apart:t.apart&&o.length>1 }).catch(tueQuiet); return }
+    if(q("apart")){ tueSave("tasks",t,{ apart:!t.apart, ticks:[] }).catch(tueQuiet); return }
+    if(q("send")){ tueSay(); return }
+    if((b=q("unsay"))){ tueSave("comments",TUE.comments[b.dataset.tuunsay],{ deleted:true }).catch(tueQuiet); return }
+    if(q("tmore")){ var pr=tueProjects().filter(function(x){ return !x.archived&&x.id!==t.project&&(x.client===TUE.projects[t.project].client) });
+      tueMenu(q("tmore"),pr.slice(0,8).map(function(x){ return ["Move to "+x.name,function(){ tueSave("tasks",t,{ project:x.id }).catch(tueQuiet) }] }).concat([["Delete the task",function(){
+        askChoice("Delete this task?","It goes for everyone, with its comments.",[{ label:"Cancel", value:0, kind:"sec" },{ label:"Delete", value:1, kind:"dan" }],function(v){ if(v) tueSave("tasks",t,{ deleted:true }).then(function(){ tueSheet(null) }).catch(tueQuiet) }) }]])); return }
+  });
+  root.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&e.target.id==="tucap"){ e.preventDefault(); tueAddTyped() }
+    if(e.key==="Enter"&&!e.shiftKey&&e.target.id==="tusay"){ e.preventDefault(); tueSay() }
+    if(e.key==="Enter"&&e.target.id==="tutitle"){ e.preventDefault(); e.target.blur() }
+    if(e.key==="Enter"&&(e.target.id==="tunn"||e.target.id==="tunc")){ e.preventDefault(); if(e.target.id==="tunc") document.getElementById("tunn").focus(); else root.querySelector("[data-tumake]").click() }
+  });
+  root.addEventListener("input",function(e){
+    if(e.target.id==="tucap") document.getElementById("tuhint").innerHTML=tueHintHTML(e.target.value);
+    if(e.target.id==="tufind"){ TUE.find=e.target.value; render() }
+    if(e.target.id==="tutitle"||e.target.id==="tusay"){ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px" }
+  });
+}
+tueWire(board);
+/* Escape belongs to the open task before anything behind it */
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape"||ask.classList.contains("on")) return;
+  if(document.getElementById("tumenu")){ tueShut(); e.stopPropagation(); return }
+  if(TUE.sheet){ e.stopPropagation(); e.preventDefault(); tueCommit(); tueSheet(null); return }
+  if(TUE.bell){ TUE.bell=false; render(); e.stopPropagation() }
+},true);
+/* drag a task to somebody's column */
+var TUEDRAG=null;
+board.addEventListener("dragstart",function(e){ var x=e.target.closest&&e.target.closest(".tu-col [data-tuopen]"); if(!x) return;
+  TUEDRAG={ id:x.dataset.tuopen, from:x.closest("[data-tucol]").dataset.tucol }; try{ e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain","") }catch(err){} });
+board.addEventListener("dragover",function(e){ if(!TUEDRAG) return; var c=e.target.closest(".tu-col"); board.querySelectorAll(".tu-col.over").forEach(function(x){ if(x!==c) x.classList.remove("over") }); if(c){ e.preventDefault(); c.classList.add("over") } });
+board.addEventListener("drop",function(e){ if(!TUEDRAG) return; var c=e.target.closest(".tu-col"), d=TUEDRAG; TUEDRAG=null; if(!c) return; e.preventDefault(); e.stopPropagation(); c.classList.remove("over");
+  var to=c.dataset.tucol, t=TUE.tasks[d.id]; if(!t||to===d.from) return; var o=t.owners.filter(function(x){ return x!==d.from&&x!==to }).concat(to);
+  tueSave("tasks",t,{ owners:o, ticks:t.ticks.filter(function(x){ return o.indexOf(x)>=0 }), apart:t.apart&&o.length>1 }).then(function(){ toast(to===tueMe()?"It is yours now":tueName(to)+" has it now") }).catch(tueQuiet) });
+board.addEventListener("dragend",function(){ TUEDRAG=null; board.querySelectorAll(".tu-col.over").forEach(function(x){ x.classList.remove("over") }) });
+document.querySelector(".sidebar").addEventListener("click",function(e){
+  var c=e.target.closest("[data-tuclient]"); if(!c) return; openDrawer(false); tueGo({ tab:"proj" });
+  var card=board.querySelectorAll("[data-tuclientcard]"); for(var k=0;k<card.length;k++) if(card[k].dataset.tuclientcard===c.dataset.tuclient){ card[k].classList.add("lit"); if(card[k].scrollIntoView) card[k].scrollIntoView({ block:"start", behavior:"smooth" }) }
+});
+
 /* Everything on the Connect page, by delegation rather than by wiring each
    button as it is drawn. The page is rebuilt on every change, so handlers
    attached to its contents would have to be reattached every time — and the
@@ -18355,7 +19111,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="164";
+var BUILD="165";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
@@ -18824,6 +19580,7 @@ if(SYNC.on){
   if(SYNC.session){
     syncNow();
     loadPosts();                  // cheap, and the note cards need to know
+    tueLoad(true);
 
     setInterval(function(){ if(SYNC.session&&SYNC.status!=="busy") pullChanges() },60000);
     window.addEventListener("focus",function(){ if(SYNC.session) syncNow() });
