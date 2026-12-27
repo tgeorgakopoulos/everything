@@ -9489,6 +9489,42 @@ function askMassDelete(missing){
     });
 }
 var PUSH_BATCH=40;
+/* …and no more than a few megabytes, whatever the count. Forty notes with
+   photographs in them, brought in together, made one request so heavy that
+   the connection was dropped before an answer came — and every retry sent
+   the same forty again, so nothing ever went up. A request that fails is
+   now halved, down to a single note; one that still will not go waits
+   behind the others instead of holding them. */
+var PUSH_BYTES=3e6;
+function noteWeight(i){ return 600+((i&&i.body)||"").length+((i&&i.photos)||[]).reduce(function(n,p){ return n+((p&&p.src)||"").length },0) }
+function pushSlice(ids,byId){
+  var hard=SYNC.hard||{}, cap=SYNC.cap||PUSH_BYTES, out=[], sum=0;
+  ids=ids.map(function(id,ix){ return [id,ix] }).sort(function(a,b){ return (hard[a[0]]||0)-(hard[b[0]]||0)||a[1]-b[1] }).map(function(x){ return x[0] });
+  for(var k=0;k<ids.length&&out.length<PUSH_BATCH;k++){
+    var w=SYNC.queue[ids[k]]==="del"?100:noteWeight(byId[ids[k]]);
+    if(out.length&&sum+w>cap) break;
+    out.push(ids[k]); sum+=w;
+  }
+  return out;
+}
+/* No answer, or an answer that says "too much": worth trying with less. */
+function pushTooMuch(m){ return !/read-only|HTTP 40[0-3]/i.test(m)&&/fetch|load failed|network|HTTP (408|413|429|5\d\d)|timeout/i.test(m) }
+function pushFailed(m,sent,byId){
+  if(!navigator.onLine||!pushTooMuch(m)||!sent.length) return;
+  SYNC.tries=(SYNC.tries||0)+1;
+  if(sent.length>1) SYNC.cap=Math.max(1,sent.reduce(function(n,id){ return n+noteWeight(byId[id]) },0)/2);
+  else { SYNC.hard=SYNC.hard||{}; SYNC.hard[sent[0]]=(SYNC.hard[sent[0]]||0)+1 }
+  if(SYNC.tries<=10){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,1500) }     // then it waits for the next change, or the next visit
+}
+function pushProblem(m){
+  if(/read-only/i.test(m)) return "The database is full, so the server accepts nothing new. Your notes are safe on this device. ("+m+")";
+  if(/HTTP 402/.test(m)) return "The server has paused this project for going over its free allowance. ("+m+")";
+  if(pushTooMuch(m)) return "The server did not answer in time. Everything tries again by itself with smaller loads; your notes are safe on this device. ("+m+")";
+  return m;
+}
+/* What a refusal says, and not only its number */
+function pushAnswer(r){ if(r.ok) return; return Promise.resolve(r.text?r.text():"").catch(function(){ return "" }).then(function(t){ var m=""; try{ m=JSON.parse(t).message||"" }catch(e){} throw new Error("HTTP "+r.status+(m?": "+m:"")) }) }
+function libraryBytes(){ return S.items.reduce(function(n,i){ return n+noteWeight(i) },0) }
 function schedulePush(){
   if(!SYNC.on||!SYNC.session) { paintSync(); return }
   clearTimeout(SYNC.timer);
@@ -9511,10 +9547,9 @@ function pushChanges(){
      the whole library in the queue at once — and one request carrying 1,800
      notes and their pictures is a request that never finishes, so the
      button read "Syncing" for good. Batches go up one after another. */
-  if(ids.length>PUSH_BATCH) ids=ids.slice(0,PUSH_BATCH);
-
   var byId={};
   S.items.forEach(function(i){ byId[i.id]=i });
+  ids=pushSlice(ids,byId);
 
   /* A note whose photographs have not been read back out of IndexedDB yet
      holds keys and dimensions and no image. Uploading that overwrites the
@@ -9649,14 +9684,14 @@ function pushChanges(){
         method:"POST",
         headers:Object.assign(supaHeaders(true),{ "Prefer":"resolution=merge-duplicates,return=minimal" }),
         body:JSON.stringify(rows)
-      }).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status) })
+      }).then(pushAnswer)
     );
     if(dels.length) jobs.push(
       fetch(SUPA.url+"/rest/v1/items?id=in.("+dels.map(encodeURIComponent).join(",")+")",{
         method:"PATCH",
         headers:Object.assign(supaHeaders(true),{ "Prefer":"return=minimal" }),
         body:JSON.stringify({ deleted:true })     // the note itself is left intact
-      }).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status) })
+      }).then(pushAnswer)
     );
     return Promise.all(jobs);
   }).then(function(){
@@ -9670,12 +9705,15 @@ function pushChanges(){
     });
     dels.forEach(function(id){ delete SYNC.shadow[id]; delete SYNC.queue[id] });
     SYNC.status="idle"; SYNC.note=""; keepSession(); paintSync();
+    SYNC.tries=0; rows.forEach(function(row){ if(SYNC.hard) delete SYNC.hard[row.id] });
+    if(SYNC.cap) SYNC.cap=SYNC.cap*1.5>=PUSH_BYTES?0:SYNC.cap*1.5;
     if(Object.keys(SYNC.queue).length){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,250) }
   }).catch(function(e){
     // keep the queue; it'll go up on the next attempt
     SYNC.status=navigator.onLine?"error":"offline";
     SYNC.note=String(e&&e.message||e);
     paintSync();
+    pushFailed(SYNC.note,rows.map(function(x){ return x.id }),byId);
   });
 }
 
@@ -19796,7 +19834,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="169";
+var BUILD="170";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
@@ -19993,12 +20031,13 @@ document.getElementById("syncbtn").addEventListener("click",function(){
     +" "+(Object.keys(SYNC.queue).length
       ? Object.keys(SYNC.queue).length+" change(s) waiting to go up."
       : "Everything here is up to date.")
-    +(SYNC.note?"<br><br>Last problem: "+esc(SYNC.note):""),
+    +(SYNC.note?"<br><br>Last problem: "+esc(pushProblem(SYNC.note)):"")
+    +"<br><br>Notes and photos on this device: about "+fmtMB(libraryBytes())+". The free plan holds 500 MB.",
     [{label:"Sign out",value:"out",kind:"dan"},
      {label:"Close",value:null,kind:"sec"},
      {label:"Sync now",value:"now"}],
     function(v){
-      if(v==="now"){ syncNow().then(function(){ toast("Synced") }) }
+      if(v==="now"){ SYNC.tries=0; syncNow().then(function(){ var n=Object.keys(SYNC.queue).length; toast(SYNC.status==="error"||SYNC.status==="offline"?"Not yet: "+pushProblem(SYNC.note||"no connection"):n?n+" to go, a few at a time":"Synced") }) }
       if(v==="out"){
         askChoice("Sign out?",
           "Your library stays on this device. It simply stops syncing.",
