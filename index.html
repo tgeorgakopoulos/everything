@@ -9359,7 +9359,7 @@ function withFreshSession(){
   return refreshSession();
 }
 function signOut(){
-  SYNC.session=null; SYNC.shadow={}; SYNC.queue={}; SYNC.pending={};
+  SYNC.session=null; SYNC.shadow={}; SYNC.queue={}; SYNC.pending={}; SYNC.flight=null; SYNC.pulling=null;
   SYNC.pulledOnce=false; SYNC.pullFailed=false;
   GATE.email=SYNC.session&&SYNC.session.email||GATE.email;
   gateShow(true);
@@ -9514,7 +9514,7 @@ function pushFailed(m,sent,byId){
   SYNC.tries=(SYNC.tries||0)+1;
   if(sent.length>1) SYNC.cap=Math.max(1,sent.reduce(function(n,id){ return n+noteWeight(byId[id]) },0)/2);
   else { SYNC.hard=SYNC.hard||{}; SYNC.hard[sent[0]]=(SYNC.hard[sent[0]]||0)+1 }
-  if(SYNC.tries<=10){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,1500) }     // then it waits for the next change, or the next visit
+  if(SYNC.tries<=10){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,Math.min(60000,1500*Math.pow(2,Math.max(0,SYNC.tries-3)))) }     // then it waits for the next change, or the next visit
 }
 function pushProblem(m){
   if(/read-only/i.test(m)) return "The database is full, so the server accepts nothing new. Your notes are safe on this device. ("+m+")";
@@ -9532,8 +9532,33 @@ function schedulePush(){
   paintSync();
 }
 
-/* ---- push ---- */
+/* A request that has had no answer after a while is given up on, so that the
+   next one can start. A server short of breath may never answer at all. */
+var SYNC_WAIT=120000;
+function timedFetch(url,opt){
+  var ctl=null, late=false, t=null;
+  try{ ctl=new AbortController() }catch(e){}
+  var gone=new Promise(function(_,no){
+    t=setTimeout(function(){ late=true; try{ ctl&&ctl.abort() }catch(e){} no(new Error("timeout: no answer after "+Math.round(SYNC_WAIT/1000)+" seconds")) },SYNC_WAIT);
+  });
+  var ask=fetch(url,ctl?Object.assign({},opt,{ signal:ctl.signal }):opt);
+  return Promise.race([ask,gone]).then(function(x){ clearTimeout(t); return x },function(e){ clearTimeout(t); throw e });
+}
+/* ---- push ----
+   One upload at a time. Coming back to the window, the timer and the button
+   each used to start their own, with the same notes in it, while the first
+   was still travelling: several copies of the same photographs at once, on a
+   server with half a gigabyte of memory. That is how it stopped on
+   27/12/2026. Whoever asks now is given the upload already under way, and
+   whatever is left in the queue goes up after it. */
 function pushChanges(){
+  if(SYNC.flight) return SYNC.flight;
+  var f=pushNow(), mine;
+  mine=SYNC.flight=f.then(function(v){ if(SYNC.flight===mine) SYNC.flight=null; return v },
+                          function(e){ if(SYNC.flight===mine) SYNC.flight=null; throw e });
+  return mine;
+}
+function pushNow(){
   if(INST.blocked) return Promise.resolve();
   if(LIB.pending) return Promise.resolve();
   if(!SYNC.on||!SYNC.session) return Promise.resolve();
@@ -9567,7 +9592,7 @@ function pushChanges(){
   if(ids.some(function(id){ return hollow(byId[id]) })&&!SYNC.rehydrated){
     SYNC.rehydrated=true;      // stays set through the retry, or this recurses for ever
     return hydratePhotos()
-      .then(function(){ return pushChanges() })
+      .then(function(){ return pushNow() })
       .then(function(v){ SYNC.rehydrated=false; return v },
             function(e){ SYNC.rehydrated=false; throw e });
   }
@@ -9645,7 +9670,7 @@ function pushChanges(){
        exactly as they are. If the read fails, the note simply waits — that is
        the old behaviour, and it is the safe one. */
     if(!partialFetch.length) return;
-    return fetch(SUPA.url+"/rest/v1/items?select=id,data&id=in."
+    return timedFetch(SUPA.url+"/rest/v1/items?select=id,data&id=in."
         +"("+partialFetch.map(encodeURIComponent).join(",")+")",
         { headers:supaHeaders(true) })
       .then(function(r){ return r.ok?r.json():[] })
@@ -9680,14 +9705,14 @@ function pushChanges(){
     sentSig={};
     rows.forEach(function(row){ sentSig[row.id]=sig(row.data) });
     if(rows.length) jobs.push(
-      fetch(SUPA.url+"/rest/v1/items?on_conflict=id",{
+      timedFetch(SUPA.url+"/rest/v1/items?on_conflict=id",{
         method:"POST",
         headers:Object.assign(supaHeaders(true),{ "Prefer":"resolution=merge-duplicates,return=minimal" }),
         body:JSON.stringify(rows)
       }).then(pushAnswer)
     );
     if(dels.length) jobs.push(
-      fetch(SUPA.url+"/rest/v1/items?id=in.("+dels.map(encodeURIComponent).join(",")+")",{
+      timedFetch(SUPA.url+"/rest/v1/items?id=in.("+dels.map(encodeURIComponent).join(",")+")",{
         method:"PATCH",
         headers:Object.assign(supaHeaders(true),{ "Prefer":"return=minimal" }),
         body:JSON.stringify({ deleted:true })     // the note itself is left intact
@@ -9700,10 +9725,15 @@ function pushChanges(){
       /* Changed again while it was going up: the server has the earlier
          words, so this note still has somewhere to go. */
       var now=S.items.filter(function(x){ return x.id===row.id })[0];   // live, not the map from before the upload
-      if(now&&sig(now)!==sentSig[row.id]){ SYNC.queue[row.id]="put"; schedulePush() }
+      if(SYNC.queue[row.id]==="del") schedulePush();                   // deleted while it was going up: that still has to be said
+      else if(now&&sig(now)!==sentSig[row.id]){ SYNC.queue[row.id]="put"; schedulePush() }
       else delete SYNC.queue[row.id];
     });
-    dels.forEach(function(id){ delete SYNC.shadow[id]; delete SYNC.queue[id] });
+    dels.forEach(function(id){
+      delete SYNC.shadow[id];
+      if(S.items.some(function(x){ return x.id===id })){ SYNC.queue[id]="put"; schedulePush() }   // brought back meanwhile
+      else delete SYNC.queue[id];
+    });
     SYNC.status="idle"; SYNC.note=""; keepSession(); paintSync();
     SYNC.tries=0; rows.forEach(function(row){ if(SYNC.hard) delete SYNC.hard[row.id] });
     if(SYNC.cap) SYNC.cap=SYNC.cap*1.5>=PUSH_BYTES?0:SYNC.cap*1.5;
@@ -9809,6 +9839,13 @@ function releaseCatchup(failed){
 }
 
 function pullChanges(){
+  if(SYNC.pulling) return SYNC.pulling;
+  var mine, f=pullNow();
+  mine=SYNC.pulling=f.then(function(v){ if(SYNC.pulling===mine) SYNC.pulling=null; return v },
+                           function(e){ if(SYNC.pulling===mine) SYNC.pulling=null; throw e });
+  return mine;
+}
+function pullNow(){
   if(INST.blocked) return Promise.resolve();
   if(LIB.pending) return Promise.resolve();   // not before the library is read
   if(!SYNC.on||!SYNC.session) return Promise.resolve();
@@ -9836,7 +9873,7 @@ function pullChanges(){
       var where=cur
         ?"&or=("+encodeURIComponent('modified.gt."'+cur.t+'",and(modified.eq."'+cur.t+'",id.gt."'+cur.id+'")')+")"
         :"&modified=gt."+encodeURIComponent(since);
-      return fetch(SUPA.url+"/rest/v1/"+itemsSource()+"?select=id,data,modified,deleted"+where
+      return timedFetch(SUPA.url+"/rest/v1/"+itemsSource()+"?select=id,data,modified,deleted"+where
         +"&order=modified.asc,id.asc&limit="+PAGE,{ headers:supaHeaders(true) })
         .then(function(r){
           /* no items_lite on the server yet: read the table, as before */
@@ -19834,7 +19871,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="170";
+var BUILD="171";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
@@ -20307,7 +20344,9 @@ if(SYNC.on){
     tueLoad(true);
 
     setInterval(function(){ if(SYNC.session&&SYNC.status!=="busy") pullChanges() },60000);
-    window.addEventListener("focus",function(){ if(SYNC.session) syncNow() });
+    /* Coming back asks for news, but not at every glance away. */
+    var lastFocus=0;
+    window.addEventListener("focus",function(){ var n=Date.now(); if(SYNC.session&&n-lastFocus>15000){ lastFocus=n; syncNow() } });
     window.addEventListener("online",function(){ if(SYNC.session) syncNow() });
     // don't leave with edits stranded in the queue
     window.addEventListener("pagehide",function(){
