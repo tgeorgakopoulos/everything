@@ -4396,11 +4396,11 @@ function photosAllFiled(){
   });
 }
 // the shape that goes to disk: dimensions, not bytes
-function slimPhotos(items){
+function slimPhotos(items,bare){
   return items.map(function(i){
     if(!i.photos||!i.photos.length) return i;
     var c={}; for(var k in i) c[k]=i[k];
-    c.photos=i.photos.map(function(p){ return {k:p.k,w:p.w,h:p.h} });
+    c.photos=i.photos.map(function(p){ var o={k:p.k,w:p.w,h:p.h}; if(p.s&&!bare) o.s=p.s; return o });
     return c;
   });
 }
@@ -4972,21 +4972,24 @@ function fillFromServerNow(){
      it up when another device finally uploads it. */
   var miss={}, day=86400000, now=Date.now();
   try{ miss=JSON.parse(localStorage.getItem("trove.photomiss")||"{}")||{} }catch(e){}
-  var wanted={};
+  var wanted={}, files=[], asked={};
   S.items.forEach(function(i){
     if((i.photos||[]).some(function(p){
-      return p&&p.k&&!p.src&&!(miss[p.k]&&now-miss[p.k]<day);
+      return p&&p.k&&!p.src&&!p.s&&!(miss[p.k]&&now-miss[p.k]<day);
     })) wanted[i.id]=1;
+    /* a file of its own is asked for by name, and nothing else with it */
+    (i.photos||[]).forEach(function(p){ if(p&&p.k&&!p.src&&p.s&&!asked[p.k]&&!(miss["s:"+p.k]&&now-miss["s:"+p.k]<day/24)){ asked[p.k]=1; files.push({ k:p.k, s:p.s }) } });
   });
   var ids=Object.keys(wanted);
-  if(!ids.length) return Promise.resolve(0);
+  if(!ids.length&&!files.length) return Promise.resolve(0);
   /* Many notes' pictures at once is a large download: ask first. A few go
      without asking, and are counted like everything else. */
   var est=0; ids.forEach(function(id){ var it=S.items.filter(function(x){ return x.id===id })[0];
     est+=((it&&it.photos)||[]).length*700*1024 });
+  est+=files.length*400*1024;
   if(est>20*1048576&&!fillFromServerNow.ok){
     return new Promise(function(res){
-      egressAsk("Pictures for "+ids.length+" notes this device has never had",est,
+      egressAsk("Pictures this device has never had",est,
         function(){ fillFromServerNow.ok=true; fillFromServerNow().then(res,function(){ res(0) }) },
         function(){ res(0) });
     });
@@ -5048,8 +5051,21 @@ function fillFromServerNow(){
       .catch(function(){ return batch(n+CHUNK) });   // one bad batch is not the end
   }
 
-  diagLog("fetching photos for "+ids.length+" notes from the server");
-  return batch(0).then(function(){
+  function fileBatch(){
+    var some=files.splice(0,4); if(!some.length) return Promise.resolve();
+    return withFreshSession().then(function(){ return Promise.all(some.map(function(f){
+      return photoGet(f,f.s).then(function(b){
+        var src=bytesSrc(b.a,b.type); if(!b.a.length) return;
+        S.items.forEach(function(i){ (i.photos||[]).forEach(function(p){ if(p&&p.k===f.k&&!p.src) p.src=src }) });
+        pairs.push([f.k,src]); got++;
+      }).catch(function(e){ if(/HTTP 4(00|03|04)/.test(String(e&&e.message))) miss["s:"+f.k]=now });
+    })) }).then(function(){
+      try{ localStorage.setItem("trove.photomiss",JSON.stringify(miss)) }catch(e){}
+      return pdbPutMany(pairs.splice(0,pairs.length)).catch(function(){ DIAG.idbFail++; return 0 });
+    }).then(function(){ renderSoon(); return fileBatch() });
+  }
+  diagLog("fetching photos for "+ids.length+" notes, and "+files.length+" files, from the server");
+  return fileBatch().then(function(){ return batch(0) }).then(function(){
     diagLog("photos from server done: "+got+" restored");
     if(got) toast(got+" image"+(got===1?"":"s")+" restored from the server");
     setTimeout(egressEnd,300);
@@ -7023,7 +7039,7 @@ function fillPics(doc){
    undo, another note, an earlier version */
 function adoptPics(i){
   picKeys(i.body).forEach(function(k){ if((i.photos||[]).some(function(p){ return p.k===k })) return;
-    var p=picOf(k,null); if(p) i.photos=(i.photos||[]).concat([{ k:p.k, src:p.src, w:p.w, h:p.h }]) });
+    var p=picOf(k,null); if(!p) return; var c={ k:p.k, src:p.src, w:p.w, h:p.h }; if(p.s) c.s=p.s; i.photos=(i.photos||[]).concat([c]) });
 }
 function newPics(photos){ photos.forEach(function(p){ if(!p.k) p.k=uuid(); PICPOOL[p.k]=p }); return photos }
 function picsSaid(photos){ var b=photos.reduce(function(n,p){ return n+(p.src||"").length*.75 },0); return (photos.length>1?photos.length+" pictures":"Picture")+" added · "+fmtMB(b) }
@@ -9359,7 +9375,7 @@ function withFreshSession(){
   return refreshSession();
 }
 function signOut(){
-  SYNC.session=null; SYNC.shadow={}; SYNC.queue={}; SYNC.pending={}; SYNC.flight=null; SYNC.pulling=null;
+  SYNC.session=null; SYNC.shadow={}; SYNC.queue={}; SYNC.pending={}; SYNC.flight=null; SYNC.pulling=null; clearTimeout(STOW.timer); STOW.off=false; STOW.err=""; STOW.bad={}; STOW.told=false;
   SYNC.pulledOnce=false; SYNC.pullFailed=false;
   GATE.email=SYNC.session&&SYNC.session.email||GATE.email;
   gateShow(true);
@@ -9390,7 +9406,8 @@ function sig(o){
   if(typeof o==="string"){
     try{ o=JSON.parse(o) }catch(e){ return o.length+":"+hash32(o) }
   }
-  var s=JSON.stringify(o&&o.photos?slimPhotos([o])[0]:o);
+  /* where a photo is kept is not a change to the note */
+  var s=JSON.stringify(o&&o.photos?slimPhotos([o],true)[0]:o);
   return s.length+":"+hash32(s);
 }
 
@@ -9496,7 +9513,7 @@ var PUSH_BATCH=40;
    now halved, down to a single note; one that still will not go waits
    behind the others instead of holding them. */
 var PUSH_BYTES=3e6;
-function noteWeight(i){ return 600+((i&&i.body)||"").length+((i&&i.photos)||[]).reduce(function(n,p){ return n+((p&&p.src)||"").length },0) }
+function noteWeight(i){ return 600+((i&&i.body)||"").length+((i&&i.photos)||[]).reduce(function(n,p){ return n+(p&&p.src&&!stowed(p)?p.src.length:60) },0) }
 function pushSlice(ids,byId){
   var hard=SYNC.hard||{}, cap=SYNC.cap||PUSH_BYTES, out=[], sum=0;
   ids=ids.map(function(id,ix){ return [id,ix] }).sort(function(a,b){ return (hard[a[0]]||0)-(hard[b[0]]||0)||a[1]-b[1] }).map(function(x){ return x[0] });
@@ -9524,12 +9541,144 @@ function pushProblem(m){
 }
 /* What a refusal says, and not only its number */
 function pushAnswer(r){ if(r.ok) return; return Promise.resolve(r.text?r.text():"").catch(function(){ return "" }).then(function(t){ var m=""; try{ m=JSON.parse(t).message||"" }catch(e){} throw new Error("HTTP "+r.status+(m?": "+m:"")) }) }
-function libraryBytes(){ return S.items.reduce(function(n,i){ return n+noteWeight(i) },0) }
+function libraryBytes(){
+  var o={ words:0, pics:0, n:0, left:0 }, me=myUid(), seen={};
+  S.items.forEach(function(i){ o.words+=600+(i.body||"").length; (i.photos||[]).forEach(function(p){ if(!p||(p.k&&seen[p.k])) return; seen[p.k]=1; o.n++; o.pics+=(p.src||"").length*.75; if(me&&p.src&&!stowed(p)&&stowable(p)) o.left++ }) });
+  return o;
+}
 function schedulePush(){
   if(!SYNC.on||!SYNC.session) { paintSync(); return }
   clearTimeout(SYNC.timer);
   SYNC.timer=setTimeout(pushChanges,1200);   // let a burst of edits settle
   paintSync();
+}
+
+/* =========================================================================
+   WHERE PHOTOS ARE KEPT
+
+   Each photo is a file of its own, in a private folder on the server under
+   your own number, named by its key. The note carries only the key, the size
+   and `s`, the number of whoever's folder it is in. Before 172 the bytes
+   travelled inside the note: every save sent them again, and a handful of
+   heavy notes brought the database to a halt (27/12/2026).
+
+   The one rule: `s` is written only after the file has been read back from
+   the server and found identical to the photo here. Until then the photo
+   goes on living inside its note, as before. And the app cannot delete a
+   file there; it was never given the right.
+
+   Where the place does not exist yet (note-photos.sql has not been run)
+   everything works the old way.
+   ========================================================================= */
+var STOW={ off:false, err:"", tries:0, moving:false, timer:null, bad:{}, moved:0 };
+function stowed(p){ var me; return !!(p&&p.s&&(!p.src||((me=myUid())&&p.s===me))) }
+function stowable(p){ return !!(p&&p.k&&/^data:/.test(p.src||"")&&!STOW.bad[p.k]) }
+function photoPath(p,who){ return "note-photos/"+encodeURIComponent(who)+"/"+encodeURIComponent(p.k) }
+/* the photo as the bytes and the type a file needs */
+function srcBytes(src){
+  var c=src.indexOf(","), head=src.slice(5,c), type=head.split(";")[0]||"image/jpeg", a;
+  if(c<0) return null;
+  try{
+    if(/;base64/i.test(head)){ var bin=atob(src.slice(c+1)); a=new Uint8Array(bin.length); for(var j=0;j<bin.length;j++) a[j]=bin.charCodeAt(j) }
+    else a=new TextEncoder().encode(decodeURIComponent(src.slice(c+1)));
+  }catch(e){ return null }
+  return a.length?{ type:type, a:a }:null;
+}
+function bytesSrc(a,type){
+  var out=[]; for(var j=0;j<a.length;j+=32768) out.push(String.fromCharCode.apply(null,a.subarray(j,j+32768)));
+  return "data:"+(type||"image/jpeg")+";base64,"+btoa(out.join(""));
+}
+function photoGet(p,who){
+  return timedFetch(SUPA.url+"/storage/v1/object/authenticated/"+photoPath(p,who),{ headers:authHeaders(), cache:"no-store" }).then(function(r){
+    if(!r.ok) return pushAnswer(r);
+    return Promise.race([r.arrayBuffer(),new Promise(function(_,no){ setTimeout(function(){ no(new Error("timeout: a photo stopped half way")) },SYNC_WAIT) })]).then(function(b){
+      var t=(r.headers&&r.headers.get&&r.headers.get("content-type")||"").split(";")[0];
+      return { a:new Uint8Array(b), type:/^image\//.test(t)?t:"image/jpeg" } });
+  });
+}
+/* Send one photo, read it back, compare. Resolves once it is safely there. */
+function stowOne(p){
+  var me=myUid(), b=me&&stowable(p)?srcBytes(p.src):null;
+  if(!b){ if(p&&p.k) STOW.bad[p.k]=1; return Promise.resolve(false) }
+  return withFreshSession().then(function(){
+    return timedFetch(SUPA.url+"/storage/v1/object/"+photoPath(p,me),{ method:"POST",
+      headers:authHeaders({ "Content-Type":b.type, "x-upsert":"false" }), body:new Blob([b.a],{ type:b.type }) });
+  }).then(function(r){
+    if(r.ok) return;
+    return Promise.resolve(r.text?r.text():"").catch(function(){ return "" }).then(function(t){
+      if(r.status===409||/duplicate|already exists/i.test(t)) return;          // sent before, from here or another device
+      if(/bucket not found/i.test(t)||r.status===404){ STOW.off=true; throw new Error("the place for photos is not set up") }
+      if(/row-level security|mime|payload too large|exceeded the maximum|invalid key/i.test(t)||r.status===413){ STOW.bad[p.k]=1; return "no" }
+      throw new Error("HTTP "+r.status+(t?": "+t.slice(0,160):""));
+    });
+  }).then(function(no){
+    if(no) return false;
+    return photoGet(p,me).then(function(back){
+      var same=back.a.length===b.a.length; for(var j=0;same&&j<b.a.length;j++) if(back.a[j]!==b.a[j]) same=false;
+      if(!same){ STOW.bad[p.k]=1; diagLog("photo "+p.k+" came back different; it stays in its note"); return false }
+      if(myUid()!==me) return false;
+      p.s=me; STOW.moved++; return true;
+    });
+  });
+}
+/* The photos of these notes, one after another. The first that fails stops
+   the rest: the words must not wait for a line that has gone. */
+function stowNotes(list){
+  if(STOW.off||!myUid()) return Promise.resolve(0);
+  var todo=[], n=0;
+  list.forEach(function(i){ (i&&i.photos||[]).forEach(function(p){ if(stowable(p)&&!stowed(p)) todo.push(p) }) });
+  if(!todo.length) return Promise.resolve(0);
+  function next(){
+    if(!todo.length||STOW.off) return Promise.resolve();
+    return stowOne(todo.shift()).then(function(ok){ if(ok) n++; return next() });
+  }
+  return next().then(function(){ if(!STOW.off) STOW.err="" },function(e){ STOW.err=STOW.off?"":String(e&&e.message||e) })
+    .then(function(){
+      if(!n) return 0;
+      /* In this order: that the light copy must go up, and then that the
+         photos are in their place. Closed between the two, nothing is lost. */
+      list.forEach(function(i){ if(!SYNC.queue[i.id]&&S.items.indexOf(i)>=0&&!(i.photos||[]).some(function(p){ return stowable(p)&&!stowed(p) })) SYNC.queue[i.id]="put" });
+      keepSession(); try{ writeItems() }catch(e){}
+      return n;
+    });
+}
+/* What goes up for a note. A photo that is safely in its place goes by name.
+   One that could not be sent goes inside the note, as before, unless the
+   server is known not to have it inside: then the words go now and the
+   photo is marked as on its way. Null: not enough is known; the note waits. */
+function noteRow(i,known,theirs){
+  if(!i.photos||!i.photos.length) return i;
+  var c={}, wait=false, up=false; for(var k in i) c[k]=i[k];
+  c.photos=i.photos.map(function(p){
+    if(!p) return p;
+    if(p.k&&stowed(p)) return { k:p.k, w:p.w, h:p.h, s:p.s };
+    if(!p.src){ var t=theirs&&theirs[p.k]; if(!theirs) wait=true; return t?Object.assign({},t,{ w:p.w, h:p.h }):{ k:p.k, w:p.w, h:p.h } }
+    if(STOW.off||!myUid()||!stowable(p)) return p;
+    if(!known){ wait=true; return p }
+    var e=known[p.k];
+    if(e&&e.s){ return { k:p.k, w:p.w, h:p.h, s:e.s } }
+    if(!e||e.up){ up=true; return { k:p.k, w:p.w, h:p.h, up:1 } }
+    return p;
+  });
+  return wait?null:{ data:c, up:up };
+}
+/* Photos that were added before 172, moved one note at a time, with a pause
+   between, whenever nothing else is waiting to go up. */
+function moveSoon(ms){ clearTimeout(STOW.timer); STOW.timer=setTimeout(movePhotos,ms) }
+function movePhotos(){
+  if(STOW.moving||STOW.off||!SYNC.on||!SYNC.session||!myUid()) return Promise.resolve();
+  if(INST.blocked||LIB.pending||!SYNC.pulledOnce||!photosReadDone||SYNC.flight||SYNC.pulling||Object.keys(SYNC.queue).length||!navigator.onLine){ moveSoon(5000); return Promise.resolve() }
+  var i=S.items.filter(function(x){ return !FRESH[x.id]&&S.editing!==x.id&&INLINE.id!==x.id&&!poppedOut(x.id)&&(x.photos||[]).some(function(p){ return stowable(p)&&!stowed(p) }) })[0];
+  if(!i){ if(STOW.told){ STOW.told=false; toast("All your photos are in their new place") } return Promise.resolve() }
+  STOW.moving=true; var had=STOW.moved;
+  if(!STOW.told&&libraryBytes().left>10){ STOW.told=true; toast("Moving your photos to their own place. You can go on working; the Sync button shows how far it is") }
+  return stowNotes([i]).then(function(n){
+    STOW.moving=false;
+    if(STOW.off) return;
+    if(n&&SYNC.queue[i.id]) pushChanges();
+    if(STOW.err){ STOW.tries++; if(STOW.tries<=8) moveSoon(Math.min(600000,5000*Math.pow(2,STOW.tries))); return }
+    STOW.tries=0; moveSoon(1500);
+  },function(){ STOW.moving=false; moveSoon(60000) });
 }
 
 /* A request that has had no answer after a while is given up on, so that the
@@ -9587,7 +9736,7 @@ function pushNow(){
      inconvenience; a photograph deleted from the last place it exists is
      not. */
   function hollow(i){
-    return i&&(i.photos||[]).some(function(p){ return p&&p.k&&!p.src });
+    return i&&(i.photos||[]).some(function(p){ return p&&p.k&&!p.src&&!p.s });
   }
   if(ids.some(function(id){ return hollow(byId[id]) })&&!SYNC.rehydrated){
     SYNC.rehydrated=true;      // stays set through the retry, or this recurses for ever
@@ -9660,8 +9809,7 @@ function pushNow(){
      supposed to mean. */
   var dels=ids.filter(function(id){ return SYNC.queue[id]==="del"||!byId[id] });
   var puts=ids.filter(function(id){ return dels.indexOf(id)<0 });
-  var sentSig={};
-  var rows=puts.map(function(id){ return { id:id, data:byId[id], deleted:false } });
+  var sentSig={}, rows=[], known={}, theirsOf={}, coming={};
 
   SYNC.status="busy"; paintSync();
   return withFreshSession().then(function(){
@@ -9678,22 +9826,35 @@ function pushNow(){
         var srv={};
         their.forEach(function(r){ srv[r.id]=r.data&&r.data.photos });
         partialFetch.forEach(function(id){
-          /* A round-trip clone keeps the field order. sig() stringifies, and a
-             record whose fields serialise in a different order fingerprints
-             differently — which would put the note straight back in the queue
-             on the next tick. Assigning to an existing key leaves its place. */
-          var copy=JSON.parse(JSON.stringify(byId[id]));
-          var theirs=srv[id];
-          copy.photos=(theirs&&theirs.length)
-            ? theirs                                   // the server's, intact
-            : (byId[id].photos||[]).map(function(p){    // nobody has the bytes
-                return p&&p.src?p:{k:p.k,w:p.w,h:p.h};
-              });
-          rows.push({ id:id, data:copy, deleted:false });
+          var t={}; (srv[id]||[]).forEach(function(p){ if(p&&p.k) t[p.k]=p });
+          theirsOf[id]=t; puts.push(id);
         });
       })
       .catch(function(){ /* leave them queued; better late than damaged */ });
   }).then(function(){
+    /* photos first, each as a file of its own */
+    return stowNotes(puts.map(function(id){ return byId[id] }));
+  }).then(function(){
+    /* some could not be sent: what does the server hold for those notes? */
+    if(!STOW.err||STOW.off) return;
+    var ask=puts.filter(function(id){ return (byId[id].photos||[]).some(function(p){ return stowable(p)&&!stowed(p) }) });
+    if(!ask.length) return;
+    return timedFetch(SUPA.url+"/rest/v1/"+itemsSource()+"?select=id,data&id=in.("+ask.map(encodeURIComponent).join(",")+")",{ headers:supaHeaders(true) })
+      .then(function(r){ return r.ok?r.json():null }).then(function(list){
+        if(!Array.isArray(list)) return;
+        ask.forEach(function(id){ known[id]={} });
+        list.forEach(function(r){ if(known[r.id]) (r.data&&r.data.photos||[]).forEach(function(p){ if(p&&p.k) known[r.id][p.k]=p }) });
+      }).catch(function(){});
+  }).then(function(){
+    var live={}; S.items.forEach(function(i){ live[i.id]=i });
+    puts.forEach(function(id){
+      if(!live[id]||SYNC.queue[id]==="del") return;
+      var made=noteRow(live[id],known[id],theirsOf[id]);
+      if(!made) return;                                   // it waits, whole
+      if(!made.data) made={ data:live[id], up:false };
+      if(made.up){ coming[id]=1; if(SYNC.shadow[id]===sig(live[id])) return }   // the words are there already
+      rows.push({ id:id, data:made.data, deleted:false });
+    });
     var jobs=[];
     /* Fingerprint what is sent, in the same instant it is serialised. The
        rows hold the live notes, not copies, and the upload takes time: a
@@ -9727,23 +9888,26 @@ function pushNow(){
       var now=S.items.filter(function(x){ return x.id===row.id })[0];   // live, not the map from before the upload
       if(SYNC.queue[row.id]==="del") schedulePush();                   // deleted while it was going up: that still has to be said
       else if(now&&sig(now)!==sentSig[row.id]){ SYNC.queue[row.id]="put"; schedulePush() }
-      else delete SYNC.queue[row.id];
+      else if(!coming[row.id]) delete SYNC.queue[row.id];
     });
     dels.forEach(function(id){
       delete SYNC.shadow[id];
       if(S.items.some(function(x){ return x.id===id })){ SYNC.queue[id]="put"; schedulePush() }   // brought back meanwhile
       else delete SYNC.queue[id];
     });
-    SYNC.status="idle"; SYNC.note=""; keepSession(); paintSync();
+    var slow=STOW.err&&puts.some(function(id){ return SYNC.queue[id] });
+    SYNC.status=slow?(navigator.onLine?"error":"offline"):"idle"; SYNC.note=slow?STOW.err:""; keepSession(); paintSync();
+    if(slow){ STOW.late=(STOW.late||0)+1; clearTimeout(SYNC.timer); if(STOW.late<=10) SYNC.timer=setTimeout(pushChanges,Math.min(60000,2000*Math.pow(2,STOW.late))); return }
+    STOW.late=0;
     SYNC.tries=0; rows.forEach(function(row){ if(SYNC.hard) delete SYNC.hard[row.id] });
     if(SYNC.cap) SYNC.cap=SYNC.cap*1.5>=PUSH_BYTES?0:SYNC.cap*1.5;
-    if(Object.keys(SYNC.queue).length){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,250) }
+    if(Object.keys(SYNC.queue).length){ clearTimeout(SYNC.timer); SYNC.timer=setTimeout(pushChanges,rows.length||dels.length?250:15000) }
   }).catch(function(e){
     // keep the queue; it'll go up on the next attempt
     SYNC.status=navigator.onLine?"error":"offline";
     SYNC.note=String(e&&e.message||e);
     paintSync();
-    pushFailed(SYNC.note,rows.map(function(x){ return x.id }),byId);
+    pushFailed(SYNC.note,rows.length?rows.map(function(x){ return x.id }):puts.filter(function(id){ return byId[id] }),byId);
   });
 }
 
@@ -9898,7 +10062,7 @@ function pullNow(){
     var first=!SYNC.pulledOnce;
     SYNC.pulledOnce=true;                  // only as far as it actually got
     SYNC.pullFailed=false;
-    if(first) releaseCatchup(false);
+    if(first){ releaseCatchup(false); moveSoon(12000) }
     if(WC_FRESH) WC_FRESH=false;           // the library has arrived; from here on, arrivals are writing
     if(first) sendMyStats();               // words counted just before the app was last closed
     /* The boot call to hydratePhotos ran before the session was restored, so
@@ -9946,12 +10110,18 @@ function pullNow(){
    being a synonym for "sometimes your afternoon is gone".
    ========================================================================= */
 function applyIncoming(rows){
-  var byId={}, changed=0, deferred=false, safeUpto=SYNC.lastPull;
+  var byId={}, changed=0, deferred=false, safeUpto=SYNC.lastPull, again=[], placed=0;
   S.items.forEach(function(i,ix){ byId[i.id]=ix });
   function rebuildIndex(){ byId={}; S.items.forEach(function(i,ix){ byId[i.id]=ix }) }
 
   rows.forEach(function(row){
     var ix=byId[row.id], here=ix!==undefined?S.items[ix]:null;
+    if(here&&!row.deleted&&row.data&&Array.isArray(row.data.photos)){
+      placed+=sameplace(row.data,here);
+      /* An older version of the app put a photo back inside the note. It is
+         already a file of its own: send the light copy again. */
+      if(!STOW.off&&S.editing!==row.id&&INLINE.id!==row.id&&!poppedOut(row.id)&&row.data.photos.some(function(p){ return p&&p.k&&!p.s&&(here.photos||[]).some(function(q){ return q&&q.k===p.k&&q.s&&q.s===myUid() }) })) again.push(row.id);
+    }
 
     /* Rows arrive oldest first. Once one is held back, nothing after it may
        be marked as seen either, or the next pull starts beyond a row we
@@ -10052,6 +10222,8 @@ function applyIncoming(rows){
   });
 
   SYNC.lastPull=safeUpto;
+  if(again.length){ again.forEach(function(id){ if(!SYNC.queue[id]&&S.items.some(function(i){ return i.id===id })) SYNC.queue[id]="put" }); schedulePush() }
+  if(placed&&!changed) try{ writeItems() }catch(e){}      // so this device need not check them again
 
   if(changed){
     /* This write used to be `try{ … }catch(e){}` — the error thrown when the
@@ -10167,7 +10339,7 @@ function normalizeItem(o){
        from items_lite; the bytes come from this device's store or, once,
        from the server. A picture with neither is not a picture. */
     photos:Array.isArray(o.photos)?o.photos.filter(function(p){ return p&&(p.src||p.k) })
-      .map(function(p){ return p.src?p:{k:String(p.k),w:p.w,h:p.h} }):[],
+      .map(function(p){ if(p.src) return p; var o2={k:String(p.k),w:p.w,h:p.h}; if(typeof p.s==="string"&&p.s) o2.s=p.s; return o2 }):[],
     checks:Array.isArray(o.checks)?o.checks.filter(function(c){ return c&&c.t })
       .map(function(c){ return {t:String(c.t),d:!!c.d} }):[],
     archived:!!o.archived,
@@ -13527,7 +13699,13 @@ function keepNumber(here,incoming){
   if(here&&incoming&&incoming.photos&&incoming.photos.length){
     var have={}; (here.photos||[]).forEach(function(p){ if(p&&p.k&&p.src) have[p.k]=p.src });
     incoming.photos.forEach(function(p){ if(p&&p.k&&!p.src&&have[p.k]) p.src=have[p.k] });
+    sameplace(here,incoming);
   }
+}
+function sameplace(here,incoming){
+  var at={}, n=0; (here&&here.photos||[]).forEach(function(p){ if(p&&p.k&&p.s) at[p.k]=p.s });
+  (incoming&&incoming.photos||[]).forEach(function(p){ if(p&&p.k&&!p.s&&at[p.k]){ p.s=at[p.k]; n++ } });
+  return n;
 }
 function numberable(i){ return i&&!isSys(i)&&!i.issue }
 function ensureNumbers(){
@@ -15948,6 +16126,8 @@ function loadConnections(force){
                    note:(row&&!row.deleted&&row.data)?normalizeItem(row.data):null,
                    modified:row&&row.modified };
         }).filter(function(x){ return !!x.note });
+        CONN.shared.forEach(function(x){ (x.note.photos||[]).forEach(function(p){
+          if(p&&p.k&&!p.src&&p.s) photoGet(p,p.s).then(function(b){ p.src=bytesSrc(b.a,b.type); if(S.view==="connect") renderSoon() },function(){}) }) });
       });
   }).then(function(){
     CONN.loaded=true; CONN.err="";
@@ -19871,7 +20051,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="171";
+var BUILD="172";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
@@ -20069,12 +20249,15 @@ document.getElementById("syncbtn").addEventListener("click",function(){
       ? Object.keys(SYNC.queue).length+" change(s) waiting to go up."
       : "Everything here is up to date.")
     +(SYNC.note?"<br><br>Last problem: "+esc(pushProblem(SYNC.note)):"")
-    +"<br><br>Notes and photos on this device: about "+fmtMB(libraryBytes())+". The free plan holds 500 MB.",
+    +(function(){ var b=libraryBytes(); return "<br><br>Notes: about "+fmtMB(b.words)+". Photos: "+b.n+", about "+fmtMB(b.pics)+"."
+      +(!b.left?"":STOW.off?"<br><br>The photos still travel inside their notes: run the note-photos step in Supabase, then reload."
+        :"<br><br>Moving photos to their own place: "+(b.n-b.left)+" of "+b.n+" done. It goes on by itself while Everything is open."
+          +(STOW.err?"<br>Last problem: "+esc(pushProblem(STOW.err)):"")) })(),
     [{label:"Sign out",value:"out",kind:"dan"},
      {label:"Close",value:null,kind:"sec"},
      {label:"Sync now",value:"now"}],
     function(v){
-      if(v==="now"){ SYNC.tries=0; syncNow().then(function(){ var n=Object.keys(SYNC.queue).length; toast(SYNC.status==="error"||SYNC.status==="offline"?"Not yet: "+pushProblem(SYNC.note||"no connection"):n?n+" to go, a few at a time":"Synced") }) }
+      if(v==="now"){ SYNC.tries=0; STOW.late=0; STOW.tries=0; moveSoon(3000); syncNow().then(function(){ var n=Object.keys(SYNC.queue).length; toast(SYNC.status==="error"||SYNC.status==="offline"?"Not yet: "+pushProblem(SYNC.note||"no connection"):n?n+" to go, a few at a time":"Synced") }) }
       if(v==="out"){
         askChoice("Sign out?",
           "Your library stays on this device. It simply stops syncing.",
@@ -20142,7 +20325,7 @@ if(DIAG.on){
     var f0=window.fetch;
     function kind(u){
       if(/\/rest\/v1\/items\?select=id,data,modified/.test(u)) return "sync";
-      if(/\/rest\/v1\/items\?select=id,data&id=in/.test(u)) return "photos";
+      if(/\/rest\/v1\/items\?select=id,data&id=in|\/note-photos\//.test(u)) return "photos";
       if(/\/rest\/v1\/items/.test(u)) return "items";
       if(/\/rest\/v1\/(posts|profiles)/.test(u)) return "posts";
       if(/\/rest\/v1\/(connections|shares)/.test(u)) return "connect";
@@ -20173,6 +20356,7 @@ function diagReport(){
   L.push("Everything "+(BUILD==="dev"?"working copy":"v"+BUILD)+" · "
     +((Date.now()-DIAG.t0)/1000).toFixed(0)+"s since start");
   L.push("library: "+S.items.length+" notes, "+photos+" photos, "+bare+" without bytes");
+  L.push("photos in their own place: "+STOW.moved+" moved now, "+libraryBytes().left+" left"+(STOW.off?" · place not set up":"")+(STOW.err?" · "+STOW.err:""));
   L.push("redraws: "+DIAG.renders+" · "+DIAG.renderMs+"ms total · slowest "+DIAG.renderMax+"ms");
   L.push("previews: "+mqueue.length+" waiting, "+mactive+" in flight");
   L.push("photo rows fetched: "+DIAG.photoRows+" · photo store failures: "+DIAG.idbFail);
