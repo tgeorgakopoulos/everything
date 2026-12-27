@@ -1114,6 +1114,19 @@
      email template, never per picture. */
   .ebody img,.cbody img{display:block;max-width:100%;height:auto;border-radius:10px;margin:8px 0}
   .ebody img{cursor:pointer}
+  /* a note's own picture, among its words */
+  .ebody img[data-k],.cbody img[data-k]{margin:1.15em 0;border-radius:16px;background:var(--line)}
+  .ebody img.wide[data-k],.cbody img.wide[data-k]{width:100%}
+  .card.inline .cbody img[data-k]{cursor:pointer}
+  .ebody img[data-k]:hover,.card.inline .cbody img[data-k]:hover{outline:3px solid var(--lime-ring,var(--accent));outline-offset:2px}
+  .ebody img.gone,.cbody img.gone{min-width:220px;min-height:64px;padding:20px;font-size:15px;color:var(--muted)}
+  .picmenu{min-width:200px}
+  /* the note's line of facts keeps to one line: when it is short of room,
+     the time of the last change gives way */
+  #sheet:not(.desk) .fmtbar{container-type:inline-size}
+  @container (max-width:720px){ #sheet:not(.desk) .fmtbar .edat{display:none} }
+  .egal .into{position:absolute;right:52px;top:10px;height:34px;padding:0 13px;border-radius:99px;background:rgba(26,25,23,.66);color:#fff;font-size:15px;font-weight:650;line-height:1;white-space:nowrap;opacity:.9;z-index:2}
+  .egal .into:hover{background:#141413;opacity:1}
   .ebody a img{outline:2px solid transparent}
   .ebody a:has(img){text-decoration:none}
   .ebody figure,.cbody figure{display:inline-block;vertical-align:top;width:calc(50% - 10px);
@@ -3945,6 +3958,13 @@
   html[data-skin="lime"][data-theme="dark"] .desk{--pbar:#2A2B26;--pbari:#F2F2EB}
   html[data-skin="lime"] .scrim.fullp.fullp:has(>.desk){background:var(--sage)}
   html[data-skin="lime"] .desk :is(.etitle,.nlt,.dkno){font-family:var(--display)!important}
+
+  /* a picture on top reaches the sheet's own edges, whatever its margins */
+  html[data-skin="lime"] #sheet .egal .photos{margin:0;border-radius:0}
+  @media (min-width:821px){
+    html[data-skin="lime"] #sheet:not(.focus):not(.desk) .egal:not(:empty){margin:calc(-1*clamp(30px,2.6vw,50px)) calc(-1*clamp(28px,3.6vw,72px)) 26px;border-radius:32px 32px 0 0}
+    html[data-skin="lime"] .scrim.fullp #sheet:not(.focus):not(.desk) .egal:not(:empty){margin:0 0 26px;border-radius:24px}
+  }
 </style>
 <!-- The design is chosen before anything is drawn, so the page never
      flashes in the other one. Not the app's script: the build looks for
@@ -4410,7 +4430,14 @@ function isBlank(i){
    A change to anything else (title, tags, pin) leaves it alone. */
 function bodyEdited(i,newBody){
   if(i.body!==newBody&&i.source) delete i.source;
+  if(i.issue) newBody=noPics(newBody);          // an email cannot show a private picture
+  var had=picKeys(i.body), now=picKeys(newBody);
   i.body=newBody;
+  /* taken out of the text, it leaves the note — unless it was sent to the
+     top. It stays within reach of undo until the app is closed. */
+  had.forEach(function(k){ if(now.indexOf(k)>=0) return; if(PICTOP[k]){ delete PICTOP[k]; return }
+    i.photos=(i.photos||[]).filter(function(p){ if(p.k!==k) return true; if(p.src) PICPOOL[k]=p; return false }) });
+  if(now.length) adoptPics(i);
 }
 
 /* =========================================================================
@@ -4500,6 +4527,7 @@ function startInline(card,ev){
       +fmtBtn('type="button" data-if="ol"',"ol","Numbered list")
       +fmtBtn('type="button" data-if="quote"',"quote","Quotation")
       +fmtBtn('type="button" data-if="h"',"heading","Heading")
+      +fmtBtn('type="button" data-if="pic"',"pic","Picture, where the caret is")
     +'</span>'
     +'<span class="isaved"></span>'
     /* tags, and for a link the way back to a plain note, without leaving the page */
@@ -4548,11 +4576,13 @@ function startInline(card,ev){
     clearTimeout(INLINE.timer);
     INLINE.timer=setTimeout(function(){ if(INLINE.el===card&&commitInline()) savedMark() },1500);
   });
+  wirePics(b,{ say:toast });
   b.addEventListener("paste",function(e){
     if(!e.clipboardData) return;
+    var shots=imageFilesFrom(e.clipboardData); if(shots.length){ e.preventDefault(); e.stopPropagation(); b.__pics(shots); return }
     var html=e.clipboardData.getData("text/html"), txt=e.clipboardData.getData("text/plain");
     e.preventDefault();
-    var clean=html?sanitizeRich(html):"";
+    var clean=html?withPics(sanitizeRich(html),i):"";
     notePaste(id,clean&&richToText(clean).trim()?richToText(clean):(txt||""));
     try{
       if(clean&&richToText(clean).trim()) document.execCommand("insertHTML",false,clean);
@@ -4604,6 +4634,8 @@ function inlineUnlink(card){
 function inlineFormat(k,b){
   if(!INLINE.el) return;
   if(k==="link") return inlineLink(b);
+  if(k==="pic"){ var ic=INLINE.el; INLINE.asking=true; setTimeout(function(){ window.addEventListener("focus",function(){ setTimeout(function(){ if(INLINE.el===ic) INLINE.asking=false },900) },{ once:true }) },0);
+    return pickPics(b,function(t){ INLINE.asking=false; toast(t) }) }
   var sel=window.getSelection&&getSelection();
   if(!sel||!sel.rangeCount||!b.contains(sel.getRangeAt(0).startContainer)){
     b.focus();
@@ -4663,7 +4695,7 @@ function commitInline(){
   var nt=t?t.textContent.replace(/\s+/g," ").trim():(i.title||"");
   var nb=b?sanitizeRich(b.innerHTML):c.base;
   /* A body emptied down to a stray line break is empty. */
-  if(!richToText(nb).trim()&&!/<(hr|li)\b/i.test(nb)) nb="";
+  if(!richToText(nb).trim()&&!/<(hr|li|img)\b/i.test(nb)) nb="";
   if(nt===c.baseTitle&&nb===c.base) return false;
   if(!c.snap){ remember(i,"before your edit"); c.snap=true }
   if(nt!==c.baseTitle){ i.title=nt; i.titleAuto=false }
@@ -6599,6 +6631,7 @@ var FMT_ICO={
   ol:'<path d="M3.6 4.2l1.1-.7v4 M3.4 9.6c.2-.5.6-.8 1.2-.8.7 0 1.1.4 1.1 1 0 .8-2.3 1.6-2.3 2.6h2.4 M8.5 5.5h8 M8.5 10h8 M8.5 14.5h8" stroke-width="1.5"/>',
   quote:'<path d="M4.5 4.5v11" stroke-width="2.2"/><path d="M8.5 6h8 M8.5 10h8 M8.5 14h5.5"/>',
   heading:'<path d="M5 4.5v11 M13 4.5v11 M5 10h8"/>',
+  pic:'<rect x="3" y="4" width="14" height="12" rx="2.600"/><path d="M3.600 13.400l3.700-3.500 2.700 2.400 2-1.700 4.300 3.500"/><circle cx="12.900" cy="7.500" r="1.100" fill="currentColor" stroke="none"/>',
   margin:'<path d="M3.5 4.5h9 M3.5 8h9 M3.5 11.5h6 M15.5 4v12"/><circle cx="15.5" cy="8" r="1.6"/>'
 };
 function fmtIco(k){
@@ -6823,6 +6856,11 @@ function sanitizeRich(html){
         return;
       }
       if(tag==="IMG"){
+        var pk=n.getAttribute("data-k")||(/^ph:/.test(n.getAttribute("src")||"")?n.getAttribute("src").slice(3):"");
+        if(PIC_KEY.test(pk)){                          // one of the note's own: its name is all that is kept
+          [].slice.call(n.attributes).forEach(function(a){ n.removeAttribute(a.name) });
+          n.setAttribute("src","ph:"+pk); return;
+        }
         var src=(n.getAttribute("src")||"").trim(), alt=(n.getAttribute("alt")||"").slice(0,200);
         [].slice.call(n.attributes).forEach(function(a){ n.removeAttribute(a.name) });
         if(!nlImageOk(src)){ parent.removeChild(n); return }
@@ -6948,8 +6986,124 @@ function photoUrl(p){
   }catch(e){ return src }
 }
 
-function photoGrid(item,editable){
-  var ps=item.photos||[], n=ps.length;
+/* =========================================================================
+   PICTURES AMONG THE WORDS
+
+   A picture in a note's text is one of the note's own pictures — kept,
+   synced and backed up exactly as the ones on top are, and as private. The
+   text holds only its name, <img src="ph:KEY">, at the place it stands; the
+   bytes are looked up when it is drawn. So which pictures stand on top is
+   never recorded anywhere: they are the ones the text does not mention.
+   (An issue's pictures are another thing: public files, made for email.)
+   ========================================================================= */
+var PIC_KEY=/^[A-Za-z0-9-]{8,64}$/;
+var PICPOOL={}, PICTOP={};       // pictures met this session, so undo and paste find them; and ones on their way to the top
+function picKeys(html){ var out=[]; String(html||"").replace(/<img\b[^>]*\bsrc="ph:([A-Za-z0-9-]{8,64})"/gi,function(m,k){ if(out.indexOf(k)<0) out.push(k) }); return out }
+function noPics(html){ return String(html||"").replace(/<img\b[^>]*\bsrc="ph:[^"]*"[^>]*>(\s*<br\s*\/?>)?/gi,"") }
+function picOf(k,item){
+  function among(l){ return (l||[]).filter(function(p){ return p&&p.k===k })[0] }
+  var p=among(item&&item.photos); if(p&&p.src) return p;
+  if(PICPOOL[k]) return PICPOOL[k];
+  for(var n=0;n<S.items.length;n++){ var q=S.items[n].photos&&among(S.items[n].photos); if(q&&q.src) return q }
+  return p||null;
+}
+function headPhotos(i){ var ks=picKeys(i&&i.body); return ((i&&i.photos)||[]).filter(function(p){ return ks.indexOf(p.k)<0||!p.k }) }
+/* what a card shows for a cover: the pictures on top, or the first in the text */
+function coverPhotos(i){ var h=headPhotos(i); if(h.length) return h; var k=picKeys(i&&i.body)[0], p=k&&picOf(k,i); return p&&(i.photos||[]).indexOf(p)>=0?[p]:[] }
+function picTag(p){ return '<img data-k="'+esc(p.k)+'"'+(p.w>=560?' class="wide"':"")+(p.src?' src="'+esc(photoUrl(p))+'"':"")+(p.w&&p.h?' width="'+(+p.w)+'" height="'+(+p.h)+'"':"")+' alt="">' }
+/* the stored text, with its pictures in place, for a page */
+function withPics(html,item){
+  return String(html||"").replace(/<img\b[^>]*\bsrc="ph:([A-Za-z0-9-]{8,64})"[^>]*>/gi,function(m,k){ var p=picOf(k,item); return p?picTag(p):'<img data-k="'+k+'" class="gone" alt="This picture is no longer here">' });
+}
+/* bytes that arrived after the page was drawn */
+function fillPics(doc){
+  [].forEach.call(doc.querySelectorAll("img[data-k]:not([src])"),function(im){ var p=picOf(im.getAttribute("data-k"),null); if(p&&p.src){ im.classList.remove("gone"); im.alt=""; im.src=photoUrl(p) } });
+}
+/* the note owns every picture its text names, wherever that came from:
+   undo, another note, an earlier version */
+function adoptPics(i){
+  picKeys(i.body).forEach(function(k){ if((i.photos||[]).some(function(p){ return p.k===k })) return;
+    var p=picOf(k,null); if(p) i.photos=(i.photos||[]).concat([{ k:p.k, src:p.src, w:p.w, h:p.h }]) });
+}
+function newPics(photos){ photos.forEach(function(p){ if(!p.k) p.k=uuid(); PICPOOL[p.k]=p }); return photos }
+function picsSaid(photos){ var b=photos.reduce(function(n,p){ return n+(p.src||"").length*.75 },0); return (photos.length>1?photos.length+" pictures":"Picture")+" added · "+fmtMB(b) }
+function rangeAt(doc,x,y){
+  try{ if(doc.caretRangeFromPoint) return doc.caretRangeFromPoint(x,y);
+    if(doc.caretPositionFromPoint){ var c=doc.caretPositionFromPoint(x,y), g=doc.createRange(); g.setStart(c.offsetNode,c.offset); return g } }catch(e){} return null }
+function rangeIn(root){ var sl=root.ownerDocument.getSelection(); return sl&&sl.rangeCount&&root.contains(sl.getRangeAt(0).startContainer)?sl.getRangeAt(0).cloneRange():null }
+/* At the caret, each on a line of its own; at the end, if there was none. */
+/* A picture makes its own room, the same above and below, so it takes the
+   place of the blank line it is put in or beside. True if nothing follows
+   it: then it needs an empty line after it, to go on writing. */
+function picRoom(rng){
+  if(!rng.collapsed) rng.collapse(false);
+  var n=rng.startContainer, o=rng.startOffset, par, prev, next;
+  function blank(x){ return x&&x.nodeType===3&&!x.data.trim() }
+  if(n.nodeType===3){
+    if(n.data.slice(0,o).trim()&&n.data.slice(o).trim()) return false;      // in the middle of a sentence
+    par=n.parentNode; prev=n.data.slice(0,o).trim()?n:n.previousSibling; next=n.data.slice(o).trim()?n:n.nextSibling;
+  } else { par=n; prev=n.childNodes[o-1]||null; next=n.childNodes[o]||null }
+  function br(x){ return x&&(x.nodeName==="BR"||blank(x)) }
+  var k=0, a=prev, b=next, last=null, first=null;
+  while(br(a)&&k<2){ if(a.nodeName==="BR") k++; first=a; a=a.previousSibling } k=0;
+  while(br(b)&&k<2){ if(b.nodeName==="BR") k++; last=b; b=b.nextSibling }
+  if(first) rng.setStartBefore(first); if(last) rng.setEndAfter(last);
+  while(blank(b)) b=b.nextSibling;
+  return !b;
+}
+function insertPics(root,photos,rng){
+  var doc=root.ownerDocument, sl=doc.getSelection(), html=newPics(photos).map(picTag).join("");
+  if(!rng||!root.contains(rng.startContainer)){ rng=doc.createRange(); rng.selectNodeContents(root); rng.collapse(false) }
+  if(picRoom(rng)) html+="<br>";
+  root.focus(); sl.removeAllRanges(); sl.addRange(rng);
+  function there(){ return photos.every(function(p){ return root.querySelector('img[data-k="'+p.k+'"]') }) }
+  try{ doc.execCommand("insertHTML",false,html) }catch(e){}
+  if(!there()){ var f=rng.createContextualFragment?rng.createContextualFragment(html):null; if(!f){ var t=doc.createElement("template"); t.innerHTML=html; f=t.content } rng.deleteContents(); rng.insertNode(f) }
+  root.dispatchEvent(new (doc.defaultView||window).Event("input",{ bubbles:true }));
+}
+function pickPics(root,done){
+  var doc=root.ownerDocument, rng=rangeIn(root), x=doc.createElement("input"); x.type="file"; x.accept="image/*"; x.multiple=true;
+  x.onchange=function(){ takeFiles(x.files,function(ph){ insertPics(root,ph,rng); done(picsSaid(ph)) }) }; x.click();
+}
+/* Everything a picture can do in a place where you write: arrive by paste,
+   by drop or by the button; be dragged to another line; and, clicked, say
+   what can be done with it. o: item(), say(text), top(key) or nothing. */
+function wirePics(root,o){
+  var doc=root.ownerDocument, held=null;
+  root.__pics=function(files){ var rng=rangeIn(root); takeFiles(files,function(ph){ insertPics(root,ph,rng); o.say(picsSaid(ph)) }) };
+  root.addEventListener("dragstart",function(e){ held=e.target.nodeName==="IMG"&&e.target.hasAttribute("data-k")?e.target:null; if(held) try{ e.dataTransfer.effectAllowed="move" }catch(x){} });
+  root.addEventListener("dragend",function(){ held=null });
+  root.addEventListener("dragover",function(e){ if(held||(e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],"Files")>=0)) e.preventDefault() });
+  root.addEventListener("drop",function(e){
+    var files=held?[]:imageFilesFrom(e.dataTransfer); if(!held&&!files.length) return;
+    e.preventDefault(); e.stopPropagation(); try{ endDrag() }catch(x){}
+    var rng=rangeAt(doc,e.clientX,e.clientY); if(rng&&!root.contains(rng.startContainer)) rng=null;
+    if(held){ var im=held; held=null; if(!rng||rng.startContainer===im) return; var kk=im.getAttribute("data-k"), p=picOf(kk,null); if(!p) return; im.remove(); insertPics(root,[p],rng);
+      root.dispatchEvent(new (doc.defaultView||window).Event("input",{ bubbles:true })); return }
+    takeFiles(files,function(ph){ insertPics(root,ph,rng); o.say(picsSaid(ph)) });
+  });
+  root.addEventListener("click",function(e){
+    var im=e.target; if(im.nodeName!=="IMG"||!im.hasAttribute("data-k")) return; e.preventDefault(); e.stopPropagation(); picMenu(im,root,o);
+  });
+}
+function picMenu(im,root,o){
+  var doc=root.ownerDocument, w=doc.defaultView||window, k=im.getAttribute("data-k"), m=doc.createElement("div"); shutPicMenu(doc); m.className="whenmenu picmenu"; m.id="picmenu";
+  function changed(){ root.dispatchEvent(new w.Event("input",{ bubbles:true })) }
+  function line(before){ var br=doc.createElement("br"); im.parentNode.insertBefore(br,before?im:im.nextSibling);
+    var g=doc.createRange(), sl=doc.getSelection(); g.setStartBefore(br); g.collapse(true); root.focus(); sl.removeAllRanges(); sl.addRange(g) }
+  /* gone, it leaves the blank line it had taken between two paragraphs */
+  function out(){ var a=im.previousSibling, b=im.nextSibling; if(a&&b&&a.nodeType===3&&b.nodeType===3){ im.parentNode.insertBefore(doc.createElement("br"),im); im.parentNode.insertBefore(doc.createElement("br"),im) } im.remove(); changed() }
+  [["Write above it",function(){ line(true) }],["Write below it",function(){ line(false) }],
+   o.large?["See it large",function(){ o.large(k) }]:0,o.top?["Move it to the top",function(){ PICTOP[k]=1; out(); o.top(k) }]:0,["Remove",function(){ out(); o.say("Picture removed") }]].forEach(function(x){ if(!x) return;
+    var b=doc.createElement("button"); b.type="button"; b.textContent=x[0]; b.addEventListener("mousedown",function(e){ e.preventDefault() }); b.addEventListener("click",function(e){ e.stopPropagation(); shutPicMenu(doc); x[1]() }); m.appendChild(b) });
+  doc.body.appendChild(m); var q=im.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(q.left+12,w.innerWidth-230))+"px"; m.style.top=Math.max(8,Math.min(q.top+12,w.innerHeight-m.offsetHeight-12))+"px";
+  if(!doc.__picShut){ doc.__picShut=true; doc.addEventListener("mousedown",function(e){ if(!(e.target.closest&&e.target.closest("#picmenu"))) shutPicMenu(doc) },true);
+    doc.addEventListener("keydown",function(e){ if(doc.getElementById("picmenu")){ shutPicMenu(doc); if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation() } } },true) }
+}
+function shutPicMenu(doc){ var m=doc.getElementById("picmenu"); if(m) m.remove() }
+
+function photoGrid(item,editable,list){
+  var all=item.photos||[], ps=list||(editable?headPhotos(item):coverPhotos(item)), n=ps.length;
   if(!n) return "";
   var shown=ps.slice(0,editable?ps.length:4);
   var klass=n===1?"n1":n===2?"n2":n===3?"n3":"nx";
@@ -6961,11 +7115,13 @@ function photoGrid(item,editable){
     // let portraits be tall — masonry columns handle it, and cropping a photo
     // to fit a card is worse than a tall card
     if(n===1&&p.w&&p.h) cell+=' style="aspect-ratio:'+Math.min(2.4,Math.max(.5,p.w/p.h)).toFixed(3)+'"';
+    ix=all.indexOf(p);
     cell+=' data-photo="'+item.id+'" data-idx="'+ix+'">';
     return cell+(p.src
         ? '<img draggable="false" src="'+esc(photoUrl(p))+'" alt="" loading="lazy" decoding="async">'
         : '<div class="phwait" aria-label="loading"></div>')
-      +(editable?'<button class="rm" data-rmimg="'+ix+'" title="Remove this picture" aria-label="Remove this picture">✕</button>':"")+'</div>';
+      +(editable?'<button class="rm" data-rmimg="'+ix+'" title="Remove this picture" aria-label="Remove this picture">✕</button>'
+        +(item.issue?"":'<button class="into" data-into="'+ix+'" title="Put it where the caret is, or at the end">↓ Into the text</button>'):"")+'</div>';
   }).join("")+'</div>';
 }
 
@@ -7013,7 +7169,7 @@ function cardHTML(i){
 
   // Attached images become the card header. They outrank an auto-fetched link
   // cover — something you chose beats something we guessed.
-  var gallery=photoGrid(i,false);
+  var LAY0=layoutFor(), whole=LAY0==="full"||LAY0==="ms", gallery=photoGrid(i,false,whole?headPhotos(i):null);
 
   var cover="";
   if(L&&!hasPhotos(i)){
@@ -7094,14 +7250,14 @@ function cardHTML(i){
       +(L?'<button data-refetch="'+i.id+'" title="Fetch the preview again">↻</button>':"")
       +'<button data-pin="'+i.id+'" class="'+(pinnedHere(i)?"on":"")+'" title="'+(pinnedHere(i)?"Unpin from this page":"Pin to this page")+'">◆</button>'
       +'<button data-act="'+i.id+'" class="'+(A?"on":"")+'" title="'+(A?"Remove checkbox":"Make actionable")+'">☑︎</button>'
-      +'<button data-addimg="'+i.id+'" title="Add images">⊞</button>'
+      +'<button data-addimg="'+i.id+'" title="Add a picture on top">⊞</button>'
       +'<button data-post="'+i.id+'" class="'+(i.postId?"posted":"")+'" title="'
         +(i.postId?"Published — open the post":"Post this publicly")+'">'+POST_ICO+'</button>'
     +'</div>'
     +'<div class="cin">'+gallery+cover
     +'<div class="head">'+checkbox+'<div style="min-width:0;flex:1">'+title+srcline+'</div></div>'
     // your own words win. The fetched excerpt is only a stand-in for them.
-    +(i.body?'<div class="cbody">'+i.body+'</div>'
+    +(i.body?'<div class="cbody">'+(whole?withPics(i.body,i):noPics(i.body))+'</div>'
       : (L&&i.desc?'<div class="desc">'+esc(i.desc)+'</div>':""))
     +(S.q?(function(){ var x=matchSnippet(richToText(i.body||"").replace(/\s+/g," ").trim(),240); return x?'<div class="sfind">'+esc(x)+'</div>':"" })():"")
     +qsrc
@@ -7119,7 +7275,7 @@ function rowHTML(i){
   var h=host(i.url), hu=hue(h);
 
   var thumb="";
-  if(P) thumb='<div class="rthumb"><img draggable="false" src="'+esc(photoUrl(i.photos[0]))+'" alt="" loading="lazy" decoding="async"></div>';
+  if(P) thumb='<div class="rthumb"><img draggable="false" src="'+esc(photoUrl(coverPhotos(i)[0]||i.photos[0]))+'" alt="" loading="lazy" decoding="async"></div>';
   else if(L) thumb='<div class="rthumb" style="background:linear-gradient(135deg,hsl('+hu+' 46% 78%),hsl('+((hu+45)%360)+' 42% 88%))">'
     +(i.image?'<img draggable="false" src="'+esc(i.image)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'</div>';
 
@@ -7751,6 +7907,10 @@ board.addEventListener("click",function(e){
 });
 
 function render(){
+  render0();
+  fillPics(document); Object.keys(POPPED).forEach(function(k){ try{ if(!POPPED[k].closed) fillPics(POPPED[k].document) }catch(e){} });
+}
+function render0(){
   if(OPEN_WANTED) setTimeout(openWanted,0);
   paintSearchRow(null);
   /* A note being written in place is not redrawn underneath you. Whatever
@@ -10322,7 +10482,7 @@ function compileToNote(){
     url:"",image:"",desc:"",logo:"",site:"",metaState:null,titleAuto:false,
     actionable:false,due:null,done:false,tint:"doc",compiled:true,tags:[],photos:[],
     checks:[],archived:false,pin:false,created:now,modified:now};
-  S.items.unshift(item); primeOwn(item);   // gathered, not written
+  adoptPics(item); S.items.unshift(item); primeOwn(item);   // gathered, not written
   /* The selection has been used, so it is over. Leaving it ticked while
      the view changes to Notes means a set of cards selected on a page you
      are no longer looking at, which is how the next Archive or Delete
@@ -11662,7 +11822,7 @@ function bookDocx(tag,one,assets){
   function para(style,inner,center){ return '<w:p>'+(style||center?'<w:pPr>'+(style?'<w:pStyle w:val="'+style+'"/>':'')+(center?'<w:jc w:val="center"/>':'')+'</w:pPr>':'')+inner+'</w:p>' }
   var body=one?para("ArticleTitle",runsX([{t:(one.title||"").trim()||"Untitled"}]))
       +(hasLink(one)?para("Source",runsX([{t:one.url,h:SAFE_HREF.test(one.url)?one.url:""}])):"")
-      +(one.photos||[]).filter(function(ph){ return ph&&ph.src&&assets.img[ph.src] }).map(function(ph){ return para("Picture",runsX([{img:ph.src,t:""}])) }).join("")
+      +headPhotos(one).filter(function(ph){ return ph&&ph.src&&assets.img[ph.src] }).map(function(ph){ return para("Picture",runsX([{img:ph.src,t:""}])) }).join("")
       +(one.quote&&one.quote.who?para("Source",runsX([{t:"— "+[one.quote.who,one.quote.where,one.quote.page].filter(Boolean).join(", ")}])):"")
     :para("Title",runsX([{t:tag}]))+(author?para("Subtitle",runsX([{t:author}])):"");
   parts.forEach(function(i,ix){
@@ -12138,7 +12298,7 @@ function compileIntoIssue(){
   if(!list.length) return toast("Nothing on this page to compile");
   if(S.editing===target.id||INLINE.id===target.id||poppedOut(target.id))
     return toast("γράμμα "+target.issue.n+" is open — close it first");
-  var add=inertDiv(); add.innerHTML=sanitizeRich(compileBody(list));
+  var add=inertDiv(); add.innerHTML=noPics(sanitizeRich(compileBody(list)));
   var parts=issueSections(target.body);
   var article=COMPILE_ONE&&!hasLink(COMPILE_ONE);
   var sec=article?null:parts.filter(function(p){ return p.head!==null&&isLinksHead(p.head) })[0];
@@ -12383,7 +12543,7 @@ function issueToEmail(item){
     return para(title,{size:18,mb:4,font:NL_SANS,lh:1.35,color:T.ink})+para(m[2],{mb:22});
   }
 
-  var root=inertDiv(); root.innerHTML=sanitizeRich(item.body||"");
+  var root=inertDiv(); root.innerHTML=noPics(sanitizeRich(item.body||""));
   var rows=[], run="", inLinks=false, figs=[];
   function flushRun(){
     if(!run) return;
@@ -12642,13 +12802,14 @@ function noteToDocx(i){
    programs; one that only names it opens everywhere. */
 function noteDocxAssets(i){
   var srcs=[];
-  (i.photos||[]).forEach(function(ph){ if(ph&&ph.src) srcs.push(ph.src) });
+  headPhotos(i).forEach(function(ph){ if(ph&&ph.src) srcs.push(ph.src) });
   var root=inertDiv(); root.innerHTML=sanitizeRich(i.body||"");
   [].forEach.call(root.querySelectorAll("img[src]"),function(im){ srcs.push(im.getAttribute("src")) });
   srcs=srcs.filter(function(s,ix,a){ return a.indexOf(s)===ix });
   var assets={ img:{}, missed:0 };
   return Promise.all(srcs.map(function(src){
-    return docxPicture(src).then(function(p){ if(p) assets.img[src]=p; else assets.missed++ });
+    var own=/^ph:/.test(src)?picOf(src.slice(3),i):null; if(/^ph:/.test(src)&&!(own&&own.src)){ assets.missed++; return }
+    return docxPicture(own?own.src:src).then(function(p){ if(p) assets.img[src]=p; else assets.missed++ });
   })).then(function(){ return assets });
 }
 function docxPicture(src){
@@ -12697,7 +12858,7 @@ function compileToDoc(){
     +'<h1 style="font-family:Georgia,serif">'+esc(title)+'</h1>'
     +list.map(function(i){
       return '<p style="font-family:Georgia,serif;font-size:12pt;line-height:1.5">'
-        +compileEntry(i)+'</p>';
+        +noPics(compileEntry(i))+'</p>';
     }).join("")
     +'</body></html>';
   try{
@@ -13539,7 +13700,7 @@ function openEditor(id){
     +(i.issue
       ? '<div class="ebody boxes" id="e-body">'+issueBoxesHTML(i.body,issueKey(i)==="360"?"Text":"Editorial")+'</div>'
       : '<div class="ebody" id="e-body" contenteditable="true" spellcheck="true" '
-        +'data-ph="Write something…">'+sanitizeRich(i.body)+'</div>')
+        +'data-ph="Write something…">'+withPics(sanitizeRich(i.body),i)+'</div>')
     +'<div class="fmtbar">'
       +fmtBtn('id="e-bold"',"bold","Bold  ⌘B")
       +fmtBtn('id="e-ital"',"italic","Italic  ⌘I")
@@ -13552,7 +13713,7 @@ function openEditor(id){
       +fmtBtn('id="e-ol"',"ol","Numbered list")
       +fmtBtn('id="e-quote"',"quote","Quotation — press again to undo")
       +(i.issue?'<button class="facet fmt nlb" id="e-nlbox" title="A new box at the end — a section of its own">＋ Box</button>'
-        :fmtBtn('id="e-h"',"heading","Heading")+(pref("margins","on")==="on"?fmtBtn('id="e-margin"',"margin","Margin note — beside this line, never sent or published"):""))
+        :fmtBtn('id="e-h"',"heading","Heading")+fmtBtn('id="e-pic"',"pic","Picture, where the caret is")+(pref("margins","on")==="on"?fmtBtn('id="e-margin"',"margin","Margin note — beside this line, never sent or published"):""))
       +(i.issue?'<button class="facet fmt nlb" id="e-nlimg" title="Image — full width, with a link if you like">▭ Image</button>'
         +'<button class="facet fmt nlb" id="e-nlvid" title="Video — paste a YouTube or Vimeo address; its picture goes in, with a play button">▶︎ Video</button>'
         +'<button class="facet fmt nlb" id="e-nlcards" title="Two columns side by side — words, pictures or both in each">◫ Columns</button>'
@@ -13565,7 +13726,7 @@ function openEditor(id){
         +lf.slice(0,12).map(function(x){ return '<a href="#n:'+x.id+'" class="nlink"'+(x.no?' data-no="'+x.no+'"':'')+'>'+esc(noteName(x))+'</a>' }).join("")+'</div>':"" })()
     +'<div class="cklist" id="e-cklist"></div>'
     +'<div class="egalbar">'
-      +'<button class="addimg" id="e-addimg">⊞ Add images</button>'
+      +'<button class="addimg" id="e-addimg">⊞ Picture on top</button>'
       +'<button class="addimg" id="e-addchk">☑︎ Checklist item</button>'
       +'<div class="swatches" id="e-tint" style="margin-left:auto">'
         +TINTS.map(function(t){ return '<div class="sw'+((i.tint||"")===t?" on":"")+'" data-tint="'+t+'" style="background:'+TINTHEX[t]+'"></div>' }).join("")
@@ -13657,7 +13818,7 @@ function openEditor(id){
      other note is one editor. These two are the only places that know. */
   function bodyHtml(){ return i.issue?boxesToHtml(body):body.innerHTML }
   function setBodyHtml(h){
-    if(i.issue){ body.innerHTML=issueBoxesHTML(h,issueKey(i)==="360"?"Text":"Editorial"); wrapAllCols(body) } else body.innerHTML=sanitizeRich(h);
+    if(i.issue){ body.innerHTML=issueBoxesHTML(h,issueKey(i)==="360"?"Text":"Editorial"); wrapAllCols(body) } else { body.innerHTML=withPics(sanitizeRich(h),i); repaintGallery() }
   }
   /* Where typing and the toolbar go: in an issue, the box you were last in. */
   var lastEditable=null;
@@ -13671,6 +13832,13 @@ function openEditor(id){
     return body.querySelector(".nlc");
   }
   if(i.issue){ wrapAllCols(body); wireBoxes(body) }
+  else {
+    PICTOP={};
+    wirePics(body,{ say:toast, large:function(k){ var p=picOf(k,i); if(p){ lightSet=[p]; lightIx=0; light.classList.add("on"); paintLight() } },
+      top:function(k){ var p=picOf(k,i); if(p&&!(i.photos||[]).some(function(x){ return x.k===k })) i.photos=(i.photos||[]).concat([p]); repaintGallery(); toast("Now on top of the note") } });
+    body.addEventListener("input",repaintGallery);
+    var picBtn=q("#e-pic"); picBtn.addEventListener("mousedown",function(e){ e.preventDefault() }); picBtn.addEventListener("click",function(){ pickPics(body,toast) });
+  }
   /* Backspace just after a pair of columns would take the whole pair with
      it; it stops at the row instead. Remove a row with its ✕. */
   if(i.issue) body.addEventListener("keydown",function(e){
@@ -13953,7 +14121,7 @@ function openEditor(id){
     var txt=e.clipboardData.getData("text/plain");
     if(html==null&&txt==null) return;
     e.preventDefault();
-    var clean=html?sanitizeRich(html):"";
+    var clean=html?sanitizeRich(html):""; clean=i.issue?noPics(clean):withPics(clean,i);
     notePaste(i.id,clean&&richToText(clean).trim()?richToText(clean):(txt||""));
     try{
       if(clean&&richToText(clean).trim()) document.execCommand("insertHTML",false,clean);
@@ -14291,7 +14459,7 @@ function openEditor(id){
     i.modified=Date.now();
     if(FRESH[i.id]&&!i.title&&!i.url){
       var jot=richToText(i.body||"").trim();
-      if(jot&&jot.indexOf("\n")<0) quickJot(i,jot);
+      if(jot&&jot.indexOf("\n")<0&&!/<img\b/i.test(i.body||"")) quickJot(i,jot);
     }
     /* A new note that left this tag behind takes you to where it went. */
     if(FRESH[i.id]&&S.tag&&i.tags.indexOf(S.tag)<0&&i.tags.length) S.tag=i.tags[0];
@@ -14501,7 +14669,7 @@ function openEditor(id){
     setEditorLock(true,"Catching up with your other devices — this note is "
       +"read-only for a moment, so an older copy cannot overwrite a newer one.");
   } else {
-    setTimeout(function(){ q("#e-title").focus() },40);
+    sheet.scrollTop=0; setTimeout(function(){ var tt=q("#e-title"); if(tt) tt.focus({ preventScroll:true }) },40);
   }
   dropNoteLights(); if(S.q) setTimeout(findInNote,90);
 }
@@ -14644,12 +14812,16 @@ function popOut(id){
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); pfmt("link") }
     if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="x"){ e.preventDefault(); pfmt("strikethrough") }
   });
+  function popSay(t){ markEl.textContent=t; setTimeout(function(){ if(!w.closed&&markEl.textContent===t) markEl.textContent="" },2600) }
+  wirePics(bodyEl,{ say:popSay });
+  var popic=doc.getElementById("popic"); popic.addEventListener("mousedown",function(e){ e.preventDefault() }); popic.addEventListener("click",function(){ pickPics(bodyEl,popSay) });
   bodyEl.addEventListener("paste",function(e){
     if(!e.clipboardData) return;
+    var shots=imageFilesFrom(e.clipboardData); if(shots.length){ e.preventDefault(); bodyEl.__pics(shots); return }
     var html=e.clipboardData.getData("text/html"), txt=e.clipboardData.getData("text/plain");
     if(html==null&&txt==null) return;
     e.preventDefault();
-    var clean=html?sanitizeRich(html):"";
+    var clean=html?withPics(sanitizeRich(html),byId(id)):"";
     notePaste(id,clean&&richToText(clean).trim()?richToText(clean):(txt||""));
     try{
       if(clean&&richToText(clean).trim()) doc.execCommand("insertHTML",false,clean);
@@ -14810,7 +14982,7 @@ function popoutHTML(i,dark){
     +(i.no?'<span class="pf">№ '+i.no+'</span>':"")
     +(hasAction(i)&&i.due!=null?'<span class="pf">'+esc("Due "+fmtDue(i.due,i.timed))+'</span>':"")
     +(i.tags||[]).slice(0,6).map(function(t){ return '<span class="pf">#'+esc(t)+'</span>' }).join("");
-  var pics=hasPhotos(i)?'<div class="popmedia">'+photoGrid(i,false)+'</div>':"";
+  var onTop=headPhotos(i), pics=onTop.length?'<div class="popmedia">'+photoGrid(i,false,onTop)+'</div>':"";
   var link=i.url&&/^https?:/i.test(i.url)&&!i.quote?'<a class="poplink" href="'+esc(i.url)+'" rel="noopener">'+(i.image&&/^https?:|^data:image/i.test(i.image)?'<span class="pic"><img src="'+esc(i.image)+'" alt="" onerror="this.parentNode.remove()"></span>':"")
     +'<span class="txt"><b>'+esc(i.desc||i.title||i.url)+'</b><small>'+esc(i.site||host(i.url)||i.url)+' ↗\uFE0E</small></span></a>':"";
 
@@ -14836,7 +15008,7 @@ function popoutHTML(i,dark){
         +'<div class="popfacts">'+facts+'</div></div>'
       +pics+link
       +'<div class="popbody"><div class="ebody" id="b" contenteditable="true" spellcheck="true" '
-        +'data-ph="Write…">'+sanitizeRich(i.body||"")+'</div>'
+        +'data-ph="Write…">'+withPics(sanitizeRich(i.body||""),i)+'</div>'
         +(i.quote&&quoteLine(i.quote)?'<div class="popcite">'+quoteCite(i.quote)+'</div>':"")+'</div>'
     +'</div>'
   +'</div>'
@@ -14854,6 +15026,7 @@ function popoutHTML(i,dark){
         +fmtBtn('data-pf="insertOrderedList"',"ol","Numbered list")
         +fmtBtn('data-pf="quote"',"quote","Quotation")
         +fmtBtn('data-pf="heading"',"heading","Heading")
+        +fmtBtn('id="popic"',"pic","Picture, where the caret is")
       +'</div>'
     +'<span id="wc"></span></div></div></div>'
   +'<script>(function(){'
@@ -14900,7 +15073,11 @@ scrim.addEventListener("click",function(e){
 function editingItem(){ return S.editing?byId(S.editing):null }
 function repaintGallery(){
   var it=editingItem(), g=document.getElementById("e-gal");
-  if(it&&g) g.innerHTML=photoGrid(it,true);
+  if(!it||!g) return;
+  /* what stands in the text in front of you, saved or not, is not on top */
+  var b=document.getElementById("e-body"), now=b&&!it.issue?[].map.call(b.querySelectorAll("img[data-k]"),function(x){ return x.getAttribute("data-k") }):picKeys(it.body);
+  var list=(it.photos||[]).filter(function(p){ return !p.k||(now.indexOf(p.k)<0&&(PICTOP[p.k]||picKeys(it.body).indexOf(p.k)<0)) }), h=photoGrid(it,true,list);
+  if(g.__was!==h){ g.__was=h; g.innerHTML=h }
 }
 function addPhotosToEditing(photos){
   var it=editingItem();
@@ -14908,7 +15085,7 @@ function addPhotosToEditing(photos){
   it.photos=(it.photos||[]).concat(photos);
   it.modified=Date.now();
   save(); repaintGallery(); render();
-  toast(photos.length+" image"+(photos.length>1?"s":"")+" added");
+  toast(picsSaid(photos)+", on top");
 }
 sheet.addEventListener("click",function(e){
   var rm=e.target.closest("[data-rmimg]");
@@ -14917,6 +15094,14 @@ sheet.addEventListener("click",function(e){
     var it=editingItem(); if(!it||!it.photos) return;
     it.photos.splice(+rm.dataset.rmimg,1);
     save(); repaintGallery(); render();
+    return;
+  }
+  var into=e.target.closest("[data-into]");
+  if(into){
+    e.preventDefault(); e.stopPropagation();
+    var it2=editingItem(), eb=document.getElementById("e-body"), pp=it2&&it2.photos&&it2.photos[+into.dataset.into]; if(!pp||!eb||!pp.src) return;
+    delete PICTOP[pp.k]; insertPics(eb,[pp],sheet.__picRange&&eb.contains(sheet.__picRange.startContainer)?sheet.__picRange:null); repaintGallery();
+    var put=eb.querySelector('img[data-k="'+pp.k+'"]'); if(put&&put.scrollIntoView) put.scrollIntoView({ block:"center", behavior:"smooth" });
     return;
   }
   /* A picture in the body: clicking it changes where it links, rather
@@ -14963,6 +15148,8 @@ sheet.addEventListener("click",function(e){
   var ph=e.target.closest("[data-photo]");
   if(ph){ e.stopPropagation(); openLight(ph.dataset.photo,+ph.dataset.idx) }
 });
+/* where the caret was, for a button that takes it away */
+document.addEventListener("selectionchange",function(){ var b=S.editing&&document.getElementById("e-body"), g=b&&rangeIn(b); if(g) sheet.__picRange=g });
 sheet.addEventListener("dragover",function(e){
   if(e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],"Files")>=0) e.preventDefault();
 });
@@ -14975,6 +15162,7 @@ sheet.addEventListener("drop",function(e){
      the bottom of the screen until the page was reloaded. Anything that
      swallows a drop has to tidy up after itself. */
   endDrag();
+  if(sheet.__nlPaste&&sheet.querySelector(".ebody.boxes")){ sheet.__nlPaste(imageFilesFrom(e.dataTransfer)); return }
   takeFiles(e.dataTransfer.files,function(photos){ addPhotosToEditing(photos) });
 });
 
@@ -14991,6 +15179,9 @@ document.addEventListener("paste",function(e){
   if(!imgs.length) return;
   e.preventDefault(); e.stopPropagation();
   if(sheet.__nlPaste&&sheet.querySelector(".ebody.boxes")){ sheet.__nlPaste(imgs); return }
+  /* with the caret in the words, it goes there; from the title or anywhere
+     else, on top */
+  var eb=document.getElementById("e-body"); if(eb&&eb.__pics&&(eb.contains(e.target)||rangeIn(eb))&&document.activeElement!==document.getElementById("e-title")){ eb.__pics(imgs); return }
   takeFiles(imgs,function(photos){ addPhotosToEditing(photos) });
 },true);
 
@@ -16285,7 +16476,7 @@ function unpublish(id){
 function draftFromItem(i){
   var link=hasLink(i)?{ url:i.url, title:i.title||"", desc:i.desc||"",
                         image:i.image||"", site:i.site||host(i.url) }:null;
-  var body=i.body||"";
+  var body=noPics(i.body||"");             // a post carries its pictures beneath its words
   /* A post is a note: its title stays a title, and a quotation keeps who
      said it. Before posts-social.sql has run there is nowhere to put
      either, and they go into the words as they always did. */
@@ -16829,7 +17020,7 @@ function openShared(itemId){
       +' — read only. It updates as they edit it, and disappears if they '
       +'withdraw it or you disconnect.</div>'
     +'<div class="etitle" style="opacity:.92">'+esc(n.title||"Untitled")+'</div>'
-    +'<div class="ebody" id="c-body">'+sanitizeRich(n.body)+'</div>'
+    +'<div class="ebody" id="c-body">'+withPics(sanitizeRich(n.body),n)+'</div>'
     +'<div class="row sticky" style="justify-content:flex-end">'
       +'<button class="btn quiet" id="c-copy">Keep a copy</button>'
       +'<span style="flex:1"></span>'
@@ -19605,7 +19796,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="168";
+var BUILD="169";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
