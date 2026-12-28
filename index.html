@@ -581,6 +581,12 @@
     border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);
     font-size:15px;font-weight:560;outline:none}
   .askin:focus{border-color:var(--accent)}
+  .popask{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:20px;background:rgba(20,22,15,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  /* what can be done with a link, beside it */
+  .linkbub{position:fixed;z-index:130;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 16px);padding:5px;border-radius:14px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow-lg);font-family:var(--sans);font-size:15px;line-height:1.2}
+  .linkbub button{height:34px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .linkbub button.go{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .linkbub button:hover{background:var(--accent-soft);color:var(--ink)}
 
   /* The page's name and its two tag tools. On a computer the tools are
      small icons right after the name (the words appear on hover), so they
@@ -3454,6 +3460,9 @@
   html[data-skin="lime"] .btn.quiet:hover{box-shadow:none;color:var(--ink)}
   html[data-skin="lime"] .field{border:0!important;background:var(--well)!important;border-radius:12px;font-size:15px;padding:9px 12px}
   html[data-skin="lime"] .field:focus{box-shadow:inset 0 0 0 2px var(--lime-ring)}
+  html[data-skin="lime"] .linkbub{border:0;border-radius:99px;box-shadow:0 16px 40px rgba(20,22,15,.18),0 0 0 1px rgba(0,0,0,.05)}
+  html[data-skin="lime"] .linkbub button{border-radius:99px}
+  html[data-skin="lime"] .linkbub button:hover{background:var(--lime);color:var(--on-lime)}
   html[data-skin="lime"] .askbox{border-radius:26px;padding:26px 28px}
   html[data-skin="lime"] .askbox h3{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em}
   html[data-skin="lime"] .askbox p{font-size:15px}
@@ -4730,38 +4739,7 @@ function inlineFormat(k,b){
       ul:"insertUnorderedList",ol:"insertOrderedList"}[k],false,null);
   }catch(e){}
 }
-/* Asking for the address takes focus away from the card, which would
-   otherwise count as leaving it. So the card is held open while the
-   question is up, and the selection is put back afterwards — linked if
-   you gave an address, untouched if you cancelled. */
-function inlineLink(b){
-  var sel=window.getSelection&&getSelection();
-  if(!sel||!sel.rangeCount||sel.isCollapsed||!b.contains(sel.getRangeAt(0).startContainer))
-    return toast("Select some text first");
-  var saved=sel.getRangeAt(0).cloneRange(), card=INLINE.el;
-  INLINE.asking=true;
-  function back(){
-    if(INLINE.el!==card) return;
-    try{ b.focus({preventScroll:true}) }catch(e){ b.focus() }
-    var s2=getSelection(); s2.removeAllRanges(); s2.addRange(saved);
-  }
-  askText("Link “"+saved.toString().slice(0,60)+"”","Where should this text point?",
-    "https://","Link",function(v){
-      var url=String(v).trim();
-      if(!url) return;
-      if(!/^[a-z]+:/i.test(url)) url="https://"+url;
-      if(!SAFE_HREF.test(url)) return toast("Only web and mail links");
-      back();
-      try{ document.execCommand("createLink",false,url) }catch(e){}
-    });
-  var watch=setInterval(function(){
-    if(ask.classList.contains("on")) return;
-    clearInterval(watch);
-    if(INLINE.el!==card) return;
-    INLINE.asking=false;
-    if(!card.contains(document.activeElement)) back();
-  },120);
-}
+function inlineLink(b){ editLink(b,toast) }
 
 function savedMark(){
   var m=INLINE.el&&INLINE.el.querySelector(".isaved");
@@ -7183,6 +7161,90 @@ function wirePics(root,o){
     var im=e.target; if(im.nodeName!=="IMG"||!im.hasAttribute("data-k")) return; e.preventDefault(); e.stopPropagation(); picMenu(im,root,o);
   });
 }
+/* =========================================================================
+   LINKS IN THE TEXT — one way to make, change and take away a link, in
+   every place you write: the open note, a card, a pop-out window, an issue,
+   a post. With words selected, the link button (or cmd-K) asks where they
+   should point. With the caret inside a link it shows where that points
+   now, to change or remove. And resting on a link offers the same.
+   ========================================================================= */
+/* the app's own dialog, drawn in whichever window the writing is */
+function askTextIn(doc,title,html,initial,label,cb,extra){
+  if(doc===document) return askText(title,html,initial,label,cb,extra);
+  var old=doc.getElementById("popask"); if(old) old.remove();
+  var o=doc.createElement("div"); o.id="popask"; o.className="popask";
+  o.innerHTML='<div class="askbox" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+html+'</p><input class="askin" id="askinput" spellcheck="false" value="'+esc(initial)+'"><div class="askrow">'
+    +(extra?'<button class="btn '+(extra.kind||"sec")+'" data-ax="x" style="margin-right:auto">'+esc(extra.label)+'</button>':"")+'<button class="btn sec" data-ax="0">Cancel</button><button class="btn" data-ax="1">'+esc(label)+'</button></div></div>';
+  doc.body.appendChild(o); var input=o.querySelector("#askinput");
+  function end(how){ var v=input.value; o.remove(); if(how==="1") cb(v); else if(how==="x") extra.cb(); else if(cb.off) cb.off() }
+  o.addEventListener("mousedown",function(e){ if(e.target===o) end("0") });
+  o.addEventListener("click",function(e){ var b=e.target.closest("[data-ax]"); if(b) end(b.dataset.ax) });
+  o.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); end(e.target.dataset&&e.target.dataset.ax||"1") } if(e.key==="Escape"){ e.preventDefault(); end("0") } });
+  setTimeout(function(){ input.focus(); input.select() },40);
+}
+function linksIn(root,rg){ return [].filter.call(root.querySelectorAll("a[href]"),function(a){ try{ return rg.intersectsNode(a) }catch(e){ return false } }) }
+function editRoot(n){ n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest?n.closest('[contenteditable="true"]'):null }
+function unwrapLink(a){ var p=a.parentNode; if(!p) return; while(a.firstChild) p.insertBefore(a.firstChild,a); p.removeChild(a); p.normalize() }
+function linkChanged(root){ var W=root.ownerDocument.defaultView||window; root.dispatchEvent(new W.Event("input",{ bubbles:true })) }
+function selectIn(doc,rg){ var s2=doc.getSelection(); s2.removeAllRanges(); s2.addRange(rg) }
+/* take these links away and keep their words; the browser's own command
+   first, so that undo knows about it */
+function dropLinks(root,links,say){
+  var doc=root.ownerDocument; try{ root.focus({preventScroll:true}) }catch(e){}
+  links.forEach(function(a){ if(!root.contains(a)) return; var rg=doc.createRange(); rg.selectNodeContents(a); selectIn(doc,rg);
+    try{ doc.execCommand("unlink",false,null) }catch(e){} if(root.contains(a)) unwrapLink(a) });
+  var sl=doc.getSelection(); if(sl&&sl.rangeCount) sl.collapseToEnd();
+  linkChanged(root); if(say) say(links.length>1?links.length+" links removed":"Link removed");
+}
+function editLink(root,say,a){
+  var doc=root.ownerDocument, sl=doc.getSelection(), rg=sl&&sl.rangeCount&&root.contains(sl.getRangeAt(0).commonAncestorContainer)?sl.getRangeAt(0).cloneRange():null, some=[];
+  if(!a&&rg){ some=linksIn(root,rg); var n=rg.commonAncestorContainer, up=(n.nodeType===1?n:n.parentNode).closest("a[href]");
+    if(up&&root.contains(up)) a=up; else if(sl.isCollapsed) some=[]; else if(some.length===1&&some[0].textContent===rg.toString()) a=some[0] }
+  if(!a&&(!rg||sl.isCollapsed)) return say("Select some words first, or click inside a link");
+  if(a){ rg=doc.createRange(); rg.selectNodeContents(a); some=[a] }
+  var old=a?a.getAttribute("href"):"", words=rg.toString().replace(/\s+/g," ").trim().slice(0,60);
+  /* the question takes the focus: a card being written is held open meanwhile */
+  var card=doc===document&&INLINE.el&&INLINE.el.contains(root)?INLINE.el:null; if(card) INLINE.asking=true;
+  function here(){ return doc.contains(root)&&(!card||INLINE.el===card) }
+  function back(){ if(!here()) return; try{ root.focus({preventScroll:true}) }catch(e){ root.focus() } selectIn(doc,rg) }
+  if(card) var watch=setInterval(function(){ if(ask.classList.contains("on")) return; clearInterval(watch); if(INLINE.el!==card) return; INLINE.asking=false; if(!card.contains(document.activeElement)) back() },120);
+  function done(v){
+    if(!here()) return; if(old&&String(v).trim()===old){ back(); return }
+    var u=linkFromInput(v); if(!u){ back(); if(String(v).trim()&&!/^https?:\/\/?$/i.test(String(v).trim())) say("Only web and mail links"); return }
+    back();
+    if(a){ a.setAttribute("href",u); var e2=doc.createRange(); e2.selectNodeContents(a); e2.collapse(false); selectIn(doc,e2) }
+    else { try{ doc.execCommand("createLink",false,u) }catch(e){}
+      if(!linksIn(root,rg).some(function(x){ return x.getAttribute("href")===u })){ linksIn(root,rg).forEach(unwrapLink); var x=doc.createElement("a"); x.setAttribute("href",u); x.appendChild(rg.extractContents()); rg.insertNode(x) } }
+    linkChanged(root);
+  }
+  done.off=back;
+  askTextIn(doc,"Link “"+words+"”","Where should "+(words.indexOf(" ")>=0?"these words":"this word")+" point?",/^#n:/.test(old)?"https://":old||"https://",a?"Save":"Link",done,
+    some.length?{ label:some.length>1?"Remove links":"Remove link", cb:function(){ if(here()) dropLinks(root,some,say) } }:null);
+}
+/* Resting on a link while writing: where it goes, and what can be done with
+   it. On a phone, where nothing can rest, a tap does it. */
+function shutLinkBub(doc){ var b=doc.getElementById("linkbub"); if(b) b.remove(); clearTimeout(doc.__lbOpen); clearTimeout(doc.__lbShut) }
+function linkBub(a,root,say){
+  var doc=root.ownerDocument, W=doc.defaultView||window, href=a.getAttribute("href")||"", own=/^#n:/.test(href), it=own&&byId(href.slice(3)), was=doc.getElementById("linkbub"); if(was&&was.__a===a) return; shutLinkBub(doc);
+  var m=doc.createElement("div"); m.id="linkbub"; m.className="linkbub"; m.__a=a; m.setAttribute("role","toolbar"); m.setAttribute("aria-label","This link");
+  function btn(t,cls,fn,tip){ var b=doc.createElement("button"); b.type="button"; b.textContent=t; if(cls) b.className=cls; if(tip) b.title=tip; b.addEventListener("mousedown",function(e){ e.preventDefault() }); b.addEventListener("click",function(e){ e.stopPropagation(); shutLinkBub(doc); fn() }); m.appendChild(b) }
+  btn((own?(it&&it.title||"A note"):host(href)||href.replace(/^mailto:/i,"")).slice(0,42)+(own?"":" ↗\uFE0E"),"go",function(){ if(own) a.click(); else if(SAFE_HREF.test(href)) W.open(href,"_blank","noopener") },own?"Open the note":"Open "+href);
+  if(!own) btn("Change","",function(){ editLink(root,say,a) }); btn("Remove link","",function(){ dropLinks(root,[a],say) });
+  doc.body.appendChild(m); var rs=a.getClientRects(), q=rs[0]||a.getBoundingClientRect(), last=rs[rs.length-1]||q, top=last.bottom+6; if(top+m.offsetHeight>W.innerHeight-8) top=Math.max(8,q.top-m.offsetHeight-6);
+  m.style.top=top+"px"; m.style.left=Math.max(8,Math.min(last.left,W.innerWidth-m.offsetWidth-10))+"px";
+  m.addEventListener("mouseenter",function(){ clearTimeout(doc.__lbShut) }); m.addEventListener("mouseleave",function(){ doc.__lbShut=setTimeout(function(){ shutLinkBub(doc) },260) });
+}
+function wireLinks(doc,say){
+  var W=doc.defaultView||window;
+  function at(e){ var a=e.target.closest&&e.target.closest("a[href]"), root=a&&editRoot(a.parentNode); return root?[a,root]:null }
+  doc.addEventListener("mouseover",function(e){ if(e.buttons) return; var h=at(e); if(!h) return; clearTimeout(doc.__lbShut); clearTimeout(doc.__lbOpen); doc.__lbOpen=setTimeout(function(){ if(h[1].contains(h[0])) linkBub(h[0],h[1],say) },320) });
+  doc.addEventListener("mouseout",function(e){ if(!at(e)) return; clearTimeout(doc.__lbOpen); clearTimeout(doc.__lbShut); doc.__lbShut=setTimeout(function(){ shutLinkBub(doc) },320) });
+  doc.addEventListener("mousedown",function(e){ if(!(e.target.closest&&e.target.closest("#linkbub"))) shutLinkBub(doc) },true);
+  doc.addEventListener("keydown",function(){ shutLinkBub(doc) },true); doc.addEventListener("scroll",function(){ shutLinkBub(doc) },true);
+  doc.addEventListener("click",function(e){ var h=at(e); if(!h||!W.matchMedia||!W.matchMedia("(hover: none)").matches) return; e.preventDefault(); e.stopPropagation(); linkBub(h[0],h[1],say) },true);
+}
+wireLinks(document,function(t){ toast(t) });
+
 function picMenu(im,root,o){
   var doc=root.ownerDocument, w=doc.defaultView||window, k=im.getAttribute("data-k"), m=doc.createElement("div"); shutPicMenu(doc); m.className="whenmenu picmenu"; m.id="picmenu";
   function changed(){ root.dispatchEvent(new w.Event("input",{ bubbles:true })) }
@@ -14757,23 +14819,8 @@ function openEditor(id){
     }catch(e){}
   }
   function linkSelection(){
-    var sel=window.getSelection();
-    if(!sel||sel.isCollapsed) return toast("Select some text first");
-    // hold the selection — opening the dialog moves focus away from it
-    var saved=sel.getRangeAt(0).cloneRange();
-    var shown=saved.toString().slice(0,60);
-    askText("Link “"+shown+"”","Where should this text point?","https://","Link",
-      function(v){
-        var url=String(v).trim();
-        if(!url) return;
-        if(!/^[a-z]+:/i.test(url)) url="https://"+url;
-        if(!SAFE_HREF.test(url)) return toast("Only web and mail links");
-        body.focus();
-        var s2=window.getSelection();
-        s2.removeAllRanges(); s2.addRange(saved);      // put it back, then link it
-        try{ document.execCommand("createLink",false,url) }catch(err){}
-        countWords();
-      });
+    var sel=window.getSelection(), root=sel&&sel.rangeCount&&editRoot(sel.getRangeAt(0).startContainer);
+    editLink(root&&sheet.contains(root)?root:body,toast);
   }
   q("#e-bold").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("bold") });
   q("#e-ital").addEventListener("mousedown",function(e){ e.preventDefault(); fmt("italic") });
@@ -15618,8 +15665,7 @@ function popOut(id){
   function pfmt(cmd){
     bodyEl.focus();
     if(cmd==="link"){
-      var u=linkFromInput(w.prompt("Link to","https://")||"");
-      if(u) try{ doc.execCommand("createLink",false,u) }catch(e){}
+      editLink(bodyEl,popSay); return;
     } else if(cmd==="quote"||cmd==="heading"){
       var tag=cmd==="quote"?"blockquote":"h3", sl=doc.getSelection(), nd=sl&&sl.anchorNode;
       var inside=nd&&(nd.nodeType===1?nd:nd.parentNode).closest(tag);
@@ -15637,7 +15683,7 @@ function popOut(id){
     if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="x"){ e.preventDefault(); pfmt("strikethrough") }
   });
   function popSay(t){ markEl.textContent=t; setTimeout(function(){ if(!w.closed&&markEl.textContent===t) markEl.textContent="" },2600) }
-  wirePics(bodyEl,{ say:popSay });
+  wirePics(bodyEl,{ say:popSay }); wireLinks(doc,popSay);
   var popic=doc.getElementById("popic"); popic.addEventListener("mousedown",function(e){ e.preventDefault() }); popic.addEventListener("click",function(){ pickPics(bodyEl,popSay) });
   bodyEl.addEventListener("paste",function(e){
     if(!e.clipboardData) return;
@@ -17580,13 +17626,7 @@ psheet.addEventListener("click",function(e){
     }
     document.getElementById("p-body").focus();
     if(k==="link"){
-      var sel=String(getSelection());
-      if(!sel) return composerError("Select some words first");
-      askText("Link","Where should “"+esc(sel)+"” point?","https://","Link",function(v){
-        v=(v||"").trim();
-        document.getElementById("p-body").focus();
-        if(v&&SAFE_HREF.test(v)) document.execCommand("createLink",false,v);
-      });
+      editLink(document.getElementById("p-body"),composerError);
       return;
     }
     try{
@@ -20769,7 +20809,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="174";
+var BUILD="175";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
