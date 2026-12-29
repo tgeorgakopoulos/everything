@@ -2089,7 +2089,9 @@
   .tcmenu .tcsep{width:1px;height:14px;background:var(--line-strong)}
   .poptools{position:relative}
   .sheet.focus .tcmenu{background:var(--fbg);border-color:var(--fline)}
-  @media (max-width:760px){ #scrim .tcmenu{bottom:auto;top:calc(100% + 6px)} }
+  @media (max-width:820px){ #scrim .tcmenu{bottom:auto;top:calc(100% + 6px)}
+    /* the row of tools scrolls sideways and would cut its own menu off */
+    #scrim #sheet:not(.focus):not(.desk) .tcmenu{position:fixed;left:16px;right:auto;top:calc(124px + env(safe-area-inset-top))} }
   /* ---- the toolbar: icons, flat, grouped ----
      No outlines and no pills: a 32px square that takes a soft ground on
      hover, a darker one while pressed, the accent when on. The label rises
@@ -2317,7 +2319,7 @@
   #sheet .btn.sec{border:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
   #sheet .btn.sec:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
   #sheet .field{height:32px;border-radius:8px}
-  @media (min-width:761px){ #sheet:not(.focus) .fmtbar{padding:10px 0;margin-top:4px;bottom:64px} }
+  @media (min-width:821px){ #sheet:not(.focus) .fmtbar{padding:10px 0;margin-top:4px;bottom:64px} }
   .newver{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:98;display:flex;gap:12px;
     align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;
     font-size:13px;font-weight:560;box-shadow:var(--shadow-lg);max-width:calc(100vw - 24px)}
@@ -2478,6 +2480,14 @@
       flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
       margin:0 -16px;padding:8px 16px;background:var(--surface);border-top:0;border-bottom:1px solid var(--line)}
     #scrim .fmtbar::-webkit-scrollbar{display:none}
+    /* In the page the tools come after the words, so "sticky at the top" alone
+       left them at the end of a long note, out of sight. Here they are put
+       first, under Cancel and Done, on a phone and on an iPad held upright:
+       in view wherever you write, and never under the keyboard. */
+    #scrim #sheet:not(.focus):not(.desk){display:flex;flex-direction:column;align-items:stretch;scroll-padding-top:130px}
+    #scrim #sheet:not(.focus):not(.desk) > *{flex:none}
+    #scrim #sheet:not(.focus):not(.desk) > .mtop{order:-2;margin-bottom:0}
+    html body #scrim #sheet:not(.focus):not(.desk) > .fmtbar{order:-1;top:calc(58px + env(safe-area-inset-top));bottom:auto;margin:0 -16px;padding:8px 16px;border-top:0;border-bottom:1px solid var(--line)}
     #scrim .fmtbar .fmt{flex:none}
     #scrim .fmtbar .wc,#scrim .fmtbar .edat,#scrim .fmtbar .eno{display:none}
     /* Delete and Archive stay at the end of the note, scrolling with it;
@@ -6771,6 +6781,10 @@ function wireColorMenu(btn,doc,getRoot,after){
     e.preventDefault(); e.stopPropagation();
     menu.style.left=Math.max(0,btn.offsetLeft-8)+"px";
     menu.classList.toggle("open");
+    // on a phone the row floats over the page: keep all of it on the screen
+    var view=doc.defaultView;
+    if(view&&menu.classList.contains("open")&&view.getComputedStyle(menu).position==="fixed")
+      menu.style.left=Math.max(12,Math.min(btn.getBoundingClientRect().left-8,view.innerWidth-menu.offsetWidth-12))+"px";
   });
   menu.addEventListener("mousedown",function(e){
     e.preventDefault(); e.stopPropagation();
@@ -14795,7 +14809,8 @@ function openEditor(id){
     if(!rect) return;
     var box=sheet.getBoundingClientRect(), pad=118;   // room for the pinned bars
     if(rect.bottom>box.bottom-pad) sheet.scrollTop+=rect.bottom-(box.bottom-pad)+28;
-    else if(allowUp&&rect.top<box.top+16) sheet.scrollTop-=box.top+16-rect.top+28;
+    else { var above=isPhone()&&!FOCUS&&!DESK?box.top+128:box.top+16;      // under the bars that stay at the top there
+      if(allowUp&&rect.top<above) sheet.scrollTop-=above-rect.top+28 }
   }
   var wcStart=null;
   countWords();
@@ -20809,7 +20824,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="175";
+var BUILD="176";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
