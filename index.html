@@ -4967,8 +4967,7 @@ function persistPhotos(){
   });
 }
 
-/* On start the records carry keys and no bytes. Put the bytes back, then
-   throw away anything no note refers to any more. */
+/* On start the records carry keys and no bytes. Put the bytes back. */
 /* The phone's own photo store must be read BEFORE anyone decides which
    photographs are missing.
 
@@ -4995,8 +4994,11 @@ function hydratePhotos(){
     });
     diagLog("photo store read: "+filled+" filled");
     if(filled) renderSoon();
-    var used=photoKeysOf(S.items), orphans=Object.keys(store).filter(function(k){ return !used[k] });
-    if(orphans.length) pdbDrop(orphans);
+    /* Photos no note names are left where they are. They used to be deleted
+       here, and where the library itself is read from IndexedDB this could
+       run before the notes had arrived: every photo looked unused, and the
+       device threw away all of them. Room on a device is cheap; the last
+       copy of a photograph is not. (30/12/2026) */
     return filled;
   }).catch(function(){ return 0 })
     .then(function(filled){ photosReadDone=true; return filled }))
@@ -20824,7 +20826,7 @@ window.addEventListener("resize",fitBrand);
    copy on the web always says exactly which one it is — which matters
    the moment somebody says "it does X" and the answer depends on
    whether they have the build where X was fixed. */
-var BUILD="176";
+var BUILD="177";
 
 /* Every device on the same version. A device that has not been reloaded
    since a new version went up is running the old one — and a feature the
